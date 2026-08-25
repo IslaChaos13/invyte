@@ -6,7 +6,9 @@
   "scripts": {
     "test": "jest",
     "dev": "nodemon src/server.js",
-    "start": "node src/server.js"
+    "start": "node src/server.js",
+    "resetServer": "knex migrate:rollback --all && knex migrate:latest && knex seed:run",
+    "runServer": "npm run resetServer && npm run dev"
   },
   "keywords": [],
   "author": "",
