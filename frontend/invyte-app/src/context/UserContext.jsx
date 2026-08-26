@@ -1,9 +1,8 @@
-import { createContext } from "react";
+import { createContext} from "react";
 
-const UserContext = createContext({
-  loggedIn: null, 
+export const UserContext = createContext({
+  loggedIn: false,
+  user: null,
   setLoggedIn: () => {},
-  logout: () => {},
+  setUser: () => {},
 });
-
-export default UserContext;

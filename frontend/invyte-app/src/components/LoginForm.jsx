@@ -1,51 +1,39 @@
-import { useState, useContext } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import UserContext from "../context/UserContext";
+import { useAuth } from '../context/AuthContext'
+import '../App.css';
 
 export default function LoginForm() {
+
 	const [email, setEmail] = useState("");
 	const [password, setPassword] = useState("");
 	const [error, setError] = useState("");
-	const { setLoggedIn, setUser } = useContext(UserContext);
+	const { login } = useAuth();
 	const navigate = useNavigate();
 
-	const handleSubmit = async (e) => {
+		const handleSubmit = async (e) => {
 		e.preventDefault();
+
 		setError("");
-		try {
-			const response = await fetch("http://localhost:8000/api/auth/login", {
-				method: "POST",
-				headers: {
-					"Content-Type": "application/json",
-				},
-				body: JSON.stringify({ email, password }),
-				credentials: "include",
-			});
+ try {
+      await login(email, password);
+      navigate("/me");
+    } catch (err) {
+      setError(err.message);
+    }
+  };
 
-			const data = await response.json();
-
-			if (response.ok) {
-				setLoggedIn(true);
-				setUser(data.user);
-				navigate("/me");
-			} else {
-				setError(data.message || "Login failed");
-			}
-		} catch (err) {
-			setError("An error occurred. Please try again.");
-		}
-	};
 
 	return (
 		<form onSubmit={handleSubmit} className="space-y-3">
-			<h2 className="text-lg font-medium">Sign in</h2>
-			<p>Manage your events on your account</p>
+			<h2 className="text-lg font-medium text-center">SIGN IN</h2>
+			<p className='text-sm font-small text-center'>Manage your events on your account</p>
 
 			{error && <div className="text-red-500">{error}</div>}
 
 			<label className="form-control w-full">
 				<div className="label">
-					<span className="label-text">EMAIL</span>
+					<span className="label-text p-2 ">EMAIL</span>
 				</div>
 				<input
 					id="email"
@@ -59,7 +47,7 @@ export default function LoginForm() {
 
 			<label className="form-control w-full">
 				<div className="label">
-					<span className="label-text">PASSWORD</span>
+					<span className="label-text p-2">PASSWORD</span>
 				</div>
 				<input
 					id="password"
@@ -67,11 +55,11 @@ export default function LoginForm() {
 					value={password}
 					onChange={(e) => setPassword(e.target.value)}
 					placeholder="********"
-					className="input input-bordered w-full"
+					className="input input-bordered w-full p-2"
 				/>
 			</label>
 
-			<button className="btn btn-primary w-full" type="submit">
+			<button className="btn btn-primary w-full " type="submit">
 				Sign In
 			</button>
 		</form>
