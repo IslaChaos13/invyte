@@ -1,14 +1,14 @@
 import "./App.css";
-import { Routes, Route } from "react-router-dom";
-import InvytePortal from "./pages/InvytePortal";
+import { AuthProvider } from "./context/AuthContext";
+import AppRoutes from "./routes/AppRoutes";
 
 function App() {
 	return (
-		<>
-			<Routes>
-				<Route path="/" element={<InvytePortal />} />
-			</Routes>
-		</>
+	
+			<AuthProvider>
+				<AppRoutes />
+			</AuthProvider>
+		
 	);
 }
 

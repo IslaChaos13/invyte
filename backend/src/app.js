@@ -30,4 +30,6 @@ app.use('/api/events', eventRoutes)
 app.use('/api/rsvps', rsvpRoutes)
 app.use(errorHandler)
 
+app.set('etag', false)
+
 module.exports = app

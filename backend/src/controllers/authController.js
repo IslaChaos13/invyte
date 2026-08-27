@@ -15,6 +15,8 @@ async function register(req, res, next) {
 
     const existingUser = await userRepository.findByEmail(email)
 
+    console.log('found user:', user ? { id: user.id, hasHash: !!user.password_hash } : null)
+
     if (existingUser) {
       return res.status(409).json({
         message: 'User already exists'
@@ -57,6 +59,7 @@ async function login(req, res, next) {
       password,
       user.password_hash
     )
+    
 
     if (!passwordMatches) {
       return res.status(401).json({
@@ -110,5 +113,6 @@ function logout(req, res) {
 module.exports = {
   register,
   login,
-  logout
+  logout,
+
 }
