@@ -37,7 +37,16 @@ async function getUserById(req, res, next) {
 
 async function updateUser(req, res, next) {
   try {
-    const userId = req.params.id
+    const userId = Number(req.params.id)
+
+    if (
+      req.user.user_id !== userId &&
+      req.user.role !== 'admin'
+    ) {
+      return res.status(403).json({
+        message: 'You do not have permission to update this user'
+      })
+    }
 
     const changes = {
       first_name: req.body.first_name,
