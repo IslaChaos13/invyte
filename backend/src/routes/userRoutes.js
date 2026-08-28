@@ -13,6 +13,12 @@ router.get(
   userController.getAllUsers
 )
 
+router.put(
+  '/password',
+  auth,
+  userController.changePassword
+)
+
 router.get(
   '/:id',
   auth,

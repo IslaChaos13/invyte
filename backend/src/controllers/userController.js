@@ -1,3 +1,4 @@
+const bcrypt = require('bcrypt')
 const userRepository = require('../repositories/userRepository')
 
 async function getAllUsers(req, res, next) {
@@ -37,7 +38,16 @@ async function getUserById(req, res, next) {
 
 async function updateUser(req, res, next) {
   try {
-    const userId = req.params.id
+    const userId = Number(req.params.id)
+
+    if (
+      req.user.user_id !== userId &&
+      req.user.role !== 'admin'
+    ) {
+      return res.status(403).json({
+        message: 'You do not have permission to update this user'
+      })
+    }
 
     const changes = {
       first_name: req.body.first_name,
@@ -59,6 +69,58 @@ async function updateUser(req, res, next) {
 
     res.status(200).json({
       user
+    })
+  } catch (error) {
+    next(error)
+  }
+}
+
+async function changePassword(req, res, next) {
+  try {
+    const {
+      current_password,
+      new_password
+    } = req.body
+
+    if (!current_password || !new_password) {
+      return res.status(400).json({
+        message: 'Current password and new password are required'
+      })
+    }
+
+    const user = await userRepository.findById(
+      req.user.user_id
+    )
+
+    if (!user) {
+      return res.status(404).json({
+        message: 'User not found'
+      })
+    }
+
+    const passwordMatches = await bcrypt.compare(
+      current_password,
+      user.password_hash
+    )
+
+    if (!passwordMatches) {
+      return res.status(401).json({
+        message: 'Current password is incorrect'
+      })
+    }
+
+    const password_hash = await bcrypt.hash(
+      new_password,
+      10
+    )
+
+    await userRepository.updatePassword(
+      user.id,
+      password_hash
+    )
+
+    res.status(200).json({
+      message: 'Password updated successfully'
     })
   } catch (error) {
     next(error)
@@ -89,5 +151,6 @@ module.exports = {
   getAllUsers,
   getUserById,
   updateUser,
+  changePassword,
   deleteUser
 }
