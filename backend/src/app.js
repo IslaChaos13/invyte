@@ -32,4 +32,6 @@ app.use('/api/rsvps', rsvpRoutes)
 app.use('/api/admin', adminRoutes)
 app.use(errorHandler)
 
+app.set('etag', false)
+
 module.exports = app
