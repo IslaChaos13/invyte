@@ -66,11 +66,20 @@ function deleteUser(id) {
     .del()
 }
 
+function updatePassword(id, passwordHash) {
+  return db('users')
+    .where({ id })
+    .update({
+      password_hash: passwordHash
+    })
+}
+
 module.exports = {
   findAll,
   findById,
   findByEmail,
   createUser,
   updateUser,
+  updatePassword,
   deleteUser
 }

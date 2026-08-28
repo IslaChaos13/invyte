@@ -7,6 +7,7 @@ const errorHandler = require('./middleware/errorHandler')
 const userRoutes = require('./routes/userRoutes')
 const eventRoutes = require('./routes/eventRoutes')
 const rsvpRoutes = require('./routes/rsvpRoutes')
+const adminRoutes = require('./routes/adminRoutes')
 
 const app = express()
 
@@ -28,6 +29,7 @@ app.use('/api/auth', authRoutes)
 app.use('/api/users', userRoutes)
 app.use('/api/events', eventRoutes)
 app.use('/api/rsvps', rsvpRoutes)
+app.use('/api/admin', adminRoutes)
 app.use(errorHandler)
 
 app.set('etag', false)
