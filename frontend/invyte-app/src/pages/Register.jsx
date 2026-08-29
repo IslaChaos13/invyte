@@ -1,133 +1,167 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom'
+import { useAuth } from '../context/AuthContext'
+import { useNavigate } from 'react-router-dom';
 
 const BASE_URL = 'http://localhost:8000/api';
 
-export default function Register (){
+export default function Register({ onSuccess }) {
   const nav = useNavigate();
-  const initialForm = { rank: 'Rank', first_name : 'First name', last_name: 'Last name', email: 'email@example.com', phone: '123-456-7890', password: '**********'};
+  const initialForm = { rank: '', first_name: '', last_name: '', email: '', phone: '', password: '' };
 
-  const [ form, setForm ] = useState(initialForm);
-  const [ status, setStatus ] = useState('idle')
-  const [ error, setError ] = useState('')
+  const { setUser } = useAuth();
 
-  function handleChange(e){
+  const [form, setForm] = useState(initialForm);
+  const [status, setStatus] = useState('idle');
+  const [error, setError] = useState('');
+
+  function handleChange(e) {
     const { name, value } = e.target;
-    setForm ((prev) => ({...prev, [name]: value}));
+    setForm((prev) => ({ ...prev, [name]: value }));
   }
 
-  async function handleRegister(e){
-    e.preventDefault()
-    setError('')
+  async function handleRegister(e) {
+    e.preventDefault();
+    setError('');
 
-    if (form.passowrd.length < 10){
-      setStatus('idle')
-      setError('Passwords needs to be 10 characters long');
+    if (form.password.length < 10) {
+      setStatus('idle');
+      setError('Password needs to be at least 10 characters long');
       return;
     }
 
     setStatus('submitting');
 
     try {
-      const res = await fetch(`${BASE_URL}/api/auth/register`, {
-        method: 'POST',
-        headers: {
-         'Content-Type': 'application/json',
-        }, 
-        body: JSON.stringify(form),
-
-        });
-
-        const data = await res.json();
-
-        if (!res.ok) {
-          throw new Error(data.error || 'Could not create your account.');
-        }
-
-        setStatus('idle');
-        setForm(initialForm);
-        onSuccess?.(data.user, data.token);
-        nav('/login')
-      } catch (err) {
-        setStatus('idle');
-        setError(err.message)
-      }}
+      await Register(form);
+      setStatus('idle');
+      setForm(initialForm);
+      nav('/');
+    } catch (err){
+      setStatus('idle');
+      setError(err.message);
     }
+    //   const res = await fetch(`${BASE_URL}/auth/register`, {
+    //     method: 'POST',
+    //     headers: {
+    //       'Content-Type': 'application/json',
+    //     },
+    //     body: JSON.stringify(form),
+    //     credentials: 'include',
+    //   });
 
+    //   const data = await res.json();
 
-  return(
-    <>
- <form className="space-y-3">
-  <h1 className='text-xl font-large text-center'>Create your account</h1>
-  <p className='text-sm font-small text-center'> Get started with Invyte</p>
+    //   if (!res.ok) {
+    //     throw new Error(data.error || 'Could not create your account.');
+    //   }
 
-  <label className='form-control'>
-    <div className='label'>
-      <span className='label-text-p2'>Rank</span>
-        </div>
-  </label>
-      <input 
+    //   setUser(data.user)
+    //   setStatus('idle');
+    //   setForm(initialForm);
+    //   onSuccess?.(data.user, data.token);
+    //   nav('/me');
+    // } catch (err) {
+    //   setStatus('idle');
+    //   setError(err.message);
+    // }
+  }
+
+  return (
+    <div className='flex item-center justify-center bg-base 200 p-4'>
+
+    
+    <form className="card w-full max-w-md bg-base-100 shadow-xl p-6 flex flex-col space-y-3" onSubmit={handleRegister}>
+      <h1 className="text-xl font-bold text-center">Create your account</h1>
+      <p className="text-sm text-center">Get started with Invyte</p>
+
+      {error && <p className="text-sm text-error text-center">{error}</p>}
+
+      <div className='form-conttrol w-full'>
+        <label className='label' htmlFor='rank'>
+          <span className='label-text'>Rank</span>
+        </label>
+      
+      <input
       id='rank'
+      name='rank'
       type='text'
       className='input input-bordered w-full'
+      placeholder='Rank'
+      value={form.rank}
+      onChange={handleChange}
       />
-        
-        <label className='form-control'>
-    <div className='label'>
-      <span className='label-text-p2'>First Name</span>
-        </div>
-  </label>
-      <input 
-      id='first_name'
-      type='text'
-      className='input input-bordered w-full'
-      />
+      </div>
 
-          <label className='form-control'>
-    <div className='label'>
-      <span className='label-text-p2'>Last Name</span>
-        </div>
-  </label>
-      <input 
-      id='last_name'
+       <div className='form-conttrol w-full'>
+        <label className='label' htmlFor='first_name'>
+          <span className='label-text'>First Name</span>
+        </label>
+      
+      <input
+      id='first_name'
+      name='first_name'
       type='text'
       className='input input-bordered w-full'
+      placeholder='First Name'
+      value={form.first_name}
+      onChange={handleChange}
       />
- 
-        <label className='form-control'>
-    <div className='label'>
-      <span className='label-text-p2'>Email Address</span>
-        </div>
-  </label>
-      <input 
+      </div>
+      
+  
+       <div className='form-conttrol w-full'>
+        <label className='label' htmlFor='last_name'>
+          <span className='label-text'>Last Name</span>
+        </label>
+      
+      <input
+      id='last_name'
+      name='last_name'
+      type='text'
+      className='input input-bordered w-full'
+      placeholder='Last Name'
+      value={form.last_name}
+      onChange={handleChange}
+      />
+      </div>
+
+        <div className='form-conttrol w-full'>
+        <label className='label' htmlFor='email'>
+          <span className='label-text'>Email Address</span>
+        </label>
+      
+      <input
       id='email'
+      name='email'
       type='email'
       className='input input-bordered w-full'
+      placeholder='email@example.com'
+      value={form.email}
+      onChange={handleChange}
       />
-  
-      <label className='form-control'>
-    <div className='label'>
-      <span className='label-text-p2'>Password</span>
-        </div>
-  </label>
-      <input 
+      </div>
+
+       <div className='form-conttrol w-full'>
+        <label className='label' htmlFor='password'>
+          <span className='label-text'>Password</span>
+        </label>
+      
+      <input
       id='password'
-      type='text'
+      name='password'
+      type='password'
       className='input input-bordered w-full'
+      placeholder='**********'
+      value={form.password}
+      onChange={handleChange}
       />
-
-    {/*Password is not beng posted to the database*/}
-
+      </div>
 
 
-
-  <button>Register</button>
-
-
-
-
- </form>
-    </>
-  )
-
-
+      <button type="submit" className="btn btn-primary" disabled={status === 'submitting'}>
+        {status === 'submitting' ? 'Registering...' : 'Register'}
+      </button>
+    </form>
+    </div>
+  );
+}

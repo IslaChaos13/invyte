@@ -15,6 +15,7 @@ export default function UserProfile() {
     e.preventDefault();
     setError("");
     try {
+      await logout();
       nav("/")
     } catch (error){
       setError(error.message)
@@ -52,30 +53,32 @@ export default function UserProfile() {
   </div>
 </div>
 
-{/*card bg-base-100 w-96 shadow-sm*/}
+<div className='flex flex-col items-center justify-center bg-base-200 p-6 gap-6'>
 
-<div className="flex flex-wrap"> 
-<div className="avatar avatar-placeholder">
+<div className='flex flex-wrap justify-center gap-6 w-full max-w-4xl'>
+
+  <div className='card w-full sm:w-80 bg-base-100 shadow-xl p-6'>
+    <div className="avatar avatar-placeholder">
   <div className="bg-neutral text-neutral-content w-24 rounded-full">
     <span className="text-3xl">{fInitial}{lInitial}</span>
   </div>
 </div>
-  <div className="card-body items-center text-center">
-    <h2 className="card-title">{user?.rank} {user?.first_name} {user?.last_name}</h2>
-    <p>A card component has a figure, a body part, and inside body there are title and actions parts</p>
-    <div className="card-actions">
-      <button className="btn btn-primary">UPDATE PROFILE</button>
+    <h2 className='card-title justify-center text-center'>{user?.rank} {user?.first_name} {user?.last_name}</h2>
+    <p className='text-center'>Need to update your profile?</p>
+    <div className='card-actions justify-center mt-4'>
+      <button className='btn btn-primary'>UPDATE PROFILE</button>
     </div>
   </div>
-  <div className="card-body items-center text-center">
-    <h2 className="card-title">Change password</h2>
-    <p>Make your password stronger, or change it if someone else knows it.</p>
-    <div className="card-actions">
-      <button className="btn btn-primary">CHANGE PASSWORD</button>
-    </div>
-</div>
-</div>
 
+    <div className='card w-full sm:w-80 bg-base-100 shadow-xl p-6'>
+    <h2 className='card-title justify-center text-center'>Change Password</h2>
+    <p className='text-center'>Make your password stronger, or change it if someone else knows it.</p>
+    <div className='card-actions justify-center mt-4'>
+      <button className='btn btn-primary'>CHANGE PASSWORD</button>
+    </div>
+  </div>
+</div>
+</div>
 
 
     </>
