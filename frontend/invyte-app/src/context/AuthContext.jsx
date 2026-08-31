@@ -89,6 +89,10 @@ const register = async(form) => {
   return data;
 }
 
+const updateUser = (updatedUser) => {
+  setUser((prev) => ({...prev, ...updatedUser}))
+}
+
   return (
     <AuthContext.Provider
       value={{
@@ -97,6 +101,7 @@ const register = async(form) => {
         login,
         logout,
         register,
+        updateUser
       }}
     >
       {children}
