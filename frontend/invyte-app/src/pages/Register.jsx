@@ -2,13 +2,11 @@ import { useState } from 'react';
 import { useAuth } from '../context/AuthContext'
 import { useNavigate } from 'react-router-dom';
 
-const BASE_URL = 'http://localhost:8000/api';
+export default function Register() {
 
-export default function Register({ onSuccess }) {
   const nav = useNavigate();
+  const { register } = useAuth();
   const initialForm = { rank: '', first_name: '', last_name: '', email: '', phone: '', password: '' };
-
-  const { setUser } = useAuth();
 
   const [form, setForm] = useState(initialForm);
   const [status, setStatus] = useState('idle');
@@ -19,7 +17,7 @@ export default function Register({ onSuccess }) {
     setForm((prev) => ({ ...prev, [name]: value }));
   }
 
-  async function handleRegister(e) {
+   async function handleRegister(e) {
     e.preventDefault();
     setError('');
 
@@ -32,7 +30,7 @@ export default function Register({ onSuccess }) {
     setStatus('submitting');
 
     try {
-      await Register(form);
+      await register(form);
       setStatus('idle');
       setForm(initialForm);
       nav('/');
@@ -40,30 +38,6 @@ export default function Register({ onSuccess }) {
       setStatus('idle');
       setError(err.message);
     }
-    //   const res = await fetch(`${BASE_URL}/auth/register`, {
-    //     method: 'POST',
-    //     headers: {
-    //       'Content-Type': 'application/json',
-    //     },
-    //     body: JSON.stringify(form),
-    //     credentials: 'include',
-    //   });
-
-    //   const data = await res.json();
-
-    //   if (!res.ok) {
-    //     throw new Error(data.error || 'Could not create your account.');
-    //   }
-
-    //   setUser(data.user)
-    //   setStatus('idle');
-    //   setForm(initialForm);
-    //   onSuccess?.(data.user, data.token);
-    //   nav('/me');
-    // } catch (err) {
-    //   setStatus('idle');
-    //   setError(err.message);
-    // }
   }
 
   return (
@@ -71,14 +45,14 @@ export default function Register({ onSuccess }) {
 
     
     <form className="card w-full max-w-md bg-base-100 shadow-xl p-6 flex flex-col space-y-3" onSubmit={handleRegister}>
-      <h1 className="text-xl font-bold text-center">Create your account</h1>
-      <p className="text-sm text-center">Get started with Invyte</p>
+      <h1 className="text-xl font-bold text-center text-primary">Create your account</h1>
+      <p className="text-sm text-center text-primary-content">Get started with Invyte</p>
 
       {error && <p className="text-sm text-error text-center">{error}</p>}
 
       <div className='form-conttrol w-full'>
         <label className='label' htmlFor='rank'>
-          <span className='label-text'>Rank</span>
+          <span className='label-text text-secondary'>Rank</span>
         </label>
       
       <input
@@ -94,7 +68,7 @@ export default function Register({ onSuccess }) {
 
        <div className='form-conttrol w-full'>
         <label className='label' htmlFor='first_name'>
-          <span className='label-text'>First Name</span>
+          <span className='label-text text-secondary'>First Name</span>
         </label>
       
       <input
@@ -111,7 +85,7 @@ export default function Register({ onSuccess }) {
   
        <div className='form-conttrol w-full'>
         <label className='label' htmlFor='last_name'>
-          <span className='label-text'>Last Name</span>
+          <span className='label-text text-secondary'>Last Name</span>
         </label>
       
       <input
@@ -125,9 +99,25 @@ export default function Register({ onSuccess }) {
       />
       </div>
 
+           <div className='form-conttrol w-full'>
+        <label className='label' htmlFor='phone'>
+          <span className='label-text text-secondary'>Phone</span>
+        </label>
+      
+      <input
+      id='phone'
+      name='phone'
+      type='phone'
+      className='input input-bordered w-full'
+      placeholder='Phone'
+      value={form.phone}
+      onChange={handleChange}
+      />
+      </div>
+
         <div className='form-conttrol w-full'>
         <label className='label' htmlFor='email'>
-          <span className='label-text'>Email Address</span>
+          <span className='label-text text-secondary'>Email Address</span>
         </label>
       
       <input
@@ -143,7 +133,7 @@ export default function Register({ onSuccess }) {
 
        <div className='form-conttrol w-full'>
         <label className='label' htmlFor='password'>
-          <span className='label-text'>Password</span>
+          <span className='label-text text-secondary'>Password</span>
         </label>
       
       <input

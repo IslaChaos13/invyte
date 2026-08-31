@@ -10,10 +10,10 @@ function AppRoutes() {
     <Routes>
 
 
-      <Route path="/" element={<InvytePortal />} />
+      <Route path='/' element={<InvytePortal />} />
       <Route path='/register' element={<Register />} />
       <Route path='/forgot-password' element ={<ForgotPassword />} />
-      <Route path="/me" element={<ProtectedRoute><UserProfile /></ProtectedRoute>} />
+      <Route path= '/:id' element={<ProtectedRoute><UserProfile /></ProtectedRoute>} />
 
 
 

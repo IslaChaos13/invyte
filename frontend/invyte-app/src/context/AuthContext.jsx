@@ -68,26 +68,26 @@ export const AuthProvider = ({ children }) => {
     
   };
 
-  const register = async(form) => {
-    const res = await fetch(`${BASE_URL}/auth/register`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      credentials: 'include',
-      body: JSON.stringify(form),
-    });
+const register = async(form) => {
+  const res = await fetch(`${BASE_URL}/auth/register`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    credentials: 'include',
+    body: JSON.stringify(form),
+  });
 
-    const data = await res.json();
+  const data = await res.json();
 
-    if (!res.ok) {
-      throw new Error(data.error || 'Could not create your account')
-    }
-
-    setUser(data.user);
-
-    return data;
+  if (!res.ok) {
+    throw new Error(data.message || 'Could not create your account')
   }
+
+  setUser(data.user);
+
+  return data;
+}
 
   return (
     <AuthContext.Provider

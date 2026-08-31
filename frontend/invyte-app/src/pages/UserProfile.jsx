@@ -53,35 +53,54 @@ export default function UserProfile() {
   </div>
 </div>
 
-<div className='flex flex-col items-center justify-center bg-base-200 p-6 gap-6'>
+<div class="card bg-base-100 border border-base-300 shadow-sm">
+  <div class="card-body">
 
-<div className='flex flex-wrap justify-center gap-6 w-full max-w-4xl'>
 
-  <div className='card w-full sm:w-80 bg-base-100 shadow-xl p-6'>
-    <div className="avatar avatar-placeholder">
-  <div className="bg-neutral text-neutral-content w-24 rounded-full">
-    <span className="text-3xl">{fInitial}{lInitial}</span>
-  </div>
-</div>
-    <h2 className='card-title justify-center text-center'>{user?.rank} {user?.first_name} {user?.last_name}</h2>
-    <p className='text-center'>Need to update your profile?</p>
-    <div className='card-actions justify-center mt-4'>
-      <button className='btn btn-primary'>UPDATE PROFILE</button>
+
+      <div class="flex-1">
+        <h2 class="card-title">{user?.rank} {user?.first_name} {user?.last_name}</h2>
+        <p class="text-base-content/60">{user?.role.charAt(0).toUpperCase() + user?.role.slice(1)}</p>
+
+        <div class="mt-2 flex gap-2">
+          <span class="badge badge-primary">Host</span>
+          <span class="badge badge-success">Active</span>
+        </div>
+      </div>
+
+      <button class="btn btn-outline btn-sm">
+        Edit
+      </button>
     </div>
-  </div>
 
-    <div className='card w-full sm:w-80 bg-base-100 shadow-xl p-6'>
-    <h2 className='card-title justify-center text-center'>Change Password</h2>
-    <p className='text-center'>Make your password stronger, or change it if someone else knows it.</p>
-    <div className='card-actions justify-center mt-4'>
-      <button className='btn btn-primary'>CHANGE PASSWORD</button>
+    <div class="divider divider-info"></div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+      <div>
+        <div class="text-sm text-base-content/50">Email</div>
+        <div class="font-medium">{user?.email}</div>
+      </div>
+
+      <div>
+        <div class="text-sm text-base-content/50">Phone</div>
+        <div class="font-medium">{user?.phone}</div>
+      </div>
+
+      <div>
+        <div class="text-sm text-base-content/50">Organization</div>
+        <div class="font-medium">Smith Events</div>
+      </div>
+
+      <div>
+        <div class="text-sm text-base-content/50">Member Since</div>
+        <div class="font-medium">August 2026</div>
+      </div>
+
     </div>
+
   </div>
-</div>
-</div>
-
-
-    </>
+</>
   )
 
 }
