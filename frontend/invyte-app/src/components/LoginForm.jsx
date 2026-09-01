@@ -41,7 +41,7 @@ export default function LoginForm() {
 					value={email}
 					onChange={(e) => setEmail(e.target.value)}
 					placeholder="email@example.com"
-					className="input input-bordered w-full"
+					className="input input-bordered w-full text-center"
 				/>
 			</label>
 
@@ -55,7 +55,7 @@ export default function LoginForm() {
 					value={password}
 					onChange={(e) => setPassword(e.target.value)}
 					placeholder="********"
-					className="input input-bordered w-full p-2"
+					className="input input-bordered w-full p-2 text-center"
 				/>
 			</label>
 

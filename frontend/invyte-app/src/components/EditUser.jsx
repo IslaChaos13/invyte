@@ -45,35 +45,52 @@ export function EditUser({ user, onUserUpdated, onClose }) {
   return (
     <div className="modal modal-open">
       <div className="modal-box">
-        <h3 className="font-bold text-lg">Edit Profile</h3>
+        <h3 className="font-bold text-lg text-center">Edit Profile</h3>
 
         <form onSubmit={handleSubmit} className="mt-4 space-y-3">
-          <input
+          <label htmlFor="first_name" className="label">
+            <span className="label-text text-sm">First Name</span>
+          </label>
+            <input
             name="first_name"
             value={editUser?.first_name ?? ''}
             onChange={handleChange}
-            className="input input-bordered w-full"
+            className="input input-bordered w-full text-center"
             placeholder="First name"
           />
-          <input
+          <label htmlFor="last_name" className="label">
+            <span className="label-text text-sm">Last Name</span>
+          </label>
+
+ <input
             name="last_name"
             value={editUser?.last_name ?? ''}
             onChange={handleChange}
-            className="input input-bordered w-full"
+            className="input input-bordered w-full text-center"
             placeholder="Last name"
           />
-          <input
+
+          <label htmlFor="email" className="label">
+            <span className="label-text text-sm">Email</span>
+          </label>
+
+              <input
             name="email"
             value={editUser?.email ?? ''}
             onChange={handleChange}
-            className="input input-bordered w-full"
+            className="input input-bordered w-full text-center"
             placeholder="Email"
           />
+
+          <label htmlFor="phone" className="label">
+            <span className="label-text text-sm">Phone</span>
+          </label>
+      
           <input
             name="phone"
             value={editUser?.phone ?? ''}
             onChange={handleChange}
-            className="input input-bordered w-full"
+            className="input input-bordered w-full text-center"
             placeholder="Phone"
           />
 

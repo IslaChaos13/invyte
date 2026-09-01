@@ -22,12 +22,12 @@ export default function InvytePortal() {
 						<div className="flex-1 w-full space-y-3">
 							<LoginForm />
 
-							<div className="text-sm text-base-content/70 space-y-1 pt-2 text-center text-primary-content">
-								<p text-primary-content>
+							<div className="text-sm text-base-content/70 space-y-1 pt-2 text-center">
+								<p className="text-primary-content">
 									Don't have an account? 	</p>
 									<a className="link link-hover" onClick={ ()=>navigate('/register') }>Create an account</a>
 									{" | "}
-									<a className="link link-hover" onClick={ () => navigate('/forgot-password') }>Forgot password?</a>
+									<a className="link link-hover">Forgot password?</a>
 							
 							</div>
 						</div>

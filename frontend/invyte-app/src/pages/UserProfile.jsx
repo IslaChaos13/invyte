@@ -2,10 +2,14 @@ import { useAuth } from '../context/AuthContext';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { EditUser } from '../components/EditUser';
+import password from '../assets/password.png';
+import  ChangePassword from '../components/ChangePassword';
+
 
 export default function UserProfile() {
   const { user, logout, updateUser } = useAuth();
   const [showEdit, setShowEdit] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const [currentUser, setCurrentUser] = useState(user);
   const [error, setError] = useState('');
   const nav = useNavigate();
@@ -15,7 +19,7 @@ export default function UserProfile() {
 
 
   const handleLogout = async (e) => {
-    e.preventDefault();
+   e.preventDefault();
     setError('');
     try {
       await logout();
@@ -42,7 +46,7 @@ export default function UserProfile() {
 </div>
   
 <div className='navbar-end'>
-  <a className="btn btn-ghost text-small" onClick={{handleLogout}}>Logout</a>
+  <a className="btn btn-ghost text-small" onClick={handleLogout}>Logout</a>
 </div>
 </div>
 
@@ -69,9 +73,19 @@ export default function UserProfile() {
              
         </div>
       </div>
-      <div className="card bg-base-100 card-md shadow-sm flex-1 min-w-[200px]">
+      <div className="card bg-base-300 card-xl shadow-sm flex-1 min-w-[200px]">
         <div className="card-body">
-          <div className="text-center text-l p-2 text-primary">Placeholder 2</div>
+          < img src={password} alt="Password" className="w-20 h-20 m-auto" />
+          <div className="text-center text-base p-2 text-secondary">Need to strengthen your password or think someone may know it? Change it here. </div>
+          <button className="btn btn-soft btn-primary" onClick={() =>setShowPassword(true)}>Change</button>
+          {showPassword && (
+            <ChangePassword
+            key={user?.id}
+            user={user}
+            onClose={() => setShowPassword(false)}
+            onPasswordChanged={updateUser}
+            />  
+          )}
         </div>
       </div>
       <div className="card bg-base-100 card-md shadow-sm flex-1 min-w-[200px]">

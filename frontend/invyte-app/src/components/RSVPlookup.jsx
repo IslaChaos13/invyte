@@ -53,8 +53,8 @@ export default function RSVPlookup() {
             onChange={(e) => setConfirmation_number(e.target.value)}
             required
             type="text"
-            placeholder="e.g. KD851XEA9"
-            className="input input-bordered w-full"
+            placeholder="e.g. INVYTE-XXXX-XXXX"
+            className="input input-bordered w-full text-center"
           />
         </label>
 
@@ -71,7 +71,8 @@ export default function RSVPlookup() {
 
 			{ rsvp && (
   			<dialog ref={modalRef} className="modal">
-  				<div className="modal-box">
+  			
+          <div className="modal-box">
   					<form method="dialog">
   						<button className="btn btn-sm btn-circle btn-ghost absolute right-2 top-2">✕</button>
   					</form>
