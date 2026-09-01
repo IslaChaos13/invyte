@@ -33,7 +33,7 @@ export default function UserProfile() {
     <>
  <div className="navbar bg-base-100 shadow-sm">
   <div className="navbar-start">
-<ul className="menu menu-vertical lg:menu-horizontal bg-base-200 rounded-box">
+<ul className="menu menu-vertical lg:menu-horizontal bg-base-300 gap-2 rounded-box">
   <li><a>Calendar</a></li>
   <li><a>Reservations</a></li>
   <li><a>Profile</a></li>
@@ -46,16 +46,19 @@ export default function UserProfile() {
 </div>
   
 <div className='navbar-end'>
+  <div className="avatar avatar-placeholder"><div className="ring-primary ring-offset-base-100 w-9 rounded full ring-2 ring-offset-2"><span className="text-xl">{fInitial}{lInitial}</span></div></div>
   <a className="btn btn-ghost text-small" onClick={handleLogout}>Logout</a>
 </div>
 </div>
 
 <div className="card card-border bg-base-100 card-xl shadow-sm m-auto w-full max-w-4xl">
+
   <div className="card-body">
+
     <div className="flex flex-row gap-4 flex-wrap justify-center">
       <div className="card bg-base-300 card-xl shadow-sm flex-1 min-w-[200px]">
         <div className="card-body">
-          <div className="avatar avatar-placeholder"><div className="ring-primary ring-offset-base-100 w-15 rounded full ring-2 ring-offset-2"><span className="text-xl">{fInitial}{lInitial}</span></div></div>
+          
           <div className="text-center text-l p-2 text-primary">{user?.rank}{" "}{user?.first_name}{" "}{user?.last_name}</div>
            <div className="text-left text-sm text-primary-content p-2">Role: {user?.role.charAt(0).toUpperCase() + user?.role.slice(1)}</div>
           <div className="text-left text-sm text-primary-content p-2">Email: {user?.email}</div>
@@ -88,11 +91,7 @@ export default function UserProfile() {
           )}
         </div>
       </div>
-      <div className="card bg-base-100 card-md shadow-sm flex-1 min-w-[200px]">
-        <div className="card-body">
-          <div className="card-title">Calendar</div>
-        </div>
-      </div>
+     
     </div>
   </div>
 </div>
