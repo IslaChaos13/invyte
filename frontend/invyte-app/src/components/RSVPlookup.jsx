@@ -38,14 +38,14 @@ export default function RSVPlookup() {
   return (
     <>
       <form onSubmit={handleLookup} className="flex-1 w-full space-y-3">
-        <h2 className="text-lg font-medium text-center">FIND YOUR RSVP</h2>
+        <h2 className="text-lg font-medium text-center text-primary">FIND YOUR RSVP</h2>
         <p className="text-sm font-small text-center">
           Have a confirmation number?
         </p>
 
         <label className="form-control w-full">
           <div className="label">
-            <span className="label-text p-2">CONFIRMATION NUMBER</span>
+            <span className="label-text p-2 text-secondary">CONFIRMATION NUMBER</span>
           </div>
           <input
             id="confirmation_number"
@@ -53,12 +53,12 @@ export default function RSVPlookup() {
             onChange={(e) => setConfirmation_number(e.target.value)}
             required
             type="text"
-            placeholder="e.g. KD851XEA9"
-            className="input input-bordered w-full"
+            placeholder="e.g. INVYTE-XXXX-XXXX"
+            className="input input-bordered w-full text-center"
           />
         </label>
 
-				 <p className="label-text p-2">
+				 <p className="label-text p-2 text-primary-content">
           Your confirmation number is on your confirmation email just below the event name.
         </p>
 
@@ -71,35 +71,36 @@ export default function RSVPlookup() {
 
 			{ rsvp && (
   			<dialog ref={modalRef} className="modal">
-  				<div className="modal-box">
+  			
+          <div className="modal-box">
   					<form method="dialog">
   						<button className="btn btn-sm btn-circle btn-ghost absolute right-2 top-2">✕</button>
   					</form>
-  					<h3 className="text-lg font-medium text-center">RSVP FOUND!</h3>
+  					<h3 className="text-lg font-medium text-center text-primary">RSVP FOUND!</h3>
   					
 						<div className="stat">
-							<div className="stat-title">Name</div>
-							<div className="stat-value text-sm text-center">{rsvp.name}</div>
+							<div className="stat-title text-secondary">NAME</div>
+							<div className="stat-value text-sm text-center text-secondary-content">{rsvp.name}</div>
 						</div>
 
 						<div className="stat">
-							<div className="stat-title">Email</div>
-							<div className="stat-value text-sm text-center">{rsvp.email}</div>
+							<div className="stat-title text-secondary">EMAIL</div>
+							<div className="stat-value text-sm text-center text-secondary-content">{rsvp.email}</div>
 						</div>
 
 							<div className="stat">
-							<div className="stat-title">Status</div>
-							<div className="stat-value text-sm text-center">{rsvp.status}</div>
+							<div className="stat-title text-secondary">STATUS</div>
+							<div className="stat-value text-sm text-center text-secondary-content">{rsvp.status.charAt(0).toUpperCase() + rsvp.status.slice(1)}</div>
 						</div>
 
 							<div className="stat">
-							<div className="stat-title">Event ID</div>
-							<div className="stat-value text-sm text-center">{rsvp.event_id}</div>
+							<div className="stat-title text-secondary">EVENT ID</div>
+							<div className="stat-value text-sm text-center text-secndary-content">{rsvp.event_id}</div>
 						</div>
 
 							<div className="stat">
-							<div className="stat-title">Meal Preference</div>
-							<div className="stat-value text-sm text-center">{rsvp.meal_preference}</div>
+							<div className="stat-title text-secondary">MEAL PREFERENCE</div>
+							<div className="stat-value text-sm text-center text-secondary-content">{rsvp.meal_preference}</div>
 						</div>
 
           </div>

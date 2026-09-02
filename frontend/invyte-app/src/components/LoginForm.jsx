@@ -26,14 +26,14 @@ export default function LoginForm() {
 
 	return (
 		<form onSubmit={handleSubmit} className="space-y-3">
-			<h2 className="text-lg font-medium text-center">SIGN IN</h2>
-			<p className='text-sm font-small text-center'>Manage your events on your account</p>
+			<h2 className="text-xl font-medium text-center text-primary">SIGN IN</h2>
+			<p className='text-sm font-small text-center text-primary-content'>Manage your events on your account</p>
 
 			{error && <div className="text-red-500">{error}</div>}
 
 			<label className="form-control w-full">
 				<div className="label">
-					<span className="label-text p-2 ">EMAIL</span>
+					<span className="label-text p-2 text-secondary">EMAIL</span>
 				</div>
 				<input
 					id="email"
@@ -41,13 +41,13 @@ export default function LoginForm() {
 					value={email}
 					onChange={(e) => setEmail(e.target.value)}
 					placeholder="email@example.com"
-					className="input input-bordered w-full"
+					className="input input-bordered w-full text-center"
 				/>
 			</label>
 
 			<label className="form-control w-full">
 				<div className="label">
-					<span className="label-text p-2">PASSWORD</span>
+					<span className="label-text p-2 text-secondary">PASSWORD</span>
 				</div>
 				<input
 					id="password"
@@ -55,7 +55,7 @@ export default function LoginForm() {
 					value={password}
 					onChange={(e) => setPassword(e.target.value)}
 					placeholder="********"
-					className="input input-bordered w-full p-2"
+					className="input input-bordered w-full p-2 text-center"
 				/>
 			</label>
 
