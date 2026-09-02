@@ -8,9 +8,15 @@ export function useFilteredUsers(users) {
 
     const term = searchTerm.toLowerCase();
     return users.filter(
-      (user) =>
-        user.name?.toLowerCase().includes(term) ||
-        user.email?.toLowerCase().includes(term)
+      (user) => {
+        const fullName = `${user.first_name ?? ''} ${user.last_name ?? ''}`.toLowerCase();
+        return (
+          fullName.includes(term) ||
+          user.email?.toLowerCase().includes(term)
+        );
+
+      }
+
     );
   }, [users, searchTerm]);
 
