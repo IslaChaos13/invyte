@@ -75,6 +75,34 @@ async function updateUser(req, res, next) {
   }
 }
 
+async function setPassword(req, res, next) {
+  try {
+    const { password } = req.body
+
+    if (!password) {
+      return res.status(400).json({
+        message: 'Password is required'
+      })
+    }
+
+    const password_hash = await bcrypt.hash(
+      password,
+      10
+    )
+
+    await userRepository.updatePassword(
+      req.user.user_id,
+      password_hash
+    )
+
+    res.status(200).json({
+      message: 'Password saved successfully'
+    })
+  } catch (error) {
+    next(error)
+  }
+}
+
 async function changePassword(req, res, next) {
   try {
     const {
@@ -151,6 +179,7 @@ module.exports = {
   getAllUsers,
   getUserById,
   updateUser,
+  setPassword,
   changePassword,
   deleteUser
 }
