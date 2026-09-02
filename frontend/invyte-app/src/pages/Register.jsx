@@ -44,7 +44,7 @@ export default function Register() {
   return (
     <div className='flex item-center justify-center bg-base 200 p-4'>
 
-     <img src={leftArrow} alt="Back" className="w-6 h-6 cursor-pointer" onClick={() => nav(-1)} />
+     <img src={leftArrow} alt="Back" className="w-6 h-6 cursor-pointer" onClick={() => nav('/')} />
 
     
     <form className="card w-full max-w-md bg-base-100 shadow-xl p-6 flex flex-col space-y-3" onSubmit={handleRegister}>
@@ -53,7 +53,7 @@ export default function Register() {
 
       {error && <p className="text-sm text-error text-center">{error}</p>}
 
-      <div className='form-conttrol w-full'>
+      <div className='form-control w-full'>
         <label className='label' htmlFor='rank'>
           <span className='label-text text-secondary'>Rank</span>
         </label>

@@ -58,11 +58,18 @@ export default function UserProfile() {
     <div className="flex flex-row gap-4 flex-wrap justify-center">
       <div className="card bg-base-300 card-xl shadow-sm flex-1 min-w-[200px]">
         <div className="card-body">
+
+          <h1 className='text-center text-xl text-primary'>{user?.rank}{" "}{user?.first_name}{" "}{user?.last_name}</h1>
           
-          <div className="text-center text-l p-2 text-primary">{user?.rank}{" "}{user?.first_name}{" "}{user?.last_name}</div>
-           <div className="text-left text-sm text-primary-content p-2">Role: {user?.role.charAt(0).toUpperCase() + user?.role.slice(1)}</div>
-          <div className="text-left text-sm text-primary-content p-2">Email: {user?.email}</div>
-           <div className="text-left text-sm text-primary-content p-2">Phone: {user?.phone}</div>
+          <p className='text-left text-md text-primary-content place-content-center'>
+            <ul>
+              <li>Email: {user?.email}</li>
+              <li>Role: {user?.role.charAt(0).toUpperCase() + user?.role.slice(1)}</li>
+              <li>Phone: {user?.phone}</li>
+            </ul>
+           </p>
+          
+    
            <button className="btn btn-soft btn-primary" onClick={() =>setShowEdit(true)}>Edit</button>
 
            {showEdit && (

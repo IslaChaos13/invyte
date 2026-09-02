@@ -45,20 +45,30 @@ export function EditUser({ user, onUserUpdated, onClose }) {
   return (
     <div className="modal modal-open">
       <div className="modal-box">
-        <h3 className="font-bold text-lg text-center">Edit Profile</h3>
+        <h3 className="font-bold text-lg text-center text-secondary">Edit Profile</h3>
 
         <form onSubmit={handleSubmit} className="mt-4 space-y-3">
-          <label htmlFor="first_name" className="label">
+           <label htmlFor="rank" className="label text-secondary-content">
+            <span className="label-text text-sm">Rank</span>
+          </label>
+            <input
+            name="rank"
+            value={editUser?.rank?? ''}
+            onChange={handleChange}
+            className="input input-bordered w-full text-center "
+            placeholder="Rank"
+          />
+          <label htmlFor="first_name" className="label text-secondary-content">
             <span className="label-text text-sm">First Name</span>
           </label>
             <input
             name="first_name"
             value={editUser?.first_name ?? ''}
             onChange={handleChange}
-            className="input input-bordered w-full text-center"
+            className="input input-bordered w-full text-center "
             placeholder="First name"
           />
-          <label htmlFor="last_name" className="label">
+          <label htmlFor="last_name" className="label text-secondary-content">
             <span className="label-text text-sm">Last Name</span>
           </label>
 
@@ -66,23 +76,11 @@ export function EditUser({ user, onUserUpdated, onClose }) {
             name="last_name"
             value={editUser?.last_name ?? ''}
             onChange={handleChange}
-            className="input input-bordered w-full text-center"
+            className="input input-bordered w-full text-center "
             placeholder="Last name"
           />
 
-          <label htmlFor="email" className="label">
-            <span className="label-text text-sm">Email</span>
-          </label>
-
-              <input
-            name="email"
-            value={editUser?.email ?? ''}
-            onChange={handleChange}
-            className="input input-bordered w-full text-center"
-            placeholder="Email"
-          />
-
-          <label htmlFor="phone" className="label">
+          <label htmlFor="phone" className="label text-secondary-content">
             <span className="label-text text-sm">Phone</span>
           </label>
       
@@ -90,7 +88,7 @@ export function EditUser({ user, onUserUpdated, onClose }) {
             name="phone"
             value={editUser?.phone ?? ''}
             onChange={handleChange}
-            className="input input-bordered w-full text-center"
+            className="input input-bordered w-full text-center "
             placeholder="Phone"
           />
 
