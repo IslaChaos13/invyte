@@ -35,9 +35,21 @@ async function getRsvpsByEvent(req, res, next) {
 
 async function getRsvpByConfirmation(req, res, next) {
   try {
-    const rsvp = await rsvpRepository.findByConfirmationNumber(
-      req.params.confirmationNumber
-    )
+    const { confirmationNumber } = req.params
+
+    if (
+      !confirmationNumber ||
+      !confirmationNumber.startsWith('INVYTE-')
+    ) {
+      return res.status(400).json({
+        message: 'Invalid confirmation number'
+      })
+    }
+
+    const rsvp =
+      await rsvpRepository.findByConfirmationNumber(
+        confirmationNumber
+      )
 
     if (!rsvp) {
       return res.status(404).json({

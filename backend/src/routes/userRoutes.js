@@ -19,6 +19,12 @@ router.put(
   userController.changePassword
 )
 
+router.post(
+  '/password',
+  auth,
+  userController.setPassword
+)
+
 router.get(
   '/:id',
   auth,
