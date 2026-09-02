@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-import { lookupRsvp } from '../utils/lookupRSVP'
+import { lookupRsvp } from '../../utils/lookupRSVP'
 
 export default function RSVPlookup() {
   const [confirmation_number, setConfirmation_number] = useState('');

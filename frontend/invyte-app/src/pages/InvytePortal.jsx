@@ -1,5 +1,5 @@
-import LoginForm from "../components/LoginForm";
-import RSVPlookup from "../components/RSVPlookup";
+import LoginForm from '../components/auth/LoginForm'
+import RSVPlookup from '../components/rsvp/RSVPlookup';
 import '../App.css';
 import { useNavigate, useLocation } from "react-router-dom";
 import { useEffect, useState } from "react";
