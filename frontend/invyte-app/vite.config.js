@@ -6,6 +6,7 @@ import tailwindcss from "@tailwindcss/vite";
 export default defineConfig({
 	plugins: [react(), tailwindcss()],
 	server:{
+		port: 8001,
 		watch: {
 			usePolling: true,
 		}

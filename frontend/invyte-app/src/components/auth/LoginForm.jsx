@@ -16,8 +16,15 @@ export default function LoginForm() {
 
 		setError("");
  try {
-      await login(email, password);
-      navigate("/me");
+      const data = await login(email, password);
+
+      if (data.user.role === "admin") {
+        navigate("/admin/users");
+      } else if (data.user.role === "host") {
+        navigate("/dashboard");
+      } else {
+        navigate("/me");
+      }
     } catch (err) {
       setError(err.message);
     }
