@@ -34,7 +34,7 @@ export default function ChangePassword({ user, onPasswordChanged, onClose }) {
 
     try {
       const response = await fetch(`${BASE_URL}/users/password`, {
-        method: 'PATCH',
+        method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
         body: JSON.stringify({

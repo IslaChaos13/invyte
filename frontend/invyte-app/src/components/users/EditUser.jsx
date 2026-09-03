@@ -48,12 +48,12 @@ export function EditUser({ user, onUserUpdated, onClose }) {
         <h3 className="font-bold text-lg text-center text-secondary">Edit Profile</h3>
 
         <form onSubmit={handleSubmit} className="mt-4 space-y-3">
-           <label htmlFor="rank" className="label text-secondary-content">
+          <label htmlFor="rank" className="label text-secondary-content">
             <span className="label-text text-sm">Rank</span>
           </label>
-            <input
+          <input
             name="rank"
-            value={editUser?.rank?? ''}
+            value={editUser?.rank ?? ''}
             onChange={handleChange}
             className="input input-bordered w-full text-center "
             placeholder="Rank"
@@ -61,7 +61,7 @@ export function EditUser({ user, onUserUpdated, onClose }) {
           <label htmlFor="first_name" className="label text-secondary-content">
             <span className="label-text text-sm">First Name</span>
           </label>
-            <input
+          <input
             name="first_name"
             value={editUser?.first_name ?? ''}
             onChange={handleChange}
@@ -72,7 +72,7 @@ export function EditUser({ user, onUserUpdated, onClose }) {
             <span className="label-text text-sm">Last Name</span>
           </label>
 
- <input
+          <input
             name="last_name"
             value={editUser?.last_name ?? ''}
             onChange={handleChange}
@@ -83,7 +83,7 @@ export function EditUser({ user, onUserUpdated, onClose }) {
           <label htmlFor="phone" className="label text-secondary-content">
             <span className="label-text text-sm">Phone</span>
           </label>
-      
+
           <input
             name="phone"
             value={editUser?.phone ?? ''}
