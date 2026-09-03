@@ -18,6 +18,9 @@ router.put(
   auth,
   userController.changePassword
 )
+/* TJF */
+router.post('/', auth, allowRoles('admin'), userController.createUser)
+/* TJF */
 
 router.post(
   '/password',

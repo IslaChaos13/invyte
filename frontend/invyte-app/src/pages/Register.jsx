@@ -4,18 +4,17 @@ import { useNavigate } from 'react-router-dom';
 import FormField from '../components/common/FormField';
 import leftArrow from '../assets/left-arrow.png';
 
-export default function Register({onClose, onSuccess}) {
+export default function Register({ onClose, onSuccess }) {
 
   const nav = useNavigate();
-  const { register, user: currentUser } = useAuth();
+  const { register, createUser, user: currentUser } = useAuth();
   const isAdmin = currentUser?.role === 'admin'
 
   const initialForm = { rank: '', first_name: '', last_name: '', email: '', phone: '', password: '' };
 
-  //Admin Account Creation
   const initialFormA = { rank: '', first_name: '', role: '', last_name: '', email: '', phone: '', password: '' };
 
-  const [form, setForm] = useState(initialForm);
+  const [form, setForm] = useState(isAdmin ? initialFormA : initialForm);
   const [status, setStatus] = useState('idle');
   const [error, setError] = useState('');
 
@@ -37,20 +36,27 @@ export default function Register({onClose, onSuccess}) {
     setStatus('submitting');
 
     try {
-      const newUser = await register(form);
+
+      const newUser = isAdmin ? await createUser(form) : await register(form);
+
+      console.log('New user returned from register:', newUser);
+
       setStatus('idle');
-      setForm(initialForm);
+      setForm(isAdmin ? initialFormA : initialForm);
 
       if (onSuccess) {
         onSuccess(newUser);
-      } else {
-        nav('/');
+        return;
       }
+
+      nav('/');
     } catch (err) {
+      console.error('Registration error:', err);
       setStatus('idle');
       setError(err.message);
     }
   }
+
 
   return (
     <div className='flex item-center justify-center bg-base 200 p-4'>
@@ -157,11 +163,12 @@ export default function Register({onClose, onSuccess}) {
           />
         </div>
 
-        {!isAdmin && (
-        <button type="submit" className="btn btn-primary" disabled={status === 'submitting'}>
-          {status === 'submitting' ? 'Registering...' : 'Register'}
-        </button>
-        )}
+       
+          <button type="submit" className="btn btn-primary" disabled={status === 'submitting'}>
+            {status === 'submitting' ? 'Creating Account' : 'Create Account'}
+          </button>
+  
+ 
 
       </form>
     </div>

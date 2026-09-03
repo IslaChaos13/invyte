@@ -175,11 +175,52 @@ async function deleteUser(req, res, next) {
   }
 }
 
+async function createUser(req, res, next) {
+  try {
+    const {
+      first_name,
+      last_name,
+      rank,
+      phone,
+      email,
+      password,
+      role
+    } = req.body
+
+    if (!email || !password) {
+      return res.status(400).json({
+        message: 'Email and password are required'
+      })
+    }
+
+    const password_hash = await bcrypt.hash(password, 10)
+/* TJF  */
+    const user = await userRepository.createUser({
+      first_name,
+      last_name,
+      rank,
+      phone,
+      email,
+      password_hash,
+      role
+    })
+
+    const { password_hash: _, ...safeUser } = user
+
+    res.status(201).json({
+      user: safeUser
+    })
+  } catch (error) {
+    next(error)
+  }
+}
+/* TJF */
 module.exports = {
   getAllUsers,
   getUserById,
   updateUser,
   setPassword,
   changePassword,
-  deleteUser
+  deleteUser,
+  createUser
 }

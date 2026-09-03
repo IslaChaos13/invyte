@@ -54,7 +54,7 @@ export default function UserListTable({ users, onUserUpdate, onUserDelete }) {
                   <td>{user.first_name} {user.last_name}</td>
                   <td>{user.email}</td>
                   <td>{user.phone}</td>
-                  <td>{user.role.charAt(0).toUpperCase() + user.role.slice(1)}</td>
+                  <td>{user.role ? user.role.charAt(0).toUpperCase() + user.role.slice(1) : '—'}</td>
                   {isAdmin && (
                     <td className='text-right'>
                       <div className='flex justify-end gap-2'>

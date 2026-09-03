@@ -86,8 +86,25 @@ const register = async(form) => {
 
   setUser(data.user);
 
-  return data;
+  return data.user;
 }
+
+const createUser = async (form) => {
+  const res = await fetch(`${BASE_URL}/users`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    credentials: 'include',
+    body: JSON.stringify(form),
+  });
+
+  const data = await res.json();
+
+  if (!res.ok) {
+    throw new Error(data.message || 'Could not create user');
+  }
+
+  return data.user
+};
 
 const updateUser = (updatedUser) => {
   setUser((prev) => ({...prev, ...updatedUser}))
@@ -101,6 +118,7 @@ const updateUser = (updatedUser) => {
         login,
         logout,
         register,
+        createUser,
         updateUser
       }}
     >

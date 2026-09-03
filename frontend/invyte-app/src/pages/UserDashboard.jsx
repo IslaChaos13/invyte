@@ -53,6 +53,7 @@ export default function UserDashboard() {
 
     const handleUserCreated = (newUser) => {
     setUsers((prev) => [...prev, newUser]);
+    setSelectedRole('All')
     setShowCreateAccount(false);
   };
 
@@ -105,8 +106,10 @@ export default function UserDashboard() {
             <Register
               onClose={() => setShowCreateAccount(false)}
               onSuccess={handleUserCreated}
-            />
 
+              
+            />
+  
 
           </div>
         </div>
