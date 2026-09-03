@@ -2,23 +2,32 @@ import { useState, useMemo } from 'react';
 
 export function useFilteredUsers(users) {
   const [searchTerm, setSearchTerm] = useState('');
+  const [selectedRole, setSelectedRole] = useState('All')
+
+  const roles = ['admin', 'host', 'user']
 
   const filteredUsers = useMemo(() => {
-    if (!searchTerm.trim()) return users;
-
+  
     const term = searchTerm.toLowerCase();
     return users.filter(
       (user) => {
         const fullName = `${user.first_name ?? ''} ${user.last_name ?? ''}`.toLowerCase();
-        return (
-          fullName.includes(term) ||
+
+        const matchesSearch = !term || 
+          fullName.includes(term) || 
           user.email?.toLowerCase().includes(term)
+
+          const roleFilter = selectedRole === 'All' || user.role === selectedRole;
+
+        return (
+          matchesSearch && roleFilter
         );
 
       }
 
     );
-  }, [users, searchTerm]);
+  }, [users, searchTerm, selectedRole]);
 
-  return { searchTerm, setSearchTerm, filteredUsers };
+
+  return { searchTerm, setSearchTerm, selectedRole, setSelectedRole, roles, filteredUsers };
 }

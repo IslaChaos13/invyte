@@ -4,12 +4,14 @@ import { EditUser } from './EditUser';
 import { useAuth } from '../../context/AuthContext';
 import { useFilteredUsers } from './useFilteredUsers';
 import { useDeleteUser } from './useDeleteUser';
+import ChangePassword from '../auth/ChangePassword';
 
 export default function UserListTable({ users, onUserUpdate, onUserDelete }) {
-  const { user: currentUser } = useAuth();
+  const { user: currentUser, updateUser } = useAuth();
   const isAdmin = currentUser?.role === 'admin';
 
   const [editingUser, setEditingUser] = useState(null);
+  const [showPassword, setShowPassword] = useState(false);
   const { searchTerm, setSearchTerm, filteredUsers } = useFilteredUsers(users);
   const { deletingId, deleteError, pendingDelete, requestDelete, cancelDelete, confirmDelete } = useDeleteUser(onUserDelete);
 
@@ -58,11 +60,26 @@ export default function UserListTable({ users, onUserUpdate, onUserDelete }) {
                       <div className='flex justify-end gap-2'>
                         <button
                           type='button'
-                          className='btn btn-sm btn-ghost'
+                          className='btn btn-sm btn-neutral'
                           onClick={() => setEditingUser(user)}
                         >
                           Edit
                         </button>
+                     
+                        <button
+                          type='button'
+                          className='btn btn-sm btn-primary'
+                          onClick={() => setShowPassword(true)}
+                        >
+                          Change Password
+                        </button>
+                        {showPassword &&
+                          <ChangePassword
+                            key={user?.id}
+                            user={user}
+                            onClose={() => setShowPassword(false)}
+                            onPasswordChanged={updateUser} />
+                        }
                         <button
                           type='button'
                           className='btn btn-sm btn-error'

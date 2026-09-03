@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { EditUser } from '../components/users/EditUser';
 import password from '../assets/password.png';
-import  ChangePassword from '../components/auth/ChangePassword';
+import ChangePassword from '../components/auth/ChangePassword';
 import TopNavBar from '../layouts/TopNavBar';
 
 export default function UserProfile() {
@@ -15,61 +15,61 @@ export default function UserProfile() {
   const nav = useNavigate();
 
 
-  return(
+  return (
     <>
-    <TopNavBar role={user?.role} />
+      <TopNavBar role={user?.role} />
 
-<div className="card card-border bg-base-100 card-xl shadow-sm m-auto w-full max-w-4xl">
+      <div className="card card-border bg-base-100 card-xl shadow-sm m-auto w-full max-w-4xl">
 
-  <div className="card-body">
-
-    <div className="flex flex-row gap-4 flex-wrap justify-center">
-      <div className="card bg-base-300 card-xl shadow-sm flex-1 min-w-[200px]">
         <div className="card-body">
 
-          <h1 className='text-center text-xl text-primary'>{user?.rank}{" "}{user?.first_name}{" "}{user?.last_name}</h1>
-          
-          <p className='text-left text-md text-primary-content place-content-center'>
-            <ul>
-              <li>Email: {user?.email}</li>
-              <li>Role: {user?.role.charAt(0).toUpperCase() + user?.role.slice(1)}</li>
-              <li>Phone: {user?.phone}</li>
-            </ul>
-           </p>
-          
-    
-           <button className="btn btn-soft btn-primary" onClick={() =>setShowEdit(true)}>Edit</button>
+          <div className="flex flex-row gap-4 flex-wrap justify-center">
+            <div className="card bg-base-300 card-xl shadow-sm flex-1 min-w-[200px]">
+              <div className="card-body">
 
-           {showEdit && (
-            <EditUser
-            key={user?.id}
-            user={user}
-            onClose={() => setShowEdit(false)}
-            onUserUpdated={updateUser}
-            />
-           )}
-             
+                <h1 className='text-center text-xl text-primary'>{user?.rank}{" "}{user?.first_name}{" "}{user?.last_name}</h1>
+
+                <p className='text-left text-md text-primary-content place-content-center'>
+                  <ul>
+                    <li>Email: {user?.email}</li>
+                    <li>Role: {user?.role.charAt(0).toUpperCase() + user?.role.slice(1)}</li>
+                    <li>Phone: {user?.phone}</li>
+                  </ul>
+                </p>
+
+
+                <button className="btn btn-soft btn-primary" onClick={() => setShowEdit(true)}>Edit</button>
+
+                {showEdit && (
+                  <EditUser
+                    key={user?.id}
+                    user={user}
+                    onClose={() => setShowEdit(false)}
+                    onUserUpdated={updateUser}
+                  />
+                )}
+
+              </div>
+            </div>
+            <div className="card bg-base-300 card-xl shadow-sm flex-1 min-w-[200px]">
+              <div className="card-body">
+                < img src={password} alt="Password" className="w-20 h-20 m-auto" />
+                <div className="text-center text-base p-2 text-secondary">Need to strengthen your password or think someone may know it? Change it here. </div>
+                <button className="btn btn-soft btn-primary" onClick={() => setShowPassword(true)}>Change</button>
+                {showPassword && (
+                  <ChangePassword
+                    key={user?.id}
+                    user={user}
+                    onClose={() => setShowPassword(false)}
+                    onPasswordChanged={updateUser}
+                  />
+                )}
+              </div>
+            </div>
+
+          </div>
         </div>
       </div>
-      <div className="card bg-base-300 card-xl shadow-sm flex-1 min-w-[200px]">
-        <div className="card-body">
-          < img src={password} alt="Password" className="w-20 h-20 m-auto" />
-          <div className="text-center text-base p-2 text-secondary">Need to strengthen your password or think someone may know it? Change it here. </div>
-          <button className="btn btn-soft btn-primary" onClick={() =>setShowPassword(true)}>Change</button>
-          {showPassword && (
-            <ChangePassword
-            key={user?.id}
-            user={user}
-            onClose={() => setShowPassword(false)}
-            onPasswordChanged={updateUser}
-            />  
-          )}
-        </div>
-      </div>
-     
-    </div>
-  </div>
-</div>
     </>
   )
 }
