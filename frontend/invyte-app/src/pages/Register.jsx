@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import FormField from '../components/common/FormField';
 import leftArrow from '../assets/left-arrow.png';
 
-export default function Register() {
+export default function Register({onClose, onSuccess}) {
 
   const nav = useNavigate();
   const { register, user: currentUser } = useAuth();
@@ -37,10 +37,15 @@ export default function Register() {
     setStatus('submitting');
 
     try {
-      await register(form);
+      const newUser = await register(form);
       setStatus('idle');
       setForm(initialForm);
-      nav('/');
+
+      if (onSuccess) {
+        onSuccess(newUser);
+      } else {
+        nav('/');
+      }
     } catch (err) {
       setStatus('idle');
       setError(err.message);
@@ -49,11 +54,11 @@ export default function Register() {
 
   return (
     <div className='flex item-center justify-center bg-base 200 p-4'>
+      {!isAdmin && (
+        <img src={leftArrow} alt="Back" className="w-6 h-6 cursor-pointer" onClick={() => nav('/')} />
+      )}
 
-      <img src={leftArrow} alt="Back" className="w-6 h-6 cursor-pointer" onClick={() => nav('/')} />
-
-
-      <form className="card w-full max-w-md bg-base-100 shadow-xl p-6 flex flex-col space-y-3" onSubmit={handleRegister}>
+      <form className="card w-full max-w-3xl bg-base-100 shadow-xl p-6 flex flex-col space-y-3" onSubmit={handleRegister}>
 
         {!isAdmin && (
           <>
@@ -75,55 +80,48 @@ export default function Register() {
           onChange={handleChange}
         />
 
-        <FormField
-          id='first_name'
-          label='First Name'
-          name='first_name'
-          type='text'
-          className='input input-borderd w-full text-center'
-          placeholder='First Name'
-          value={form.first_name}
-          onChange={handleChange}
-        />
+        <div className='grid grid-cols-2 gap-2'>
 
-        <FormField
-          id='last_name'
-          label='Last Name'
-          name='last_name'
-          type='text'
-          className='input input-borderd w-full text-center'
-          placeholder='Last Name'
-          value={form.last_name}
-          onChange={handleChange}
-        />
+          <FormField
+            id='first_name'
+            label='First Name'
+            name='first_name'
+            type='text'
+            className='input input-borderd w-full text-center'
+            placeholder='First Name'
+            value={form.first_name}
+            onChange={handleChange}
+          />
+
+          <FormField
+            id='last_name'
+            label='Last Name'
+            name='last_name'
+            type='text'
+            className='input input-borderd w-full text-center'
+            placeholder='Last Name'
+            value={form.last_name}
+            onChange={handleChange}
+          />
+
+        </div>
 
         {isAdmin && (
-          <div className='form-control w-full'>
-            <FormField
+          <div className='form-control w-full '>
+            <select
               id='role'
               name='role'
-              className='select select-bordered w-full text-center'
+              className='select select-bordered w-full'
               value={form.role}
               onChange={handleChange}
-            />
-            <option value="" disabled>Select role</option>
-            <option value="user">User</option>
-            <option value="host">Host</option>
-            <option value="admin">Admin</option>
-
+            >
+              <option value="" disabled>Select role</option>
+              <option value="user">User</option>
+              <option value="host">Host</option>
+              <option value="admin">Admin</option>
+            </select>
           </div>
         )}
-
-        <FormField
-          id='phone'
-          label='Phone'
-          name='phone'
-          type='text'
-          className='input input-borderd w-full text-center'
-          placeholder='(123) 456-7890'
-          value={form.phone}
-          onChange={handleChange}
-        />
 
         <FormField
           id='email'
@@ -136,21 +134,35 @@ export default function Register() {
           onChange={handleChange}
         />
 
-        <FormField
-          id='password'
-          label='Password'
-          name='password'
-          type='password'
-          className='input input-borderd w-full text-center'
-          placeholder='*********'
-          value={form.password}
-          onChange={handleChange}
-        />
+        <div className='grid grid-cols-2 gap-2'>
+          <FormField
+            id='phone'
+            label='Phone'
+            name='phone'
+            type='text'
+            className='input input-borderd w-full text-center'
+            placeholder='(123) 456-7890'
+            value={form.phone}
+            onChange={handleChange}
+          />
+          <FormField
+            id='password'
+            label='Password'
+            name='password'
+            type='password'
+            className='input input-borderd w-full text-center'
+            placeholder='*********'
+            value={form.password}
+            onChange={handleChange}
+          />
+        </div>
 
-
+        {!isAdmin && (
         <button type="submit" className="btn btn-primary" disabled={status === 'submitting'}>
           {status === 'submitting' ? 'Registering...' : 'Register'}
         </button>
+        )}
+
       </form>
     </div>
   );
