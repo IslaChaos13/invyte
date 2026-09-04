@@ -1,8 +1,12 @@
 import { useState } from 'react';
+import { useAuth } from '../../context/AuthContext';
 
 const BASE_URL = 'http://localhost:8000/api';
 
 export default function ChangePassword({ user, onPasswordChanged, onClose }) {
+  const { user: currentUser } = useAuth();
+  const isSelf = currentUser?.id === user?.id;
+
   const [form, setForm] = useState({
     current_password: '',
     new_password: '',
@@ -18,14 +22,18 @@ export default function ChangePassword({ user, onPasswordChanged, onClose }) {
 
   async function handleSubmit(e) {
     e.preventDefault();
-    if (!user) return;
+    if (!user?.id) return;
 
+    if (isSelf && !form.current_password) {
+      setError('Current password is required.');
+      return;
+    }
     if (form.new_password !== form.confirm_password) {
       setError('New password and confirmation do not match.');
       return;
     }
-    if (form.new_password.length < 8) {
-      setError('New password must be at least 8 characters.');
+    if (form.new_password.length < 10) {
+      setError('New password must be at least 10 characters.');
       return;
     }
 
@@ -33,17 +41,25 @@ export default function ChangePassword({ user, onPasswordChanged, onClose }) {
     setError(null);
 
     try {
-      const response = await fetch(`${BASE_URL}/users/password`, {
+      const url = isSelf
+        ? `${BASE_URL}/users/password`
+        : `${BASE_URL}/users/${user.id}`;
+
+      const body = isSelf
+        ? { current_password: form.current_password, new_password: form.new_password }
+        : { password: form.new_password };
+
+      const response = await fetch(url, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
-        body: JSON.stringify({
-          current_password: form.current_password,
-          new_password: form.new_password,
-        }),
+        body: JSON.stringify(body),
       });
 
       if (!response.ok) {
+        if (response.status === 401 && isSelf) {
+          throw new Error('Current password is incorrect.');
+        }
         throw new Error(`Password update failed (${response.status})`);
       }
 
@@ -60,23 +76,29 @@ export default function ChangePassword({ user, onPasswordChanged, onClose }) {
   return (
     <div className="modal modal-open">
       <div className="modal-box">
-        <h3 className="font-bold text-lg text-center text-secondary">Change Password</h3>
+        <h3 className="font-bold text-lg text-center text-secondary">
+          {isSelf ? 'Change Password' : `Change Password — ${user?.first_name} ${user?.last_name}`}
+        </h3>
 
         <form onSubmit={handleSubmit} className="mt-4 space-y-3">
-          <label htmlFor="current_password" className="label">
-            <span className="label-text text-sm text-secondary-content">Current Password</span>
-          </label>
-          <input
-            id="current_password"
-            name="current_password"
-            type="password"
-            autoComplete="current-password"
-            value={form.current_password}
-            onChange={handleChange}
-            className="input input-bordered w-full text-center"
-            placeholder="Current password"
-            required
-          />
+          {isSelf && (
+            <>
+              <label htmlFor="current_password" className="label">
+                <span className="label-text text-sm text-secondary-content">Current Password</span>
+              </label>
+              <input
+                id="current_password"
+                name="current_password"
+                type="password"
+                autoComplete="current-password"
+                value={form.current_password}
+                onChange={handleChange}
+                className="input input-bordered w-full text-center"
+                placeholder="Current password"
+                required
+              />
+            </>
+          )}
 
           <label htmlFor="new_password" className="label">
             <span className="label-text text-sm text-secondary-content">New Password</span>
@@ -91,7 +113,7 @@ export default function ChangePassword({ user, onPasswordChanged, onClose }) {
             className="input input-bordered w-full text-center"
             placeholder="New password"
             required
-            minLength={8}
+            minLength={10}
           />
 
           <label htmlFor="confirm_password" className="label">
@@ -125,5 +147,3 @@ export default function ChangePassword({ user, onPasswordChanged, onClose }) {
     </div>
   );
 }
-
-

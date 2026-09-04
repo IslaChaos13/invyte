@@ -39,19 +39,20 @@ export default function Register({ onClose, onSuccess }) {
 
       const newUser = isAdmin ? await createUser(form) : await register(form);
 
-      console.log('New user returned from register:', newUser);
+      const {password, ...formField} = form;
+      const completeUser = {...formField, ...newUser}
 
       setStatus('idle');
       setForm(isAdmin ? initialFormA : initialForm);
 
       if (onSuccess) {
-        onSuccess(newUser);
+        onSuccess(completeUser);
         return;
       }
 
       nav('/');
     } catch (err) {
-      console.error('Registration error:', err);
+  
       setStatus('idle');
       setError(err.message);
     }

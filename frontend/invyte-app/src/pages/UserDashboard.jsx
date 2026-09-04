@@ -81,7 +81,7 @@ export default function UserDashboard() {
         </div>
 
         <div className='divider'></div>
-        <UserListTable users={filteredUsers} onUserUpdate={handleUserUpdate} onUserDelete={handleUserDelete} />
+        <UserListTable users={filteredUsers} onUserUpdate={handleUserUpdate} onUserDelete={handleUserDelete}/>
 
       </div>
 
@@ -90,7 +90,6 @@ export default function UserDashboard() {
 
           <div className="relative w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-lg bg-base-100 shadow-xl p-6">
 
-            {/* Close Button */}
             <button
               type="button"
               className="btn btn-sm btn-circle btn-ghost absolute right-2 top-2"

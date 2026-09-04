@@ -11,7 +11,7 @@ export default function UserListTable({ users, onUserUpdate, onUserDelete }) {
   const isAdmin = currentUser?.role === 'admin';
 
   const [editingUser, setEditingUser] = useState(null);
-  const [showPassword, setShowPassword] = useState(false);
+  const [userPassword, setUserPassword] = useState(null);
   const { searchTerm, setSearchTerm, filteredUsers } = useFilteredUsers(users);
   const { deletingId, deleteError, pendingDelete, requestDelete, cancelDelete, confirmDelete } = useDeleteUser(onUserDelete);
 
@@ -55,6 +55,7 @@ export default function UserListTable({ users, onUserUpdate, onUserDelete }) {
                   <td>{user.email}</td>
                   <td>{user.phone}</td>
                   <td>{user.role ? user.role.charAt(0).toUpperCase() + user.role.slice(1) : '—'}</td>
+
                   {isAdmin && (
                     <td className='text-right'>
                       <div className='flex justify-end gap-2'>
@@ -69,22 +70,16 @@ export default function UserListTable({ users, onUserUpdate, onUserDelete }) {
                         <button
                           type='button'
                           className='btn btn-sm btn-primary'
-                          onClick={() => setShowPassword(true)}
+                          onClick={() => setUserPassword(user)}
                         >
                           Change Password
                         </button>
-                        {showPassword &&
-                          <ChangePassword
-                            key={user?.id}
-                            user={user}
-                            onClose={() => setShowPassword(false)}
-                            onPasswordChanged={updateUser} />
-                        }
+                         
                         <button
                           type='button'
                           className='btn btn-sm btn-error'
                           disabled={deletingId === user.id}
-                          onClick={() => requestDelete(user)}
+                                                  onClick={() => {console.log(user); requestDelete(user)}}
                         >
                           {deletingId === user.id ? 'Deleting…' : 'Delete'}
                         </button>
@@ -94,6 +89,13 @@ export default function UserListTable({ users, onUserUpdate, onUserDelete }) {
                 </tr>
               ))
             )}
+                      {userPassword &&
+                          <ChangePassword
+                            key={userPassword?.id}
+                            user={userPassword}
+                            onClose={() => setUserPassword(false)}
+                            onPasswordChanged={() => setUserPassword(false)} />
+                        }
           </tbody>
         </table>
       </div>
