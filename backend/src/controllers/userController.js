@@ -75,6 +75,43 @@ async function updateUser(req, res, next) {
   }
 }
 
+async function becomeHost(req, res, next) {
+  try {
+    const userId = req.user.user_id
+
+    const existingUser = await userRepository.findById(userId)
+
+    if (!existingUser) {
+      return res.status(404).json({
+        message: 'User not found'
+      })
+    }
+
+    if (existingUser.role === 'admin') {
+      return res.status(400).json({
+        message: 'Admin accounts cannot be changed to host'
+      })
+    }
+
+    if (existingUser.role === 'host') {
+      return res.status(400).json({
+        message: 'User is already a host'
+      })
+    }
+
+    const [user] = await userRepository.updateUser(userId, {
+      role: 'host'
+    })
+
+    res.status(200).json({
+      message: 'Account upgraded to host',
+      user
+    })
+  } catch (error) {
+    next(error)
+  }
+}
+
 async function setPassword(req, res, next) {
   try {
     const { password } = req.body
@@ -181,5 +218,6 @@ module.exports = {
   updateUser,
   setPassword,
   changePassword,
-  deleteUser
+  deleteUser,
+  becomeHost
 }
