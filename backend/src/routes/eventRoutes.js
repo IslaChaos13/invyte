@@ -20,6 +20,13 @@ router.get(
 )
 
 router.get(
+  '/:id/summary',
+  auth,
+  allowRoles('host', 'admin'),
+  eventController.getEventSummary
+)
+
+router.get(
   '/:id',
   auth,
   eventController.getEventById
@@ -44,6 +51,13 @@ router.delete(
   auth,
   allowRoles('host', 'admin'),
   eventController.deleteEvent
+)
+
+router.post(
+  '/:id/invite',
+  auth,
+  allowRoles('host', 'admin'),
+  eventController.sendInvite
 )
 
 module.exports = router

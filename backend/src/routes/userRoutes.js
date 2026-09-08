@@ -25,6 +25,12 @@ router.post(
   userController.setPassword
 )
 
+router.put(
+  '/become-host',
+  auth,
+  userController.becomeHost
+)
+
 router.get(
   '/:id',
   auth,

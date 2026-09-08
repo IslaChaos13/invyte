@@ -58,6 +58,24 @@ function countConfirmedByEventId(eventId) {
     .first()
 }
 
+function getSummaryByEventId(eventId) {
+  return db('rsvps')
+    .where({ event_id: eventId })
+    .select(
+      db.raw('count(*) as total'),
+      db.raw(
+        "count(*) filter (where status = 'confirmed') as confirmed"
+      ),
+      db.raw(
+        "count(*) filter (where status = 'cancelled') as cancelled"
+      ),
+      db.raw(
+        "count(*) filter (where status = 'declined') as declined"
+      )
+    )
+    .first()
+}
+
 module.exports = {
   findAll,
   findById,
@@ -67,5 +85,6 @@ module.exports = {
   createRsvp,
   updateRsvp,
   deleteRsvp,
-  countConfirmedByEventId
+  countConfirmedByEventId,
+  getSummaryByEventId
 }

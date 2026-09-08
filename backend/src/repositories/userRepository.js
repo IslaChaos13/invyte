@@ -55,6 +55,7 @@ function updateUser(id, changes) {
       'role',
       'rank',
       'phone',
+      'duty_title',
       'created_at',
       'updated_at'
     ])

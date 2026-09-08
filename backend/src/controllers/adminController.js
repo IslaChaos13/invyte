@@ -2,6 +2,7 @@ const bcrypt = require('bcrypt')
 
 const auditRepository = require('../repositories/auditRepository')
 const userRepository = require('../repositories/userRepository')
+const eventRepository = require('../repositories/eventRepository')
 
 async function createUser(req, res, next) {
   try {
@@ -148,10 +149,206 @@ async function getAuditLogsByUser(req, res, next) {
   }
 }
 
+async function getAllEvents(req, res, next) {
+  try {
+    const events = await eventRepository.findAll()
+
+    res.status(200).json({
+      events
+    })
+  } catch (error) {
+    next(error)
+  }
+}
+
+async function getEventById(req, res, next) {
+  try {
+    const event = await eventRepository.findById(
+      req.params.id
+    )
+
+    if (!event) {
+      return res.status(404).json({
+        message: 'Event not found'
+      })
+    }
+
+    res.status(200).json({
+      event
+    })
+  } catch (error) {
+    next(error)
+  }
+}
+
+async function createEvent(req, res, next) {
+  try {
+    const {
+      host_id,
+      name,
+      description,
+      event_date,
+      start_time,
+      location,
+      capacity,
+      share_code
+    } = req.body
+
+    if (
+      !host_id ||
+      !name ||
+      !event_date ||
+      !capacity ||
+      !share_code
+    ) {
+      return res.status(400).json({
+        message:
+          'host_id, name, event_date, capacity, and share_code are required'
+      })
+    }
+
+    const [event] = await eventRepository.createEvent({
+      host_id,
+      name,
+      description,
+      event_date,
+      start_time,
+      location,
+      capacity,
+      share_code
+    })
+
+    await auditRepository.createLog({
+      user_id: req.user.user_id,
+      event_id: event.id,
+      action: 'ADMIN_EVENT_CREATED',
+      details: `Admin created event ${event.name}`
+    })
+
+    res.status(201).json({
+      event
+    })
+  } catch (error) {
+    next(error)
+  }
+}
+
+async function updateEvent(req, res, next) {
+  try {
+    const existingEvent = await eventRepository.findById(
+      req.params.id
+    )
+
+    if (!existingEvent) {
+      return res.status(404).json({
+        message: 'Event not found'
+      })
+    }
+
+    const changes = {
+      host_id: req.body.host_id,
+      name: req.body.name,
+      description: req.body.description,
+      event_date: req.body.event_date,
+      start_time: req.body.start_time,
+      location: req.body.location,
+      capacity: req.body.capacity,
+      share_code: req.body.share_code
+    }
+
+    const [event] = await eventRepository.updateEvent(
+      req.params.id,
+      changes
+    )
+
+    await auditRepository.createLog({
+      user_id: req.user.user_id,
+      event_id: event.id,
+      action: 'ADMIN_EVENT_UPDATED',
+      details: `Admin updated event ${event.name}`
+    })
+
+    res.status(200).json({
+      event
+    })
+  } catch (error) {
+    next(error)
+  }
+}
+
+async function deleteEvent(req, res, next) {
+  try {
+    const event = await eventRepository.findById(
+      req.params.id
+    )
+
+    if (!event) {
+      return res.status(404).json({
+        message: 'Event not found'
+      })
+    }
+
+    await eventRepository.deleteEvent(req.params.id)
+
+    res.status(200).json({
+      message: 'Event deleted successfully'
+    })
+  } catch (error) {
+    next(error)
+  }
+}
+
+async function updateUserPassword(req, res, next) {
+  try {
+    const { password } = req.body
+    const userId = req.params.id
+
+    if (!password) {
+      return res.status(400).json({
+        message: 'Password is required'
+      })
+    }
+
+    const user = await userRepository.findById(userId)
+
+    if (!user) {
+      return res.status(404).json({
+        message: 'User not found'
+      })
+    }
+
+    const password_hash = await bcrypt.hash(password, 10)
+
+    await userRepository.updatePassword(
+      userId,
+      password_hash
+    )
+
+    await auditRepository.createLog({
+      user_id: req.user.user_id,
+      event_id: null,
+      action: 'USER_PASSWORD_UPDATED',
+      details: `Admin updated password for ${user.email}`
+    })
+
+    res.status(200).json({
+      message: 'User password updated successfully'
+    })
+  } catch (error) {
+    next(error)
+  }
+}
+
 module.exports = {
   createUser,
   updateUser,
   getAuditLogs,
   getAuditLogsByEvent,
-  getAuditLogsByUser
+  getAuditLogsByUser,
+  getAllEvents,
+  getEventById,
+  createEvent,
+  updateEvent,
+  deleteEvent,
+  updateUserPassword
 }
