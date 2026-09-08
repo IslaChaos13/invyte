@@ -4,20 +4,21 @@ import { useFilteredUsers } from "../components/users/useFilteredUsers";
 import { RoleFilter } from "../components/common/RoleFilter";
 import { useAuth } from '../context/AuthContext';
 import { useState, useEffect } from 'react';
+import Register from './Register';
 
 export default function UserDashboard() {
   const { user } = useAuth();
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [showCreateAccount, setShowCreateAccount] = useState(false);
 
-   const {
+  const {
     selectedRole,
     setSelectedRole,
     roles,
     filteredUsers,
   } = useFilteredUsers(users);
-
 
   useEffect(() => {
     fetch('http://localhost:8000/api/users', {
@@ -50,6 +51,12 @@ export default function UserDashboard() {
     setUsers((prev) => prev.filter((u) => u.id !== userId));
   };
 
+    const handleUserCreated = (newUser) => {
+    setUsers((prev) => [...prev, newUser]);
+    setSelectedRole('All')
+    setShowCreateAccount(false);
+  };
+
   if (loading) return <><TopNavBar role={user?.role} /><p>Loading users…</p></>;
   if (error) return <><TopNavBar role={user?.role} /><p>Error: {error}</p></>;
 
@@ -58,15 +65,55 @@ export default function UserDashboard() {
 
       <TopNavBar role={user?.role} />
       <div className='container mx-auto'>
-     <RoleFilter 
-        selectedRole={selectedRole}
-        setSelectedRole={setSelectedRole}
-        roles={roles}
-        />      
-           <div className='divider'></div>
-        <UserListTable users={filteredUsers} onUserUpdate={handleUserUpdate} onUserDelete={handleUserDelete} />
-     
+
+        <div className='flex justify-between item center mb-4'>
+          <button
+            type='button'
+            className='btn btn-primary'
+            onClick={() => setShowCreateAccount(true)}>Create Account</button>
+
+          <RoleFilter
+            selectedRole={selectedRole}
+            setSelectedRole={setSelectedRole}
+            roles={roles}
+          />
+
+        </div>
+
+        <div className='divider'></div>
+        <UserListTable users={filteredUsers} onUserUpdate={handleUserUpdate} onUserDelete={handleUserDelete}/>
+
       </div>
+
+      {showCreateAccount && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+
+          <div className="relative w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-lg bg-base-100 shadow-xl p-6">
+
+            <button
+              type="button"
+              className="btn btn-sm btn-circle btn-ghost absolute right-2 top-2"
+              onClick={() => setShowCreateAccount(false)}
+            >
+              ✕
+            </button>
+
+            <h2 className="text-xl font-bold text-center mb-4">
+              Create Account
+            </h2>
+
+            <Register
+              onClose={() => setShowCreateAccount(false)}
+              onSuccess={handleUserCreated}
+
+              
+            />
+  
+
+          </div>
+        </div>
+      )}
+
     </>
 
   );

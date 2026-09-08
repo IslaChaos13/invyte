@@ -61,7 +61,7 @@ export default function UserProfile() {
                     key={user?.id}
                     user={user}
                     onClose={() => setShowPassword(false)}
-                    onPasswordChanged={updateUser}
+                    onPasswordChanged={()=>setShowPassword(false)}
                   />
                 )}
               </div>
