@@ -1,6 +1,7 @@
 const rsvpRepository = require('../repositories/rsvpRepository')
 const eventRepository = require('../repositories/eventRepository')
 const auditRepository = require('../repositories/auditRepository')
+const emailService = require('../email/emailService')
 
 async function getRsvpsByEvent(req, res, next) {
   try {
@@ -100,18 +101,28 @@ async function createRsvp(req, res, next) {
       meal_preference: req.body.meal_preference
     }
 
-    const [rsvp] = await rsvpRepository.createRsvp(rsvpData)
+const [rsvp] = await rsvpRepository.createRsvp(rsvpData)
 
-    await auditRepository.createLog({
-      user_id: req.user ? req.user.user_id : null,
-      event_id: event.id,
-      action: 'RSVP_CREATED',
-      details: `RSVP created for ${rsvp.email}`
-    })
+  await emailService.sendRsvpConfirmationEmail({
+    to: rsvp.email,
+    guestName: rsvp.name,
+    eventName: event.name,
+    eventDate: event.event_date,
+    eventTime: event.start_time,
+    location: event.location,
+    confirmationNumber: rsvp.confirmation_number
+  })
 
-    res.status(201).json({
-      rsvp
-    })
+  await auditRepository.createLog({
+    user_id: req.user ? req.user.user_id : null,
+    event_id: event.id,
+    action: 'RSVP_CREATED',
+    details: `RSVP created for ${rsvp.email}`
+  })
+
+  res.status(201).json({
+    rsvp
+  })
   } catch (error) {
     next(error)
   }

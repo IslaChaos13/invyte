@@ -1,11 +1,10 @@
 const express = require('express')
-
 const adminController = require('../controllers/adminController')
 const userController = require('../controllers/userController')
 const auth = require('../middleware/auth')
 const allowRoles = require('../middleware/permissions')
-
 const router = express.Router()
+
 
 router.post(
   '/users',
@@ -26,6 +25,41 @@ router.delete(
   auth,
   allowRoles('admin'),
   userController.deleteUser
+)
+
+router.get(
+  '/events',
+  auth,
+  allowRoles('admin'),
+  adminController.getAllEvents
+)
+
+router.get(
+  '/events/:id',
+  auth,
+  allowRoles('admin'),
+  adminController.getEventById
+)
+
+router.post(
+  '/events',
+  auth,
+  allowRoles('admin'),
+  adminController.createEvent
+)
+
+router.put(
+  '/events/:id',
+  auth,
+  allowRoles('admin'),
+  adminController.updateEvent
+)
+
+router.delete(
+  '/events/:id',
+  auth,
+  allowRoles('admin'),
+  adminController.deleteEvent
 )
 
 router.get(
