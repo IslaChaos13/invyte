@@ -1,8 +1,14 @@
 import { useState } from 'react';
-
+import { useAuth } from '../../context/AuthContext'
+import FormField from '../common/FormField'
+import '../../../src/App.css'
 const BASE_URL = 'http://localhost:8000/api';
 
 export function EditUser({ user, onUserUpdated, onClose }) {
+
+  const {user: currentUser } = useAuth()
+  const isAdmin = currentUser?.role === 'admin'
+  
   const [editUser, setEditUser] = useState(user);
   const [status, setStatus] = useState('idle'); // idle | submitting
   const [error, setError] = useState(null);
@@ -20,7 +26,13 @@ export function EditUser({ user, onUserUpdated, onClose }) {
     setError(null);
 
     try {
-      const response = await fetch(`${BASE_URL}/users/${editUser.id}`, {
+
+
+      const url = isAdmin ? `${BASE_URL}/admin/users/${editUser.id}` :
+      `${BASE_URL}/users/${editUser.id}`;
+   
+    
+      const response = await fetch(url, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
@@ -47,7 +59,24 @@ export function EditUser({ user, onUserUpdated, onClose }) {
       <div className="modal-box">
         <h3 className="font-bold text-lg text-center text-secondary">Edit Profile</h3>
 
+    
         <form onSubmit={handleSubmit} className="mt-4 space-y-3">
+            { isAdmin && (
+            
+          <FormField 
+          id='role'
+          label="Role: enter admin, host, or user"
+          type='text'
+          name='role'
+          className='input input-borderd w-full text-center capitalize-first'
+          placeholder='Admin, Host, or User'
+          value={editUser?.role}
+          onChange={handleChange}
+          />
+        
+        )}
+
+          
           <label htmlFor="rank" className="label text-secondary-content">
             <span className="label-text text-sm">Rank</span>
           </label>
