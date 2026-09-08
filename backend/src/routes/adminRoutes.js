@@ -55,6 +55,13 @@ router.put(
   adminController.updateEvent
 )
 
+router.put(
+  '/users/:id/password',
+  auth,
+  allowRoles('admin'),
+  adminController.updateUserPassword
+)
+
 router.delete(
   '/events/:id',
   auth,

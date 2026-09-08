@@ -298,6 +298,47 @@ async function deleteEvent(req, res, next) {
   }
 }
 
+async function updateUserPassword(req, res, next) {
+  try {
+    const { password } = req.body
+    const userId = req.params.id
+
+    if (!password) {
+      return res.status(400).json({
+        message: 'Password is required'
+      })
+    }
+
+    const user = await userRepository.findById(userId)
+
+    if (!user) {
+      return res.status(404).json({
+        message: 'User not found'
+      })
+    }
+
+    const password_hash = await bcrypt.hash(password, 10)
+
+    await userRepository.updatePassword(
+      userId,
+      password_hash
+    )
+
+    await auditRepository.createLog({
+      user_id: req.user.user_id,
+      event_id: null,
+      action: 'USER_PASSWORD_UPDATED',
+      details: `Admin updated password for ${user.email}`
+    })
+
+    res.status(200).json({
+      message: 'User password updated successfully'
+    })
+  } catch (error) {
+    next(error)
+  }
+}
+
 module.exports = {
   createUser,
   updateUser,
@@ -308,5 +349,6 @@ module.exports = {
   getEventById,
   createEvent,
   updateEvent,
-  deleteEvent
+  deleteEvent,
+  updateUserPassword
 }
