@@ -8,27 +8,22 @@ import UserDashboard from '../pages/UserDashboard'
 import HostDashboard from '../pages/HostDashboard'
 import CreateEvent from '../pages/CreateEvent'
 import RSVPForm from '../components/rsvp/RSVPForm'
-
-
-
+import { EventProvider } from '../context/EventContext'
 
 function AppRoutes() {
   return (
     <Routes>
 
-
       <Route path='/' element={<InvytePortal />} />
       <Route path='/register' element={<Register />} />
-      <Route path= '/:id' element={<ProtectedRoute><UserProfile /></ProtectedRoute>} />
-
+      <Route path='/:id' element={<ProtectedRoute><UserProfile /></ProtectedRoute>} />
       <Route path='/forgot-password' element={<ForgotPassword />} />
-      <Route path='/admin/users' element={<ProtectedRoute><UserDashboard /></ProtectedRoute>} />
-      <Route path='/dashboard' element={<HostDashboard />} />
+      <Route path='/admin/users' element={<ProtectedRoute requiredRole='admin'><UserDashboard /></ProtectedRoute>} />
+      <Route path='/dashboard' element={<ProtectedRoute requiredRole={['admin', 'host']}><HostDashboard /></ProtectedRoute>} />
       <Route path='/create-event' element={<CreateEvent />} />
-      <Route path='/events/:eventId/rsvp' element={<RSVPForm />}/>
-
-
-
+      <Route path='/events/:eventId/rsvp' element=
+        {<ProtectedRoute><EventProvider><RSVPForm /></EventProvider></ProtectedRoute>
+        } />
     </Routes>
   )
 }

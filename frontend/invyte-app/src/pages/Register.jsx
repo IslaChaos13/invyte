@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useAuth } from '../context/AuthContext'
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import FormField from '../components/common/FormField';
 import leftArrow from '../assets/left-arrow.png';
 import { validateEmail, validatePhone, validatePassword } from '../utils/validation';
@@ -8,6 +8,8 @@ import { validateEmail, validatePhone, validatePassword } from '../utils/validat
 export default function Register({ onClose, onSuccess }) {
 
   const nav = useNavigate();
+  const [searchParams] = useSearchParams();
+  const redirectTo = searchParams.get('redirect') || null
   const { register, createUser, user: currentUser } = useAuth();
   const isAdmin = currentUser?.role === 'admin'
 
@@ -18,14 +20,14 @@ export default function Register({ onClose, onSuccess }) {
   const [form, setForm] = useState(isAdmin ? initialFormA : initialForm);
   const [status, setStatus] = useState('idle');
   const [error, setError] = useState('');
-  const [formError, setFormError] = useState({email: '', phone: ''});
+  const [formError, setFormError] = useState({ email: '', phone: '' });
 
   function handleChange(e) {
     const { name, value } = e.target;
     setForm((prev) => ({ ...prev, [name]: value }));
 
-    if ( name === 'email') setFormError((prev) => ({...prev, email: validateEmail(value)}))
-      if ( name === 'phone') setFormError((prev) => ({...prev, phone: validatePhone(value)}))
+    if (name === 'email') setFormError((prev) => ({ ...prev, email: validateEmail(value) }))
+    if (name === 'phone') setFormError((prev) => ({ ...prev, phone: validatePhone(value) }))
   }
 
   async function handleRegister(e) {
@@ -35,18 +37,18 @@ export default function Register({ onClose, onSuccess }) {
     const emailError = validateEmail(form.email)
     const phoneError = validatePhone(form.phone)
     const passwordError = validatePassword(form.password)
-    
 
-if (emailError) {
-  setError(emailError || 'Please enter a valid email.');
-  return;
-} else if (phoneError) {
-  setError(phoneError);
-  return;
-} else if (passwordError) {
-  setError(passwordError);
-  return;
-}
+
+    if (emailError) {
+      setError(emailError || 'Please enter a valid email.');
+      return;
+    } else if (phoneError) {
+      setError(phoneError);
+      return;
+    } else if (passwordError) {
+      setError(passwordError);
+      return;
+    }
 
     setStatus('submitting');
 
@@ -54,8 +56,8 @@ if (emailError) {
 
       const newUser = isAdmin ? await createUser(form) : await register(form);
 
-      const {password, ...formField} = form;
-      const completeUser = {...formField, ...newUser}
+      const { password, ...formField } = form;
+      const completeUser = { ...formField, ...newUser }
 
       setStatus('idle');
       setForm(isAdmin ? initialFormA : initialForm);
@@ -67,7 +69,7 @@ if (emailError) {
 
       nav('/');
     } catch (err) {
-  
+
       setStatus('idle');
       setError(err.message);
     }
@@ -76,13 +78,18 @@ if (emailError) {
 
   return (
     <div className='flex items-center justify-center bg-base-300 p-4'>
-  
+
 
       <form className="card w-full max-w-3xl bg-base-200 shadow-xl p-6 flex flex-col space-y-3" onSubmit={handleRegister}>
 
         {!isAdmin && (
           <>
-           <img src={leftArrow} alt="Back" className="w-6 h-6 cursor-pointer" onClick={() => nav('/')} />
+            <img
+              src={leftArrow}
+              alt="Back"
+              className="w-6 h-6 cursor-pointer"
+              onClick={() => nav(redirectTo ? `/?redirect=${encodeURIComponent(redirectTo)}` : '/')}
+            />
             <h1 className="text-xl font-bold text-center text-primary ">CREATE  ACCOUNT</h1>
             <p className="text-sm text-center text-base-content/70">Get started with Invyte</p>
           </>
@@ -144,16 +151,16 @@ if (emailError) {
           </div>
         )}
 
-          <FormField
-            id='duty_title'
-            label='Duty Title'
-            name='duty_title'
-            type='text'
-            className='input input-bordered w-full text-center'
-            placeholder='e.g. Event Coordinator'
-            value={form.duty_title}
-            onChange={handleChange}
-          />
+        <FormField
+          id='duty_title'
+          label='Duty Title'
+          name='duty_title'
+          type='text'
+          className='input input-bordered w-full text-center'
+          placeholder='e.g. Event Coordinator'
+          value={form.duty_title}
+          onChange={handleChange}
+        />
 
         <FormField
           id='email'
@@ -189,12 +196,12 @@ if (emailError) {
           />
         </div>
 
-       
-          <button type="submit" className="btn btn-primary" disabled={status === 'submitting'}>
-            {status === 'submitting' ? 'Creating Account' : 'Create Account'}
-          </button>
-  
- 
+
+        <button type="submit" className="btn btn-primary" disabled={status === 'submitting'}>
+          {status === 'submitting' ? 'Creating Account' : 'Create Account'}
+        </button>
+
+
 
       </form>
     </div>

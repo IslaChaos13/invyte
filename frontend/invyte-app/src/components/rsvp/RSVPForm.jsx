@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import FormField from '../common/FormField'
 import { useAuth } from '../../context/AuthContext'
+import { useEvent } from '../../context/EventContext'
 
 const BASE_URL = 'http://localhost:8000/api';
 
@@ -13,6 +14,7 @@ const STATUS_OPT = {
 
 export default function RSVPForm() {
   const { eventId } = useParams();
+  const { event, fetchEvent} = useEvent();
   const { user, loading: authLoading } = useAuth();
 
   const [status, setStatus] = useState('yes');
@@ -25,6 +27,9 @@ export default function RSVPForm() {
   const [error, setError] = useState('');
   const [submitted, setSubmitted] = useState(false);
 
+  useEffect(()=> {
+    fetchEvent(eventId);
+  }, [eventId, fetchEvent])
 
   useEffect(() => {
     if (user) {
@@ -101,7 +106,14 @@ export default function RSVPForm() {
     
       <div className='flex items-center justify-center min-h-screen w-full bg-base-300 p-4'>
         <form className='card w-full max-w-3xl bg-base-200 shadow-xl p-6 flex flex-col space-y-3' onSubmit={submit}>
-
+  
+      {/*TO DO: EVENT INFORMATION IS NOT PULLING FROM EVENT CONTEXT*/}
+      
+      <div>
+        <h1>{event?.title}</h1>
+        <p> {event?.date} - {event?.time}</p>
+        <p> {event?.location}</p>
+      </div> 
     
 
           <FormField
