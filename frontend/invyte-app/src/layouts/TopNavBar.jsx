@@ -1,12 +1,11 @@
 import { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, Link } from 'react-router-dom'
 
 const nav_items = [
   { label: 'User Dashboard', href: '/admin/users', role: ['admin'] },
-  { label: 'Event Dashboard', href: '/admin/events', role: ['admin', 'host'] },
-  { label: 'Host Management', href: '/admin/hosts', role: ['admin', 'host'] },
-  { label: 'Template Management', href: '/admin/templates', role: ['admin'] },
+  { label: 'Host Dashboard', href: '/dashboard', role: ['admin', 'host'] },
+  // { label: 'Host Management', href: '/admin/hosts', role: ['admin', 'host'] },
 ]
 
 export default function TopNavBar({ role }) {
@@ -38,7 +37,8 @@ export default function TopNavBar({ role }) {
           <ul className="menu menu-vertical lg:menu-horizontal bg-base-300 gap-2 rounded-box">
             {visibleItems.map(item => (
               <li key={item.href}>
-                <a href={item.href}>{item.label}</a>
+                <li><Link to={item.href}>{item.label}</Link></li>
+
               </li>
             ))}
           </ul>
@@ -48,7 +48,8 @@ export default function TopNavBar({ role }) {
         <div className="navbar-end">
           <div className="avatar avatar-placeholder"><div className="ring-primary ring-offset-base-100 w-9 rounded full ring-2 ring-offset-2"><span className="text-xl">{fInitial}{lInitial}</span></div></div>
           <ul className="menu menu-horizontal gap-2">
-            <li><a href="/profile">Profile</a></li>
+            <li><Link to={`/${user.id}`}>Profile</Link></li>
+
             <li><a onClick={handleLogout}>Logout</a></li>
           </ul>
         </div>

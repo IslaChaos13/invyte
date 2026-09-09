@@ -3,6 +3,7 @@ import { useAuth } from '../context/AuthContext'
 import { useNavigate } from 'react-router-dom';
 import FormField from '../components/common/FormField';
 import leftArrow from '../assets/left-arrow.png';
+import { validateEmail, validatePhone, validatePassword } from '../utils/validation';
 
 export default function Register({ onClose, onSuccess }) {
 
@@ -17,21 +18,35 @@ export default function Register({ onClose, onSuccess }) {
   const [form, setForm] = useState(isAdmin ? initialFormA : initialForm);
   const [status, setStatus] = useState('idle');
   const [error, setError] = useState('');
+  const [formError, setFormError] = useState({email: '', phone: ''});
 
   function handleChange(e) {
     const { name, value } = e.target;
     setForm((prev) => ({ ...prev, [name]: value }));
+
+    if ( name === 'email') setFormError((prev) => ({...prev, email: validateEmail(value)}))
+      if ( name === 'phone') setFormError((prev) => ({ phone: validatePhone(value)}))
   }
 
   async function handleRegister(e) {
     e.preventDefault();
     setError('');
 
-    if (form.password.length < 10) {
-      setStatus('idle');
-      setError('Password needs to be at least 10 characters long');
-      return;
-    }
+    const emailError = validateEmail(form.email)
+    const phoneError = validatePhone(form.phone)
+    const passwordError = validatePassword(form.password)
+    
+
+if (emailError) {
+  setError(emailError || 'Please enter a valid email.');
+  return;
+} else if (phoneError) {
+  setError(phoneError);
+  return;
+} else if (passwordError) {
+  setError(passwordError);
+  return;
+}
 
     setStatus('submitting');
 
