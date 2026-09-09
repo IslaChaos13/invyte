@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import forgot from "../assets/forgot.png"
+import FormField from '../components/common/FormField'
 
 export default function ForgotPassword() {
   const [email, setEmail] = useState('');
@@ -45,7 +46,7 @@ export default function ForgotPassword() {
 
   return (
     <div className='flex justify-center items-center min-h-screen bg-base-200 p-4'>
-      <div className="card bg-base-300 w-96 shadow-sm items-center">
+      <div className="card bg-base-100 w-96 shadow-sm items-center">
 
         <div className='card-body flex flex-col items-center gap-4'>
 
@@ -56,26 +57,24 @@ export default function ForgotPassword() {
           </figure>
 
           <h1 className='text-xl font-bold text-center text-primary'>Forgot your password?</h1>
-          <p className='text-sm text-center text-primary-content p-2'>Enter your email and we'll send you a reset link</p>
+          <p className='text-sm text-center text-infot p-2'>Enter your email and we'll send you a reset link</p>
 
         </div>
 
         <form onSubmit={handleSubmit} className='flex flex-col gap-2 pb-10'>
           <div className='form-control w-full'>
-            <label className='label' htmlFor='email'><span className='label-text text-secondary'>Email Address: </span></label>
-            <input
-              id='email'
-              type='email'
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder='email@example.com'
-              className='text-center text-secondary-content p-2'
-              required />
-
+           <FormField 
+            label='Email Address:'
+            id='email'
+            type='email'
+            value={email}
+            onChange={(e)=> setEmail(e.target.value)}
+            placeholder='email@example.com'
+            className='text-center text-accent p-2'
+            required
+           />
+           
           </div>
-
-
-
 
 
           <button className="btn btn-primary w-full" type='Submit'> Send reset link</button>

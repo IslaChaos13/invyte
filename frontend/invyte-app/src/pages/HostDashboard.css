@@ -33,6 +33,7 @@
 	border-radius: 0 0 44px 44px;
 	box-shadow: 0 6px 16px rgba(11, 31, 51, 0.25);
 	z-index: 2;
+	pointer-events: none; /* TJF */
 }
 
 .navbar-hump {

@@ -18,8 +18,9 @@ function AppRoutes() {
       <Route path='/' element={<InvytePortal />} />
       <Route path='/register' element={<Register />} />
       <Route path= '/:id' element={<ProtectedRoute><UserProfile /></ProtectedRoute>} />
+
       <Route path='/forgot-password' element={<ForgotPassword />} />
-      <Route path='/admin/users' element={<UserDashboard />} />
+      <Route path='/admin/users' element={<ProtectedRoute><UserDashboard /></ProtectedRoute>} />
       <Route path='/dashboard' element={<HostDashboard />} />
       <Route path='/create-event' element={<CreateEvent />} />
 

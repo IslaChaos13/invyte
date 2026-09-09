@@ -22,7 +22,7 @@ export default function InvytePortal() {
 
 	return (
 		<>
-		<div classname='fixed top-4 left-1/2 -translate-x-1/2 z-50'>
+		<div className='fixed top-4 left-1/2 -translate-x-1/2 z-50'>
 	{message && showMessage && (
 				     <div role="alert" className="alert alert-success">
           <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 shrink-0 stroke-current" fill="none" viewBox="0 0 24 24">
@@ -34,7 +34,7 @@ export default function InvytePortal() {
 
 		</div>
 		<div
-			className="min-h-screen bg-base-200 flex items-center justify-center p-6 rounded-box"
+			className="min-h-screen bg-base-300 flex items-center justify-center p-6 "
 
 		>
 		
@@ -51,7 +51,7 @@ export default function InvytePortal() {
 								<LoginForm />
 
 								<div className="text-sm text-base-content/70 space-y-1 pt-2 text-center">
-									<p className="text-primary-content">
+									<p className="text-accent">
 										Don't have an account? 	</p>
 									<a className="link link-hover" onClick={() => navigate('/register')}>Create an account</a>
 									{" | "}

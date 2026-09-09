@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from '../../context/AuthContext'
+import  FormField  from '../common/FormField'
 
 
 export default function LoginForm() {
@@ -33,38 +34,32 @@ export default function LoginForm() {
 
 	return (
 		<form onSubmit={handleSubmit} className="space-y-3">
-			<h2 className="text-xl font-medium text-center text-primary">SIGN IN</h2>
-			<p className='text-sm font-small text-center text-primary-content'>Manage your events on your account</p>
+			<h2 className="text-xl font-medium text-center text-accent">SIGN IN</h2>
+			<p className='text-sm font-small text-center text-info'>Manage your events on your account</p>
 
 			{error && <div className="text-red-500">{error}</div>}
 
-			<label className="form-control w-full">
-				<div className="label">
-					<span className="label-text p-2 text-secondary">EMAIL</span>
-				</div>
-				<input
-					id="email"
-					type="email"
-					value={email}
-					onChange={(e) => setEmail(e.target.value)}
-					placeholder="email@example.com"
-					className="input input-bordered w-full text-center"
-				/>
-			</label>
+			<FormField 
+			label='Email'
+			id='email'
+			type='email'
+			value={email}
+			onChange={(e) => setEmail(e.target.value)}
+			placeholder="email@example.com"
+			className='input input bordered w-full text-center'
 
-			<label className="form-control w-full">
-				<div className="label">
-					<span className="label-text p-2 text-secondary">PASSWORD</span>
-				</div>
-				<input
-					id="password"
-					type="password"
-					value={password}
-					onChange={(e) => setPassword(e.target.value)}
-					placeholder="********"
-					className="input input-bordered w-full p-2 text-center"
-				/>
-			</label>
+			/>
+
+					<FormField 
+			label='Password'
+			id='password'
+			type='password'
+			value={password}
+			onChange={(e) => setPassword(e.target.value)}
+			placeholder="********"
+			className='input input bordered w-full text-center'
+
+			/>
 
 			<button className="btn btn-primary w-full " type="submit">
 				Sign In

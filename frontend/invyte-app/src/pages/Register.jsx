@@ -3,6 +3,7 @@ import { useAuth } from '../context/AuthContext'
 import { useNavigate } from 'react-router-dom';
 import FormField from '../components/common/FormField';
 import leftArrow from '../assets/left-arrow.png';
+import { validateEmail, validatePhone, validatePassword } from '../utils/validation';
 
 export default function Register({ onClose, onSuccess }) {
 
@@ -10,26 +11,35 @@ export default function Register({ onClose, onSuccess }) {
   const { register, createUser, user: currentUser } = useAuth();
   const isAdmin = currentUser?.role === 'admin'
 
-  const initialForm = { rank: '', first_name: '', last_name: '', email: '', phone: '', password: '' };
+  const initialForm = { rank: '', first_name: '', last_name: '', email: '', phone: '', password: '', duty_title: '' };
 
-  const initialFormA = { rank: '', first_name: '', role: '', last_name: '', email: '', phone: '', password: '' };
+  const initialFormA = { rank: '', first_name: '', role: '', last_name: '', email: '', phone: '', password: '', duty_title: '' };
 
   const [form, setForm] = useState(isAdmin ? initialFormA : initialForm);
   const [status, setStatus] = useState('idle');
   const [error, setError] = useState('');
+  const [formError, setFormError] = useState({email: '', phone: ''});
 
   function handleChange(e) {
     const { name, value } = e.target;
     setForm((prev) => ({ ...prev, [name]: value }));
+
+    if ( name === 'email') setFormError((prev) => ({...prev, email: validateEmail(value)}))
+      if ( name === 'phone') setFormError((prev) => ({...prev, phone: validatePhone(value)}))
   }
 
   async function handleRegister(e) {
     e.preventDefault();
     setError('');
 
-    if (form.password.length < 10) {
-      setStatus('idle');
-      setError('Password needs to be at least 10 characters long');
+    const emailError = validateEmail(form.email)
+    const phoneError = validatePhone(form.phone)
+    const passwordError = validatePassword(form.password)
+
+    const errors = [emailError, phoneError, passwordError].filter(Boolean);
+
+    if(errors.length > 0){
+      setError(errors.join(' '));
       return;
     }
 
@@ -60,17 +70,16 @@ export default function Register({ onClose, onSuccess }) {
 
 
   return (
-    <div className='flex item-center justify-center bg-base 200 p-4'>
-      {!isAdmin && (
-        <img src={leftArrow} alt="Back" className="w-6 h-6 cursor-pointer" onClick={() => nav('/')} />
-      )}
+    <div className='flex items-center justify-center bg-base-300 p-4'>
+  
 
-      <form className="card w-full max-w-3xl bg-base-100 shadow-xl p-6 flex flex-col space-y-3" onSubmit={handleRegister}>
+      <form className="card w-full max-w-3xl bg-base-200 shadow-xl p-6 flex flex-col space-y-3" onSubmit={handleRegister}>
 
         {!isAdmin && (
           <>
+           <img src={leftArrow} alt="Back" className="w-6 h-6 cursor-pointer" onClick={() => nav('/')} />
             <h1 className="text-xl font-bold text-center text-primary ">CREATE  ACCOUNT</h1>
-            <p className="text-sm text-center text-primary-content">Get started with Invyte</p>
+            <p className="text-sm text-center text-base-content/70">Get started with Invyte</p>
           </>
         )}
 
@@ -81,7 +90,7 @@ export default function Register({ onClose, onSuccess }) {
           label='Rank'
           name='rank'
           type='text'
-          className='input input-borderd w-full text-center'
+          className='input input-bordered w-full text-center'
           placeholder='Rank'
           value={form.rank}
           onChange={handleChange}
@@ -94,7 +103,7 @@ export default function Register({ onClose, onSuccess }) {
             label='First Name'
             name='first_name'
             type='text'
-            className='input input-borderd w-full text-center'
+            className='input input-bordered w-full text-center'
             placeholder='First Name'
             value={form.first_name}
             onChange={handleChange}
@@ -105,7 +114,7 @@ export default function Register({ onClose, onSuccess }) {
             label='Last Name'
             name='last_name'
             type='text'
-            className='input input-borderd w-full text-center'
+            className='input input-bordered w-full text-center'
             placeholder='Last Name'
             value={form.last_name}
             onChange={handleChange}
@@ -130,12 +139,23 @@ export default function Register({ onClose, onSuccess }) {
           </div>
         )}
 
+          <FormField
+            id='duty_title'
+            label='Duty Title'
+            name='duty_title'
+            type='text'
+            className='input input-bordered w-full text-center'
+            placeholder='e.g. Event Coordinator'
+            value={form.duty_title}
+            onChange={handleChange}
+          />
+
         <FormField
           id='email'
           label='Email'
           name='email'
-          type='text'
-          className='input input-borderd w-full text-center'
+          type='email'
+          className='input input-bordered w-full text-center'
           placeholder='example@invyte.com'
           value={form.email}
           onChange={handleChange}
@@ -146,8 +166,8 @@ export default function Register({ onClose, onSuccess }) {
             id='phone'
             label='Phone'
             name='phone'
-            type='text'
-            className='input input-borderd w-full text-center'
+            type='tel'
+            className='input input-bordered w-full text-center'
             placeholder='(123) 456-7890'
             value={form.phone}
             onChange={handleChange}
@@ -157,7 +177,7 @@ export default function Register({ onClose, onSuccess }) {
             label='Password'
             name='password'
             type='password'
-            className='input input-borderd w-full text-center'
+            className='input input-bordered w-full text-center'
             placeholder='*********'
             value={form.password}
             onChange={handleChange}
