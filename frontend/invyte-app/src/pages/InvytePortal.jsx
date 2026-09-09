@@ -51,7 +51,7 @@ export default function InvytePortal() {
 								<LoginForm />
 
 								<div className="text-sm text-base-content/70 space-y-1 pt-2 text-center">
-									<p className="text-primary-content">
+									<p className="text-accent">
 										Don't have an account? 	</p>
 									<a className="link link-hover" onClick={() => navigate('/register')}>Create an account</a>
 									{" | "}

@@ -84,7 +84,7 @@ if (emailError) {
 
         {!isAdmin && (
           <>
-            <h1 className="text-xl font-bold text-center text-primary ">CREATE  ACCOUNT</h1>
+            <h1 className="text-xl font-bold text-center text-accent ">CREATE  ACCOUNT</h1>
             <p className="text-sm text-center text-primary-content">Get started with Invyte</p>
           </>
         )}
@@ -144,6 +144,17 @@ if (emailError) {
             </select>
           </div>
         )}
+
+          <FormField
+            id='duty_title'
+            label='Duty Title'
+            name='duty_title'
+            type='text'
+            className='input input-borderd w-full text-center'
+            placeholder='e.g. Event Coordinator'
+            value={form.duty_title}
+            onChange={handleChange}
+          />
 
         <FormField
           id='email'

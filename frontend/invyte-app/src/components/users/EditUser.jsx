@@ -7,7 +7,7 @@ const BASE_URL = 'http://localhost:8000/api';
 
 export function EditUser({ user, onUserUpdated, onClose }) {
 
-  const {user: currentUser } = useAuth()
+  const { user: currentUser } = useAuth()
   const isAdmin = currentUser?.role === 'admin'
 
   const [editUser, setEditUser] = useState(user);
@@ -39,7 +39,7 @@ export function EditUser({ user, onUserUpdated, onClose }) {
 
     try {
       const url = isAdmin ? `${BASE_URL}/admin/users/${editUser.id}` :
-      `${BASE_URL}/users/${editUser.id}`;
+        `${BASE_URL}/users/${editUser.id}`;
 
       const response = await fetch(url, {
         method: 'PUT',
@@ -66,11 +66,11 @@ export function EditUser({ user, onUserUpdated, onClose }) {
   return (
     <div className="modal modal-open">
       <div className="modal-box">
-        <h3 className="font-bold text-lg text-center text-secondary">Edit Profile</h3>
+        <h3 className="font-bold text-lg text-center text-accent">Edit Profile</h3>
 
-        <form onSubmit={handleSubmit} className="mt-4 space-y-3">
+        <form onSubmit={handleSubmit} className=" card w-full max-w-3xl flex flex-col space-y-3 p-1">
 
-          { isAdmin && (
+          {isAdmin && (
             <FormField
               id='role'
               label="Role: enter admin, host, or user"
@@ -83,54 +83,65 @@ export function EditUser({ user, onUserUpdated, onClose }) {
             />
           )}
 
-          <label htmlFor="rank" className="label text-secondary-content">
-            <span className="label-text text-sm">Rank</span>
-          </label>
-          <input
-            id="rank"
-            name="rank"
-            value={editUser?.rank ?? ''}
-            onChange={handleChange}
-            className="input input-bordered w-full text-center "
-            placeholder="Rank"
-          />
-          <label htmlFor="first_name" className="label text-secondary-content">
-            <span className="label-text text-sm">First Name</span>
-          </label>
-          <input
-            id="first_name"
-            name="first_name"
-            value={editUser?.first_name ?? ''}
-            onChange={handleChange}
-            className="input input-bordered w-full text-center "
-            placeholder="First name"
-          />
-          <label htmlFor="last_name" className="label text-secondary-content">
-            <span className="label-text text-sm">Last Name</span>
-          </label>
+       
 
-          <input
-            id="last_name"
-            name="last_name"
-            value={editUser?.last_name ?? ''}
-            onChange={handleChange}
-            className="input input-bordered w-full text-center "
-            placeholder="Last name"
-          />
+            <FormField
+              label='Rank'
+              id='rank'
+              name='rank'
+              value={editUser?.rank ?? ''}
+              onChange={handleChange}
+              className='input input-bordered w-full text-center'
+              placeholder='rank'
+            />
+      
 
-          <label htmlFor="phone" className="label text-secondary-content">
-            <span className="label-text text-sm">Phone</span>
-          </label>
+      
 
-          <input
-            id="phone"
-            type='tel'
-            name="phone"
-            value={editUser?.phone ?? ''}
-            onChange={handleChange}
-            className="input input-bordered w-full text-center "
-            placeholder="Phone"
-          />
+          <div className='grid grid-cols-2 gap-2'>
+
+            <FormField
+              label='First name'
+              id='first_name'
+              name='first_name'
+              value={editUser?.first_name ?? ''}
+              onChange={handleChange}
+              className='input input-bordered w-full text-center'
+              placeholder='First name'
+            />
+
+            <FormField
+              label='Last name'
+              id='last_name'
+              name='last_name'
+              value={editUser?.last_name ?? ''}
+              onChange={handleChange}
+              className='input input-bordered w-full text-center'
+              placeholder='Last Name'
+            />
+
+          </div>
+
+            <FormField
+              label='Duty Title'
+              id='duty_title'
+              type='text'
+              name='Duty Title'
+              value={editUser?.duty_title ?? ''}
+              onChange={handleChange}
+              placeholder="Enter your duty title."
+            />
+
+                      <FormField
+              label='Phone'
+              id='phone'
+              type='tel'
+              name='phone'
+              value={editUser?.phone ?? ''}
+              onChange={handleChange}
+              placeholder="Phone #"
+            />
+
 
           {error && <p className="text-error text-sm text-center">{error}</p>}
 
