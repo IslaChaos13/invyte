@@ -7,6 +7,8 @@ import ForgotPassword from '../pages/ForgotPassword'
 import UserDashboard from '../pages/UserDashboard'
 import HostDashboard from '../pages/HostDashboard'
 import CreateEvent from '../pages/CreateEvent'
+import RSVPForm from '../components/rsvp/RSVPForm'
+
 
 
 
@@ -23,6 +25,7 @@ function AppRoutes() {
       <Route path='/admin/users' element={<ProtectedRoute><UserDashboard /></ProtectedRoute>} />
       <Route path='/dashboard' element={<HostDashboard />} />
       <Route path='/create-event' element={<CreateEvent />} />
+      <Route path='/events/:eventId/rsvp' element={<RSVPForm />}/>
 
 
 
