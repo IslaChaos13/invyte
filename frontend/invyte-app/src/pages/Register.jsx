@@ -11,9 +11,9 @@ export default function Register({ onClose, onSuccess }) {
   const { register, createUser, user: currentUser } = useAuth();
   const isAdmin = currentUser?.role === 'admin'
 
-  const initialForm = { rank: '', first_name: '', last_name: '', email: '', phone: '', password: '' };
+  const initialForm = { rank: '', first_name: '', last_name: '', email: '', phone: '', password: '', duty_title: '' };
 
-  const initialFormA = { rank: '', first_name: '', role: '', last_name: '', email: '', phone: '', password: '' };
+  const initialFormA = { rank: '', first_name: '', role: '', last_name: '', email: '', phone: '', password: '', duty_title: '' };
 
   const [form, setForm] = useState(isAdmin ? initialFormA : initialForm);
   const [status, setStatus] = useState('idle');
@@ -25,7 +25,7 @@ export default function Register({ onClose, onSuccess }) {
     setForm((prev) => ({ ...prev, [name]: value }));
 
     if ( name === 'email') setFormError((prev) => ({...prev, email: validateEmail(value)}))
-      if ( name === 'phone') setFormError((prev) => ({ phone: validatePhone(value)}))
+      if ( name === 'phone') setFormError((prev) => ({...prev, phone: validatePhone(value)}))
   }
 
   async function handleRegister(e) {
@@ -75,17 +75,16 @@ if (emailError) {
 
 
   return (
-    <div className='flex item-center justify-center bg-base 200 p-4'>
-      {!isAdmin && (
-        <img src={leftArrow} alt="Back" className="w-6 h-6 cursor-pointer" onClick={() => nav('/')} />
-      )}
+    <div className='flex items-center justify-center bg-base-300 p-4'>
+  
 
-      <form className="card w-full max-w-3xl bg-base-100 shadow-xl p-6 flex flex-col space-y-3" onSubmit={handleRegister}>
+      <form className="card w-full max-w-3xl bg-base-200 shadow-xl p-6 flex flex-col space-y-3" onSubmit={handleRegister}>
 
         {!isAdmin && (
           <>
-            <h1 className="text-xl font-bold text-center text-accent ">CREATE  ACCOUNT</h1>
-            <p className="text-sm text-center text-primary-content">Get started with Invyte</p>
+           <img src={leftArrow} alt="Back" className="w-6 h-6 cursor-pointer" onClick={() => nav('/')} />
+            <h1 className="text-xl font-bold text-center text-primary ">CREATE  ACCOUNT</h1>
+            <p className="text-sm text-center text-base-content/70">Get started with Invyte</p>
           </>
         )}
 
@@ -96,7 +95,7 @@ if (emailError) {
           label='Rank'
           name='rank'
           type='text'
-          className='input input-borderd w-full text-center'
+          className='input input-bordered w-full text-center'
           placeholder='Rank'
           value={form.rank}
           onChange={handleChange}
@@ -109,7 +108,7 @@ if (emailError) {
             label='First Name'
             name='first_name'
             type='text'
-            className='input input-borderd w-full text-center'
+            className='input input-bordered w-full text-center'
             placeholder='First Name'
             value={form.first_name}
             onChange={handleChange}
@@ -120,7 +119,7 @@ if (emailError) {
             label='Last Name'
             name='last_name'
             type='text'
-            className='input input-borderd w-full text-center'
+            className='input input-bordered w-full text-center'
             placeholder='Last Name'
             value={form.last_name}
             onChange={handleChange}
@@ -150,7 +149,7 @@ if (emailError) {
             label='Duty Title'
             name='duty_title'
             type='text'
-            className='input input-borderd w-full text-center'
+            className='input input-bordered w-full text-center'
             placeholder='e.g. Event Coordinator'
             value={form.duty_title}
             onChange={handleChange}
@@ -161,7 +160,7 @@ if (emailError) {
           label='Email'
           name='email'
           type='text'
-          className='input input-borderd w-full text-center'
+          className='input input-bordered w-full text-center'
           placeholder='example@invyte.com'
           value={form.email}
           onChange={handleChange}
@@ -173,7 +172,7 @@ if (emailError) {
             label='Phone'
             name='phone'
             type='text'
-            className='input input-borderd w-full text-center'
+            className='input input-bordered w-full text-center'
             placeholder='(123) 456-7890'
             value={form.phone}
             onChange={handleChange}
@@ -183,7 +182,7 @@ if (emailError) {
             label='Password'
             name='password'
             type='password'
-            className='input input-borderd w-full text-center'
+            className='input input-bordered w-full text-center'
             placeholder='*********'
             value={form.password}
             onChange={handleChange}
