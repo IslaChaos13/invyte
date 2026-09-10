@@ -18,7 +18,7 @@ const fetchEvent = useCallback(async (eventId) => {
     });
     if (!res.ok) throw new Error('Failed to fetch event');
     const data = await res.json();
-    setEvent(data);
+    setEvent(data.event);
   } catch (err) {
     setError(err.message);
   } finally {

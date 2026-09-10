@@ -67,7 +67,7 @@ export default function Register({ onClose, onSuccess }) {
         return;
       }
 
-      nav('/');
+      nav(redirectTo || '/');
     } catch (err) {
 
       setStatus('idle');

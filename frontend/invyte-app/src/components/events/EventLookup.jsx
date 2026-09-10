@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef } from 'react'
 import eventLookup from '../../utils/eventLookup'
 import FormField from '../common/FormField'
+import { formatDate, formatTime } from '../../utils/dateTimeFormatters'
+import { useNavigate } from 'react-router-dom'
 
 export default function Eventlookup() {
   const [event_id, setEvent_id] = useState('')
@@ -8,25 +10,7 @@ export default function Eventlookup() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const modalRef = useRef(null)
-
-  const formatDate = (isoString) =>
-    new Date(isoString).toLocaleDateString('en-US', {
-      month: 'long',
-      day: 'numeric',
-      year: 'numeric'
-    });
-
-const formatTime = (timeString) => {
-  if (!timeString) return '';
-  const [hours, minutes] = timeString.split(':');
-  const date = new Date();
-  date.setHours(Number(hours), Number(minutes), 0, 0);
-  return date.toLocaleTimeString('en-US', {
-    hour: 'numeric',
-    minute: '2-digit',
-    hour12: true,
-  });
-};
+  const navigate = useNavigate()
 
   async function eLookup(e) {
     e.preventDefault();
@@ -86,7 +70,7 @@ const formatTime = (timeString) => {
             <h3 className="text-lg font-medium text-center text-success">EVENT FOUND!</h3>
 
             <div className="stat">
-              <div className="stat-title text-info">Evemt Date</div>
+              <div className="stat-title text-info">Event Date</div>
               <div className="stat-value text-sm text-center text-accent">{eventResult.name}</div>
             </div>
 
@@ -108,7 +92,13 @@ const formatTime = (timeString) => {
               <div className="stat-title text-info">Description</div>
               <div className="stat-value text-sm text-center text-accent">{eventResult.description}</div>
             </div>
+             <button className='btn btn-primary w-full mt-auto'  onClick={() => navigate(`/event/${eventResult.id}/rsvp`)} >
+         Register for Event
+        </button>
           </div>
+
+          
+       
         </dialog>
       )}
     </>

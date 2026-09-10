@@ -21,7 +21,7 @@ function AppRoutes() {
       <Route path='/admin/users' element={<ProtectedRoute requiredRole='admin'><UserDashboard /></ProtectedRoute>} />
       <Route path='/dashboard' element={<ProtectedRoute requiredRole={['admin', 'host']}><HostDashboard /></ProtectedRoute>} />
       <Route path='/create-event' element={<CreateEvent />} />
-      <Route path='/events/:eventId/rsvp' element=
+      <Route path='/event/:eventId/rsvp' element=
         {<ProtectedRoute><EventProvider><RSVPForm /></EventProvider></ProtectedRoute>
         } />
     </Routes>

@@ -1,8 +1,12 @@
 import { useState, useEffect } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import FormField from '../common/FormField'
 import { useAuth } from '../../context/AuthContext'
 import { useEvent } from '../../context/EventContext'
+import { formatDate, formatTime } from '../../utils/dateTimeFormatters'
+import leftArrow from '../../assets/left-arrow.png';
+
+
 
 const BASE_URL = 'http://localhost:8000/api';
 
@@ -14,7 +18,7 @@ const STATUS_OPT = {
 
 export default function RSVPForm() {
   const { eventId } = useParams();
-  const { event, fetchEvent} = useEvent();
+  const { event, fetchEvent } = useEvent();
   const { user, loading: authLoading } = useAuth();
 
   const [status, setStatus] = useState('yes');
@@ -22,35 +26,46 @@ export default function RSVPForm() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [mealPreference, setMealPreference] = useState('');
-  const [guests, setGuests] = useState(['']);
+  const [guests, setGuests] = useState([{ name: '', mealPreference: '' }]);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [submitted, setSubmitted] = useState(false);
 
-  useEffect(()=> {
+
+
+  const navigate = useNavigate();
+
+  useEffect(() => {
     fetchEvent(eventId);
   }, [eventId, fetchEvent])
 
   useEffect(() => {
+  if (!authLoading && !user) {
+    navigate(`/login?redirect=/events/${eventId}/rsvp`);
+  }
+}, [authLoading, user, eventId, navigate]);
+
+  useEffect(() => {
     if (user) {
-      setName((prev) => prev || user.name || '');
+      const fullName = [user.first_name, user.last_name].filter(Boolean).join(' ');
+      setName((prev) => prev || fullName);
       setEmail((prev) => prev || user.email || '');
     }
   }, [user]);
 
 
-  const updateGuest = (i, value) => {
+  const updateGuest = (i, field, value) => {
     const next = [...guests];
-    next[i] = value;
+    next[i] = { ...next[i], [field]: value };
     setGuests(next);
   };
 
-  const addGuest = () => setGuests([...guests, '']);
+  const addGuest = () => setGuests([...guests, { name: '', mealPreference: '' }]);
   const removeGuest = (i) =>
     setGuests(guests.filter((_, idx) => idx !== i));
 
   const postRsvp = async (payload) => {
-    const res = await fetch(`${BASE_URL}/rsvp/events/${eventId}`, {
+    const res = await fetch(`${BASE_URL}/rsvps/event/${eventId}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       credentials: 'include',
@@ -68,7 +83,7 @@ export default function RSVPForm() {
   const submit = async (e) => {
     e.preventDefault();
     setError('');
-
+ console.log('user at submit time:', user);
     if (!name.trim() || !email.trim()) {
       setError('Name and email are required.');
       return;
@@ -77,6 +92,7 @@ export default function RSVPForm() {
     setSaving(true);
     try {
       await postRsvp({
+        user_id: user?.id,
         name: name.trim(),
         email: email.trim(),
         status: STATUS_OPT[status],
@@ -84,17 +100,20 @@ export default function RSVPForm() {
       });
 
       if (status === 'yes') {
-        const guestNames = guests.map(g => g.trim()).filter(Boolean);
-        for (const guestName of guestNames) {
+        const validGuests = guests.filter(g => g.name.trim());
+        for (const guest of validGuests) {
           await postRsvp({
-            name: guestName,
+            user_id: user?.id,
+            name: guest.name.trim(),
             email: email.trim(),
-            status: STATUS_OPT[status]
+            status: STATUS_OPT[status],
+            meal_preference: guest.mealPreference || undefined
           });
         }
       }
 
       setSubmitted(true);
+      navigate('/:id')
     } catch (err) {
       setError(err.message || 'Something went wrong submitting your RSVP.');
     } finally {
@@ -103,18 +122,24 @@ export default function RSVPForm() {
   };
   return (
     <>
-    
+
       <div className='flex items-center justify-center min-h-screen w-full bg-base-300 p-4'>
         <form className='card w-full max-w-3xl bg-base-200 shadow-xl p-6 flex flex-col space-y-3' onSubmit={submit}>
-  
-      {/*TO DO: EVENT INFORMATION IS NOT PULLING FROM EVENT CONTEXT*/}
-      
-      <div>
-        <h1>{event?.title}</h1>
-        <p> {event?.date} - {event?.time}</p>
-        <p> {event?.location}</p>
-      </div> 
-    
+
+          <img
+            src={leftArrow}
+            alt="Back"
+            className="w-6 h-6 cursor-pointer"
+            onClick={() => navigate('/:id')}
+          />
+          <div className='bg-base-100 rounded-box shadow p-6 flex flex-col items-center text-center gap-2'>
+            <h1 className='text-center text-primary font-bold text-2xl'>{event?.name}</h1>
+            <p className='text-center text-secondary font-semibold'>Date: {formatDate(event?.event_date)} </p>
+            <p className='text-center text-secondary font-semibold'>Time:  {formatTime(event?.start_time)}</p>
+            <p className='text-center text-secondary font-semibold'>Location: {event?.location}</p>
+            <p className='text-center text-secondary font-semibold'>Description: {event?.description} </p>
+          </div>
+
 
           <FormField
             label='Name'
@@ -157,15 +182,23 @@ export default function RSVPForm() {
               {hasGuests === 'yes' && (
                 <>
                   {guests.map((g, i) => (
-                    <div key={i}>
+                    <div key={i} className='flex items-center gap-2'>
                       <FormField
                         type="text"
-                        value={g}
-                        onChange={(e) => updateGuest(i, e.target.value)}
+                        value={g.name}
+                        onChange={(e) => updateGuest(i, 'name', e.target.value)}
                         placeholder="Guest's Name"
+                        className='flex-1'
+                      />
+                      <FormField
+                        type="text"
+                        value={g.mealPreference}
+                        onChange={(e) => updateGuest(i, 'mealPreference', e.target.value)}
+                        placeholder="Meal Preference (optional)"
+                        className='flex-1'
                       />
                       {guests.length > 1 && (
-                        <button type='button' onClick={() => removeGuest(i)}>- Remove</button>
+                        <button type='button' onClick={() => removeGuest(i)} className='shrink-0'>- Remove</button>
                       )}
                     </div>
                   ))}
@@ -180,13 +213,13 @@ export default function RSVPForm() {
           {error && <p className="text-sm text-error text-center">{error}</p>}
 
           <button type='submit' className='btn-primary' disabled={saving || authLoading}>
-            {saving ? 'Saving...' : 'Submit RSVP'}
-          </button>
+            {saving ? 'Saving...' : 'Submit RSVP'} 
+          </button> {/* RSVP Form works, the sendemail on the backend is commented out. Currently navigating to profile page until confirmation page is rendered. */}
 
         </form>
 
       </div>
-
+      
     </>
   );
 }
