@@ -1,6 +1,5 @@
 import { createContext, useContext, useState, useCallback } from "react";
-
-const BASE_URL = 'http://localhost:8000/api'
+import { BASE_URL } from "../api/auth";
 
 const EventContext = createContext(null);
 
