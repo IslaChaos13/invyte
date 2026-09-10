@@ -38,15 +38,10 @@ export default function Register({ onClose, onSuccess }) {
     const phoneError = validatePhone(form.phone)
     const passwordError = validatePassword(form.password)
 
+    const errors = [emailError, phoneError, passwordError].filter(Boolean);
 
-    if (emailError) {
-      setError(emailError || 'Please enter a valid email.');
-      return;
-    } else if (phoneError) {
-      setError(phoneError);
-      return;
-    } else if (passwordError) {
-      setError(passwordError);
+    if(errors.length > 0){
+      setError(errors.join(' '));
       return;
     }
 
@@ -166,7 +161,7 @@ export default function Register({ onClose, onSuccess }) {
           id='email'
           label='Email'
           name='email'
-          type='text'
+          type='email'
           className='input input-bordered w-full text-center'
           placeholder='example@invyte.com'
           value={form.email}
@@ -178,7 +173,7 @@ export default function Register({ onClose, onSuccess }) {
             id='phone'
             label='Phone'
             name='phone'
-            type='text'
+            type='tel'
             className='input input-bordered w-full text-center'
             placeholder='(123) 456-7890'
             value={form.phone}
