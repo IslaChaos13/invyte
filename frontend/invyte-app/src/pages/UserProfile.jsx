@@ -6,6 +6,7 @@ import EventLookup  from '../components/events/EventLookup'
 import password from '../assets/password.png';
 import ChangePassword from '../components/auth/ChangePassword';
 import TopNavBar from '../layouts/TopNavBar';
+import MyRsvps from '../components/rsvp/MyRSVPs';
 
 export default function UserProfile() {
   const { user, updateUser } = useAuth();
@@ -71,8 +72,12 @@ export default function UserProfile() {
               <EventLookup/>
 
             </div>
-
+            
           </div>
+            <div className='card bg-base-300 card-xl shadow-sm flex-1 min-w-[200px]'>
+              <MyRsvps/>
+
+            </div>
         </div>
       </div>
     </>
