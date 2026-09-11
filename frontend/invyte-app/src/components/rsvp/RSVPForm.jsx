@@ -5,10 +5,9 @@ import { useAuth } from '../../context/AuthContext'
 import { useEvent } from '../../context/EventContext'
 import { formatDate, formatTime } from '../../utils/dateTimeFormatters'
 import leftArrow from '../../assets/left-arrow.png';
+import { BASE_URL } from '../../api/auth';
 
 
-
-const BASE_URL = 'http://localhost:8000/api';
 
 const STATUS_OPT = {
   yes: 'confirmed',
