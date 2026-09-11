@@ -1,7 +1,7 @@
-const baseUrl = "http://localhost:8000/api/";
+export const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:8000/api";
 
 export async function loginRequest(email, password) {
-  const response = await fetch(`${baseUrl}auth/login`, {
+  const response = await fetch(`${BASE_URL}auth/login`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -20,7 +20,7 @@ export async function loginRequest(email, password) {
 }
 
 export async function logoutRequest() {
-  const response = await fetch(`${baseUrl}auth/logout`, {
+  const response = await fetch(`${BASE_URL}auth/logout`, {
     method: "POST",
     credentials: 'include',
   });
@@ -28,7 +28,7 @@ export async function logoutRequest() {
 }
 
 export async function meRequest() {
-  const response = await fetch(`${baseUrl}auth/me`, {
+  const response = await fetch(`${BASE_URL}auth/me`, {
        credentials: 'include',
   });
   const data = await response.json();

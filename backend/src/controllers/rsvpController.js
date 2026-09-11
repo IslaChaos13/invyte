@@ -3,6 +3,8 @@ const eventRepository = require('../repositories/eventRepository')
 const auditRepository = require('../repositories/auditRepository')
 const emailService = require('../email/emailService')
 
+const ALLOWED_STATUSES = ['confirmed', 'maybe', 'declined'] /*TJF*/
+
 async function getRsvpsByEvent(req, res, next) {
   try {
     const event = await eventRepository.findById(req.params.eventId)
@@ -76,17 +78,29 @@ async function createRsvp(req, res, next) {
       })
     }
 
-    const confirmed = await rsvpRepository.countConfirmedByEventId(
-      event.id
-    )
+    /* TJF START */
+    const { name, email, status, meal_preference } = req.body 
+    
+    if (!name || !email) {
+     return res.status(400).json({ message: 'Name and email are required' })
+    }
 
-    const confirmedCount = Number(confirmed.count)
+    const rsvpStatus= ALLOWED_STATUSES.includes(status) ? status : 'confirmed'
+
+    if (rsvpStatus === 'confirmed'){
+      const confirmed = await rsvpRepository.countConfirmedByEventId(event.id)
+      const confirmedCount = Number(confirmed.count)
 
     if (confirmedCount >= event.capacity) {
       return res.status(409).json({
         message: 'Event is at capacity'
       })
     }
+    }
+
+    /*TJF END */
+
+ 
 
     const confirmationNumber =
       `INVYTE-${Date.now()}`
@@ -96,7 +110,7 @@ async function createRsvp(req, res, next) {
       user_id: req.user ? req.user.user_id : null,
       name: req.body.name,
       email: req.body.email,
-      status: 'confirmed',
+      status: rsvpStatus, /*TJF*/
       confirmation_number: confirmationNumber,
       meal_preference: req.body.meal_preference
     }

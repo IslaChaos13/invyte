@@ -32,26 +32,28 @@ export default function TopNavBar({ role }) {
 
   return (
     <>
-      <div className="navbar bg-base-100 shadow-sm">
+      <div className="navbar bg-base-content shadow-sm">
         <div className="navbar-start">
           <ul className="menu menu-vertical lg:menu-horizontal bg-base-300 gap-2 rounded-box">
             {visibleItems.map(item => (
               <li key={item.href}>
-                <li><Link to={item.href}>{item.label}</Link></li>
+                <Link to={item.href}>{item.label}</Link>
 
               </li>
             ))}
           </ul>
         </div>
-        <div className='navbar-center'>INVYTE</div>
+        <div className='navbar-center'><span className='text-xl text-accent font-bold'>INVYTE</span></div>
 
-        <div className="navbar-end">
-          <div className="avatar avatar-placeholder"><div className="ring-primary ring-offset-base-100 w-9 rounded full ring-2 ring-offset-2"><span className="text-xl">{fInitial}{lInitial}</span></div></div>
-          <ul className="menu menu-horizontal gap-2">
-            <li><Link to={`/${user.id}`}>Profile</Link></li>
-
-            <li><a onClick={handleLogout}>Logout</a></li>
+        <div className="navbar-end gap-2 ml-auto">
+          <div className="avatar avatar-placeholder "><div className="ring-primary ring-offset-base-100 w-9 rounded-full ring-2 ring-offset-2 mr-4"><span className="text-xl text-accent">{fInitial}{lInitial}</span></div>
+          <ul className='menu menu-horizontal bg-base-200 gap-2 rounded-box'>
+            <li><Link to={`/${user?.id}`}>Profile</Link></li>
+            <li><Link onClick={handleLogout}>Logout</Link></li>
           </ul>
+          
+          </div>
+       
         </div>
       </div>
     </>

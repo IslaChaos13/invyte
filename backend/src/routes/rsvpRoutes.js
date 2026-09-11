@@ -20,6 +20,7 @@ router.get(
 
 router.post(
   '/event/:eventId',
+  auth, /*TJF*/
   rsvpController.createRsvp
 )
 
