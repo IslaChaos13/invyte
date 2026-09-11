@@ -30,22 +30,63 @@ export function EventProvider({ children }) {
     }
   }, []);
 
-  const fetchRsvps = useCallback(async () => {
-    setRsvpsLoading(true);
-    setRsvpsError(null);
-    try {
-      const res = await fetch(`${BASE_URL}/rsvps/me`, {
-        credentials: 'include',
-      });
-      if (!res.ok) throw new Error('Failed to fetch RSVPs');
-      const data = await res.json();
-      setRsvps(data.rsvps);
-    } catch (err) {
-      setRsvpsError(err.message);
-    } finally {
-      setRsvpsLoading(false);
-    }
-  }, []);
+const fetchRsvps = useCallback(async () => {
+  setRsvpsLoading(true);
+  setRsvpsError(null);
+  try {
+    const res = await fetch(`${BASE_URL}/rsvps/me`, {
+      credentials: 'include',
+    });
+    if (!res.ok) throw new Error('Failed to fetch RSVPs');
+    
+    const data = await res.json();
+    console.log(data.rsvps)
+
+    const eventIds = [...new Set(data.rsvps.map((rsvp) => rsvp.event_id))];
+
+    const eventResults = await Promise.all(
+      eventIds.map(async (eventId) => {
+        const eventRes = await fetch(`${BASE_URL}/events/${eventId}`, {
+          credentials: 'include',
+        });
+        if (!eventRes.ok) return [eventId, null];
+        const eventData = await eventRes.json();
+        return [eventId, eventData.event];
+      })
+    );
+
+    const eventsById = Object.fromEntries(eventResults);
+
+    const enrichedRsvps = data.rsvps.map((rsvp) => {
+      const event = eventsById[rsvp.event_id];
+      return {
+        ...rsvp,
+        event_name: event?.name ?? 'Unknown event',
+        event_date: event?.event_date ?? '',
+        location: event?.location ?? '',
+         
+
+      };
+    });
+  
+
+    setRsvps(enrichedRsvps);
+  } catch (err) {
+    setRsvpsError(err.message);
+  } finally {
+    setRsvpsLoading(false);
+  }
+}, []);
+
+const updateRSVP = useCallback(async (id, changes) => {
+  setRsvpsLoading(true);
+  setRsvpsError(null);
+
+  try {
+    const res = await fetch
+  }
+})
+
 
   return (
     <EventContext.Provider

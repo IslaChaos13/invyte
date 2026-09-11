@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useEvent } from "../../context/EventContext";
 import '../../pages/HostDashboard.css'
+import { formatDate } from "../../utils/dateTimeFormatters";
 
 function matchesSearch(rsvp, search) {
 	const query = search.trim().toLowerCase();
@@ -53,10 +54,13 @@ export default function MyRsvps() {
 								<div className="event-card" key={rsvp.id}>
 									<div className="event-image"></div>
 									<div className="event-info">
-										<h3 className="event-name">{rsvp.event_name}</h3>
-										<p className="event-detail">{rsvp.event_date}</p>
+										<h3>{rsvp.name}</h3>
+										<h1 className="event-name">{rsvp.event_name}</h1>
+										<p className="event-detail">{rsvp.confirmation_number}</p>
+										<p className="event-detail">{formatDate(rsvp.event_date)}</p>
 										<p className="event-detail">{rsvp.location}</p>
-										<span className="status-pill">{rsvp.status}</span>
+
+										<span className="status-pill capitalize-first">{rsvp.status}</span>
 									</div>
 								</div>
 							))}

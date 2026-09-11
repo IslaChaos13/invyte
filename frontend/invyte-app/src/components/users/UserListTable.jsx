@@ -16,7 +16,7 @@ export default function UserListTable({ users, onUserUpdate, onUserDelete }) {
   const { deletingId, deleteError, pendingDelete, requestDelete, cancelDelete, confirmDelete } = useDeleteUser(onUserDelete);
 
   return (
-    <div className='container mx-auto max-w-10xl p-6 border rounded-box'>
+    <div className='bg-base-300 mx-auto max-w-10xl p-6 border rounded-box'>
       <FormField
         id='searchTerm'
         label='Search'

@@ -45,8 +45,8 @@ export default function ForgotPassword() {
   };
 
   return (
-    <div className='flex justify-center items-center min-h-screen bg-base-200 p-4'>
-      <div className="card bg-base-100 w-96 shadow-sm items-center">
+    <div className='flex justify-center items-center min-h-screen bg-base-content p-4'>
+      <div className="card bg-base-200 w-96 shadow-sm items-center">
 
         <div className='card-body flex flex-col items-center gap-4'>
 
@@ -57,7 +57,7 @@ export default function ForgotPassword() {
           </figure>
 
           <h1 className='text-xl font-bold text-center text-primary'>Forgot your password?</h1>
-          <p className='text-sm text-center text-infot p-2'>Enter your email and we'll send you a reset link</p>
+          <p className='text-sm text-center text-info p-2'>Enter your email and we'll send you a reset link</p>
 
         </div>
 

@@ -123,8 +123,8 @@ export default function RSVPForm() {
   return (
     <>
 
-      <div className='flex items-center justify-center min-h-screen w-full bg-base-300 p-4'>
-        <form className='card w-full max-w-3xl bg-base-200 shadow-xl p-6 flex flex-col space-y-3' onSubmit={submit}>
+      <div className='flex items-center justify-center min-h-screen w-full bg-base-content p-4'>
+        <form className='card w-full max-w-3xl bg-base-300 shadow-xl p-6 flex flex-col space-y-3' onSubmit={submit}>
 
           <img
             src={leftArrow}
