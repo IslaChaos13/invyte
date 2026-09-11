@@ -5,6 +5,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useFilteredUsers } from './useFilteredUsers';
 import { useDeleteUser } from './useDeleteUser';
 import ChangePassword from '../auth/ChangePassword';
+import Modal from '../common/Modal';
 
 export default function UserListTable({ users, onUserUpdate, onUserDelete }) {
   const { user: currentUser, updateUser } = useAuth();
@@ -66,7 +67,7 @@ export default function UserListTable({ users, onUserUpdate, onUserDelete }) {
                         >
                           Edit
                         </button>
-                     
+
                         <button
                           type='button'
                           className='btn btn-sm btn-primary'
@@ -74,12 +75,12 @@ export default function UserListTable({ users, onUserUpdate, onUserDelete }) {
                         >
                           Change Password
                         </button>
-                         
+
                         <button
                           type='button'
                           className='btn btn-sm btn-error'
                           disabled={deletingId === user.id}
-                                                  onClick={() => {console.log(user); requestDelete(user)}}
+                          onClick={() => { console.log(user); requestDelete(user) }}
                         >
                           {deletingId === user.id ? 'Deleting…' : 'Delete'}
                         </button>
@@ -89,40 +90,45 @@ export default function UserListTable({ users, onUserUpdate, onUserDelete }) {
                 </tr>
               ))
             )}
-                      {userPassword &&
-                          <ChangePassword
-                            key={userPassword?.id}
-                            user={userPassword}
-                            onClose={() => setUserPassword(false)}
-                            onPasswordChanged={() => setUserPassword(false)} />
-                        }
           </tbody>
         </table>
       </div>
 
-      {isAdmin && editingUser && (
-        <EditUser
-          user={editingUser}
-          onUserUpdated={(updated) => {
-            onUserUpdate?.(updated);
-            setEditingUser(null);
-          }}
-          onClose={() => setEditingUser(null)}
-        />
-      )}
+      <Modal isOpen={!!userPassword} onClose={() => setUserPassword(null)} title="Change Password">
+        {userPassword && (
+          <ChangePassword
+            key={userPassword?.id}
+            user={userPassword}
+            onClose={() => setUserPassword(null)}
+            onPasswordChanged={() => setUserPassword(null)}
+          />
+        )}
+      </Modal>
 
-      {pendingDelete && (
-        <div className='modal modal-open'>
-          <div className='modal-box'>
-            <h3 className='font-bold text-lg'>Delete user?</h3>
-            <p className='py-4'>
+      <Modal isOpen={isAdmin && !!editingUser} onClose={() => setEditingUser(null)} title="Edit User">
+        {editingUser && (
+          <EditUser
+            user={editingUser}
+            onUserUpdated={(updated) => {
+              onUserUpdate?.(updated);
+              setEditingUser(null);
+            }}
+            onClose={() => setEditingUser(null)}
+          />
+        )}
+      </Modal>
+
+      <Modal isOpen={!!pendingDelete} onClose={cancelDelete} title="Delete user?">
+        {pendingDelete && (
+          <>
+            <p className='py-2'>
               Are you sure you want to delete{' '}
               <span className='font-medium'>
                 {pendingDelete.first_name} {pendingDelete.last_name}
               </span>
               ? This action cannot be undone.
             </p>
-            <div className='modal-action'>
+            <div className='modal-actions flex justify-center gap-4 mt-4'>
               <button type='button' className='btn' onClick={cancelDelete}>
                 Cancel
               </button>
@@ -135,9 +141,9 @@ export default function UserListTable({ users, onUserUpdate, onUserDelete }) {
                 {deletingId === pendingDelete.id ? 'Deleting…' : 'Delete'}
               </button>
             </div>
-          </div>
-        </div>
-      )}
+          </>
+        )}
+      </Modal>
     </div>
   );
 }

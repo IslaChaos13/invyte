@@ -132,7 +132,6 @@ async function createRsvp(req, res, next) {
 
     const [rsvp] = await rsvpRepository.createRsvp(rsvpData)
 
-<<<<<<< HEAD
     await emailService.sendRsvpConfirmationEmail({
       to: rsvp.email,
       guestName: rsvp.name,
@@ -142,17 +141,6 @@ async function createRsvp(req, res, next) {
       location: event.location,
       confirmationNumber: rsvp.confirmation_number
     })
-=======
-  await emailService.sendRsvpConfirmationEmail({
-    to: rsvp.email,
-    guestName: rsvp.name,
-    eventName: event.name,
-    eventDate: event.event_date,
-    eventTime: event.start_time,
-    location: event.location,
-    confirmationNumber: rsvp.confirmation_number
-  })
->>>>>>> origin/dev
 
     await auditRepository.createLog({
       user_id: req.user ? req.user.user_id : null,

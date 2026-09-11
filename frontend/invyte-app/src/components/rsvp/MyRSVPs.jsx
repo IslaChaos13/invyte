@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useEvent } from "../../context/EventContext";
 import '../../pages/HostDashboard.css'
 import { formatDate } from "../../utils/dateTimeFormatters";
+import EditRsvpModal from "./EditRsvpModal";
 
 function matchesSearch(rsvp, search) {
 	const query = search.trim().toLowerCase();
@@ -13,14 +14,20 @@ function matchesSearch(rsvp, search) {
 }
 
 export default function MyRsvps() {
-	const { rsvps, rsvpsLoading, rsvpsError, fetchRsvps } = useEvent();
+	const { rsvps, rsvpsLoading, rsvpsError, fetchRsvps, updateRsvp } = useEvent();
 	const [search, setSearch] = useState("");
+	const [editRsvp, setEditRsvp] = useState(null)
 
 	useEffect(() => {
-		fetchRsvps();
+		fetchRsvps()
 	}, [fetchRsvps]);
 
 	const filteredRsvps = rsvps.filter((rsvp) => matchesSearch(rsvp, search));
+
+	const handleModalSubmit = (updates) => {
+		updateRsvp(editRsvp.id, updates);
+		setEditRsvp(null)
+	};
 
 	return (
 		<div className="host-dashboard">
@@ -59,8 +66,13 @@ export default function MyRsvps() {
 										<p className="event-detail">{rsvp.confirmation_number}</p>
 										<p className="event-detail">{formatDate(rsvp.event_date)}</p>
 										<p className="event-detail">{rsvp.location}</p>
-
+										<p className="event-detail">Meal: {rsvp.meal_preference}</p>
 										<span className="status-pill capitalize-first">{rsvp.status}</span>
+										<button className='btn' onClick={() => {
+											console.log('clicked', rsvp);
+											setEditRsvp(rsvp);
+										}}>Edit RSVP</button>
+
 									</div>
 								</div>
 							))}
@@ -68,6 +80,14 @@ export default function MyRsvps() {
 					)}
 				</section>
 			</main>
+
+			<EditRsvpModal
+				rsvp={editRsvp}
+				isOpen={!!editRsvp}
+				onClose={() => setEditRsvp(null)}
+				onSubmit={handleModalSubmit}
+			/>
+
 		</div>
 	);
 }

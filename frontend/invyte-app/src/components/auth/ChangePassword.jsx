@@ -74,76 +74,68 @@ export default function ChangePassword({ user, onPasswordChanged, onClose }) {
   }
 
   return (
-    <div className="modal modal-open">
-      <div className="modal-box">
-        <h3 className="font-bold text-lg text-center text-secondary">
-          {isSelf ? 'Change Password' : `Change Password — ${user?.first_name} ${user?.last_name}`}
-        </h3>
-
-        <form onSubmit={handleSubmit} className="mt-4 space-y-3">
-          {isSelf && (
-            <>
-              <label htmlFor="current_password" className="label">
-                <span className="label-text text-sm text-secondary-content">Current Password</span>
-              </label>
-              <input
-                id="current_password"
-                name="current_password"
-                type="password"
-                autoComplete="current-password"
-                value={form.current_password}
-                onChange={handleChange}
-                className="input input-bordered w-full text-center"
-                placeholder="Current password"
-                required
-              />
-            </>
-          )}
-
-          <label htmlFor="new_password" className="label">
-            <span className="label-text text-sm text-secondary-content">New Password</span>
+    <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+      {isSelf && (
+        <>
+          <label htmlFor="current_password" className="label">
+            <span className="label-text text-sm text-secondary-content">Current Password</span>
           </label>
           <input
-            id="new_password"
-            name="new_password"
+            id="current_password"
+            name="current_password"
             type="password"
-            autoComplete="new-password"
-            value={form.new_password}
+            autoComplete="current-password"
+            value={form.current_password}
             onChange={handleChange}
             className="input input-bordered w-full text-center"
-            placeholder="New password"
+            placeholder="Current password"
             required
-            minLength={10}
           />
+        </>
+      )}
 
-          <label htmlFor="confirm_password" className="label">
-            <span className="label-text text-sm text-secondary-content">Confirm New Password</span>
-          </label>
-          <input
-            id="confirm_password"
-            name="confirm_password"
-            type="password"
-            autoComplete="new-password"
-            value={form.confirm_password}
-            onChange={handleChange}
-            className="input input-bordered w-full text-center"
-            placeholder="Confirm new password"
-            required
-            minLength={8}
-          />
+      <label htmlFor="new_password" className="label">
+        <span className="label-text text-sm text-secondary-content">New Password</span>
+      </label>
+      <input
+        id="new_password"
+        name="new_password"
+        type="password"
+        autoComplete="new-password"
+        value={form.new_password}
+        onChange={handleChange}
+        className="input input-bordered w-full text-center"
+        placeholder="New password"
+        required
+        minLength={10}
+      />
 
-          {error && <p className="text-error text-sm">{error}</p>}
+      <label htmlFor="confirm_password" className="label">
+        <span className="label-text text-sm text-secondary-content">Confirm New Password</span>
+      </label>
+      <input
+        id="confirm_password"
+        name="confirm_password"
+        type="password"
+        autoComplete="new-password"
+        value={form.confirm_password}
+        onChange={handleChange}
+        className="input input-bordered w-full text-center"
+        placeholder="Confirm new password"
+        required
+        minLength={8}
+      />
 
-          <div className="modal-action">
-            <button type="button" className="btn" onClick={onClose}>
-              Cancel
-            </button>
-            <button type="submit" className="btn btn-primary" disabled={status === 'submitting'}>
-              {status === 'submitting' ? 'Saving…' : 'Save'}
-            </button>
-          </div>
-        </form>
+      {error && <p className="text-error text-sm">{error}</p>}
+
+      <div className="modal-actions flex justify-center gap-4 mt-4">
+        <button type="button" className="btn" onClick={onClose}>
+          Cancel
+        </button>
+        <button type="submit" className="btn btn-primary" disabled={status === 'submitting'}>
+          {status === 'submitting' ? 'Saving…' : 'Save'}
+        </button>
       </div>
-    </div>
+    </form>
   );
 }
