@@ -191,7 +191,8 @@ async function createEvent(req, res, next) {
       start_time,
       location,
       capacity,
-      share_code
+      share_code,
+      theme
     } = req.body
 
     if (
@@ -215,7 +216,8 @@ async function createEvent(req, res, next) {
       start_time,
       location,
       capacity,
-      share_code
+      share_code,
+      theme
     })
 
     await auditRepository.createLog({
@@ -253,7 +255,8 @@ async function updateEvent(req, res, next) {
       start_time: req.body.start_time,
       location: req.body.location,
       capacity: req.body.capacity,
-      share_code: req.body.share_code
+      share_code: req.body.share_code,
+      theme: req.body.theme
     }
 
     const [event] = await eventRepository.updateEvent(
@@ -339,6 +342,45 @@ async function updateUserPassword(req, res, next) {
   }
 }
 
+async function updateUserDutyTitle(req, res, next) {
+  try {
+    const { duty_title } = req.body
+    const userId = req.params.id
+
+    if (!duty_title) {
+      return res.status(400).json({
+        message: 'Duty title is required'
+      })
+    }
+
+    const existingUser = await userRepository.findById(userId)
+
+    if (!existingUser) {
+      return res.status(404).json({
+        message: 'User not found'
+      })
+    }
+
+    const [user] = await userRepository.updateUser(userId, {
+      duty_title
+    })
+
+    await auditRepository.createLog({
+      user_id: req.user.user_id,
+      event_id: null,
+      action: 'USER_DUTY_TITLE_UPDATED',
+      details: `Admin updated duty title for ${user.email}`
+    })
+
+    res.status(200).json({
+      message: 'Duty title updated successfully',
+      user
+    })
+  } catch (error) {
+    next(error)
+  }
+}
+
 module.exports = {
   createUser,
   updateUser,
@@ -350,5 +392,6 @@ module.exports = {
   createEvent,
   updateEvent,
   deleteEvent,
-  updateUserPassword
+  updateUserPassword,
+  updateUserDutyTitle
 }

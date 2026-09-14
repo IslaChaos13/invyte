@@ -60,4 +60,9 @@ router.post(
   eventController.sendInvite
 )
 
+router.get(
+  '/:id/calendar',
+  eventController.downloadCalendarFile
+)
+
 module.exports = router
