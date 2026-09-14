@@ -1,4 +1,5 @@
-require('dotenv').config()
+require('dotenv').config({path: 'backend/.env'})
+
 const nodemailer = require('nodemailer')
 
 const transporter = nodemailer.createTransport({
