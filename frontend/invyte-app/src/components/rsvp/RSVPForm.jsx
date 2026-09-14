@@ -29,6 +29,7 @@ export default function RSVPForm() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [submitted, setSubmitted] = useState(false);
+  const [confirmationNumber, setConfirmationNumber] = useState('');
 
 
 
@@ -90,7 +91,7 @@ export default function RSVPForm() {
 
     setSaving(true);
     try {
-      await postRsvp({
+      const result = await postRsvp({
         user_id: user?.id,
         name: name.trim(),
         email: email.trim(),
@@ -111,14 +112,26 @@ export default function RSVPForm() {
         }
       }
 
+      setConfirmationNumber(result.rsvp.confirmation_number);
       setSubmitted(true);
-      navigate('/:id')
     } catch (err) {
       setError(err.message || 'Something went wrong submitting your RSVP.');
     } finally {
       setSaving(false);
     }
   };
+  if (submitted) {
+    return (
+      <div className='flex items-center justify-center min-h-screen w-full bg-base-300 p-4'>
+        <div className='card w-full max-w-3xl bg-base-200 shadow-xl p-6 flex flex-col items-center text-center gap-2'>
+          <h1 className='text-primary font-bold text-2xl'>Registration confirmed</h1>
+          <p className='text-secondary font-semibold'>Confirmation Number: {confirmationNumber}</p>
+          <p>Keep this number for your RSVP.</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <>
 

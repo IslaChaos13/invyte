@@ -1,30 +1,8 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
+import { BASE_URL } from "../api/auth";
+import { formatDate, formatTime } from "../utils/dateTimeFormatters";
 import "./HostDashboard.css";
-
-const hostingEvents = [
-	{
-		name: "Combat Systems Workshop",
-		category: "Professional Development",
-		date: "May 24, 2025",
-		location: "Bldg. 210, Classroom 3",
-		status: "Planned",
-	},
-	{
-		name: "Commander's Call",
-		category: "Unit Event",
-		date: "June 2, 2025",
-		location: "Main Auditorium",
-		status: "Open",
-	},
-	{
-		name: "Professional Development Seminar",
-		category: "Training",
-		date: "June 15, 2025",
-		location: "Building 401",
-		status: "Planned",
-	},
-];
 
 const participatingEvents = [
 	{
@@ -53,14 +31,17 @@ const participatingEvents = [
 function matchesSearch(event, search) {
 	const query = search.trim().toLowerCase();
 	if (!query) return true;
-	return (
-		event.name.toLowerCase().includes(query) ||
-		event.category.toLowerCase().includes(query) ||
-		event.location.toLowerCase().includes(query)
-	);
+	const fields = [
+		event.name,
+		event.category,
+		event.description,
+		event.location,
+		event.share_code,
+	];
+	return fields.some((field) => field && field.toLowerCase().includes(query));
 }
 
-function EventRolodex({ title, events, emptyText }) {
+function EventRolodex({ title, events, emptyText, loading, error }) {
 	const [start, setStart] = useState(0);
 	const visibleCount = Math.min(3, events.length);
 
@@ -77,6 +58,64 @@ function EventRolodex({ title, events, emptyText }) {
 		visibleEvents.push(events[(start + i) % events.length]);
 	}
 
+	let body;
+	if (loading) {
+		body = <p className="empty-message">Loading events...</p>;
+	} else if (error) {
+		body = <p className="empty-message">{error}</p>;
+	} else if (visibleEvents.length === 0) {
+		body = <p className="empty-message">{emptyText}</p>;
+	} else {
+		body = (
+			<div className="rolodex">
+				<button className="arrow-btn" onClick={showPrev}>‹</button>
+
+				<div className="event-row">
+					{visibleEvents.map((event) => (
+						<div className="event-card" key={event.id || event.name}>
+							<div className="event-image"></div>
+							<div className="event-info">
+								<h3 className="event-name">{event.name}</h3>
+								{event.host_name && (
+									<p className="event-host">Hosted by {event.host_name}</p>
+								)}
+								{event.co_host_name && (
+									<p className="event-cohost">Co-host: {event.co_host_name}</p>
+								)}
+								{event.event_date ? (
+									<>
+										{event.description && (
+											<p className="event-category">{event.description}</p>
+										)}
+										<p className="event-detail">
+											{formatDate(event.event_date)} · {formatTime(event.start_time)}
+										</p>
+										<p className="event-detail">{event.location}</p>
+										<p className="event-detail">Capacity: {event.capacity}</p>
+										<Link className="edit-link" to={`/events/${event.id}/edit`}>
+											Edit
+										</Link>
+									</>
+								) : (
+									<>
+										<p className="event-category">{event.category}</p>
+										<p className="event-detail">{event.date}</p>
+										<p className="event-detail">{event.location}</p>
+										<span className="status-pill">{event.status}</span>
+									</>
+								)}
+							</div>
+						</div>
+					))}
+				</div>
+
+				<button className="arrow-btn" onClick={showNext}>
+					›
+				</button>
+			</div>
+		);
+	}
+
 	return (
 		<section className="panel">
 			<div className="panel-header">
@@ -86,38 +125,34 @@ function EventRolodex({ title, events, emptyText }) {
 			</div>
 			<div className="panel-divider"></div>
 
-			{visibleEvents.length === 0 ? (
-				<p className="empty-message">{emptyText}</p>
-			) : (
-				<div className="rolodex">
-					<button className="arrow-btn" onClick={showPrev}>‹</button>
-
-					<div className="event-row">
-						{visibleEvents.map((event) => (
-							<div className="event-card" key={event.name}>
-								<div className="event-image"></div>
-								<div className="event-info">
-									<h3 className="event-name">{event.name}</h3>
-									<p className="event-category">{event.category}</p>
-									<p className="event-detail">{event.date}</p>
-									<p className="event-detail">{event.location}</p>
-									<span className="status-pill">{event.status}</span>
-								</div>
-							</div>
-						))}
-					</div>
-
-					<button className="arrow-btn" onClick={showNext}>
-						›
-					</button>
-				</div>
-			)}
+			{body}
 		</section>
 	);
 }
 
 export default function HostDashboard() {
 	const [search, setSearch] = useState("");
+	const [hostingEvents, setHostingEvents] = useState([]);
+	const [hostingLoading, setHostingLoading] = useState(true);
+	const [hostingError, setHostingError] = useState("");
+
+	useEffect(() => {
+		async function loadHosting() {
+			try {
+				const res = await fetch(`${BASE_URL}/events/mine`, {
+					credentials: "include",
+				});
+				if (!res.ok) throw new Error("Failed to load hosted events");
+				const data = await res.json();
+				setHostingEvents(data.events);
+			} catch (err) {
+				setHostingError(err.message);
+			} finally {
+				setHostingLoading(false);
+			}
+		}
+		loadHosting();
+	}, []);
 
 	const filteredHosting = hostingEvents.filter((event) =>
 		matchesSearch(event, search),
@@ -165,6 +200,8 @@ export default function HostDashboard() {
 					title="Hosting"
 					events={filteredHosting}
 					emptyText="No matching hosted events"
+					loading={hostingLoading}
+					error={hostingError}
 				/>
 				<EventRolodex
 					title="Participating"
