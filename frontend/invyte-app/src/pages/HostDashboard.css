@@ -260,6 +260,26 @@
 	gap: 4px;
 }
 
+.event-host {
+	color: var(--steel);
+	font-size: 0.85rem;
+	margin: 0;
+}
+
+.event-cohost {
+	color: var(--muted-blue);
+	font-size: 0.75rem;
+	margin: 0;
+}
+
+.edit-link {
+	color: var(--steel);
+	font-size: 0.75rem;
+	text-decoration: none;
+	margin-top: 4px;
+	align-self: flex-start;
+}
+
 .event-name {
 	color: var(--navy);
 	font-size: 0.95rem;
