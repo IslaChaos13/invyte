@@ -2,6 +2,7 @@ import { useAuth } from '../context/AuthContext';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { EditUser } from '../components/users/EditUser';
+import EventLookup  from '../components/events/EventLookup'
 import password from '../assets/password.png';
 import ChangePassword from '../components/auth/ChangePassword';
 import TopNavBar from '../layouts/TopNavBar';
@@ -10,7 +11,6 @@ export default function UserProfile() {
   const { user, updateUser } = useAuth();
   const [showEdit, setShowEdit] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [currentUser, setCurrentUser] = useState(user);
   const [error, setError] = useState('');
   const nav = useNavigate();
 
@@ -19,7 +19,7 @@ export default function UserProfile() {
     <>
       <TopNavBar role={user?.role} />
 
-      <div className="card card-border bg-base-100 card-xl shadow-sm m-auto w-full max-w-4xl">
+      <div className="card card-border bg-base-100 card-xl shadow-sm m-auto w-full ">
 
         <div className="card-body">
 
@@ -31,6 +31,7 @@ export default function UserProfile() {
 
                 <p className='text-left text-md text-primary-content place-content-center'>
                   <ul>
+                    <li>Duty Title: {user?.duty_title || 'Update your duty title'}</li>
                     <li>Email: {user?.email}</li>
                     <li>Role: {user?.role.charAt(0).toUpperCase() + user?.role.slice(1)}</li>
                     <li>Phone: {user?.phone}</li>
@@ -65,6 +66,10 @@ export default function UserProfile() {
                   />
                 )}
               </div>
+            </div>
+            <div className='card bg-base-300 card-xl shadow-sm flex-1 min-w-[200px]'>
+              <EventLookup/>
+
             </div>
 
           </div>

@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from '../../context/AuthContext'
-import  FormField  from '../common/FormField'
+import FormField from '../common/FormField'
 
 
 export default function LoginForm() {
@@ -12,24 +12,32 @@ export default function LoginForm() {
 	const { login } = useAuth();
 	const navigate = useNavigate();
 
-		const handleSubmit = async (e) => {
+	const [searchParams] = useSearchParams();
+	const redirectTo = searchParams.get('redirect' || '/dashboard')
+
+	const handleSubmit = async (e) => {
 		e.preventDefault();
 
 		setError("");
- try {
-      const data = await login(email, password);
+		try {
+			const data = await login(email, password);
 
-      if (data.user.role === "admin") {
-        navigate("/admin/users");
-      } else if (data.user.role === "host") {
-        navigate("/dashboard");
-      } else {
-        navigate("/me");
-      }
-    } catch (err) {
-      setError(err.message);
-    }
-  };
+			if(redirectTo){
+				navigate(redirectTo)
+				return;
+			}
+
+			if (data.user.role === "admin") {
+				navigate("/admin/users");
+			} else if (data.user.role === "host") {
+				navigate("/dashboard");
+			} else {
+				navigate("/me");
+			}
+		} catch (err) {
+			setError(err.message);
+		}
+	};
 
 
 	return (
@@ -39,25 +47,25 @@ export default function LoginForm() {
 
 			{error && <div className="text-red-500">{error}</div>}
 
-			<FormField 
-			label='Email'
-			id='email'
-			type='email'
-			value={email}
-			onChange={(e) => setEmail(e.target.value)}
-			placeholder="email@example.com"
-			className='input input bordered w-full text-center'
+			<FormField
+				label='Email'
+				id='email'
+				type='email'
+				value={email}
+				onChange={(e) => setEmail(e.target.value)}
+				placeholder="email@example.com"
+				className='input input bordered w-full text-center'
 
 			/>
 
-					<FormField 
-			label='Password'
-			id='password'
-			type='password'
-			value={password}
-			onChange={(e) => setPassword(e.target.value)}
-			placeholder="********"
-			className='input input bordered w-full text-center'
+			<FormField
+				label='Password'
+				id='password'
+				type='password'
+				value={password}
+				onChange={(e) => setPassword(e.target.value)}
+				placeholder="********"
+				className='input input bordered w-full text-center'
 
 			/>
 
