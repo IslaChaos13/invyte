@@ -4,13 +4,13 @@ export function useFilteredRSVPStatus(rsvps) {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedStatus, setSelectedStatus] = useState('All');
 
-  const STATUS_OPT = ['confirmed', 'maybe', 'declined'];
+  const STATUS_OPT = ['going', 'maybe', "can't go"];
 
   const filteredRsvps = useMemo(() => {
     const term = searchTerm.toLowerCase();
 
     return rsvps.filter((rsvp) => {
-      const fullName = `${rsvp.first_name ?? ''} ${rsvp.last_name ?? ''}`.toLowerCase();
+      const fullName = `${rsvp.name}`.toLowerCase();
 
       const matchesSearch = !term ||
         fullName.includes(term) ||

@@ -91,12 +91,12 @@ export function EventProvider({ children }) {
       if (!res.ok) throw new Error("Failed to fetch event's RSVP list.")
       const data = await res.json();
       setEventRsvps(data.rsvps);
-    } catch (err){
+    } catch (err) {
       setEventRsvpsError(err.message);
-    } finally{
+    } finally {
       setEventRsvpsLoading(false);
     }
-    
+
   }, [])
 
   const updateRsvp = useCallback(async (id, changes) => {
@@ -125,6 +125,7 @@ export function EventProvider({ children }) {
       setRsvpsLoading(false)
     }
   }, []);
+
 
 
   return (
