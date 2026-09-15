@@ -212,10 +212,41 @@ async function deleteUser(req, res, next) {
   }
 }
 
+async function updateDutyTitle(req, res, next) {
+  try {
+    const userId = req.user.user_id
+    const { duty_title } = req.body
+
+    if (!duty_title) {
+      return res.status(400).json({
+        message: 'Duty title is required'
+      })
+    }
+
+    const [user] = await userRepository.updateUser(userId, {
+      duty_title
+    })
+
+    if (!user) {
+      return res.status(404).json({
+        message: 'User not found'
+      })
+    }
+
+    res.status(200).json({
+      message: 'Duty title updated successfully',
+      user
+    })
+  } catch (error) {
+    next(error)
+  }
+}
+
 module.exports = {
   getAllUsers,
   getUserById,
   updateUser,
+  updateDutyTitle,
   setPassword,
   changePassword,
   deleteUser,
