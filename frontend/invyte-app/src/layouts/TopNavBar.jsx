@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate, Link } from 'react-router-dom'
-
+import ThemeToggle from './Theme'
 
 export default function TopNavBar({ role }) {
   const { logout, user } = useAuth()
@@ -42,41 +42,34 @@ export default function TopNavBar({ role }) {
 
   return (
     <>
-      <div className="navbar bg-base-content shadow-sm">
-        <div className="navbar">
-         
-          <ul className="nav-group nav-left">
-            {visibleItems.map(item => (
-              <li key={item.href}
-                className={item.className}>
+      <div className="navbar shadow-sm">
+  <ul className="nav-group nav-left">
+    {visibleItems.map(item => (
+      <li key={item.href} className={item.className}>
+        <Link to={item.href}>{item.label}</Link>
+      </li>
+    ))}
+  </ul>
 
-                <Link to={item.href}>{item.label}</Link>
+  <div className="navbar-logo">
+    <span>IN</span>
+  </div>
 
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div className="navbar-logo">
-          <span>IN</span>
-        </div>
-
-        <div className="nav-group nav-right">
-          <ul className='menu menu-horizontal bg-base-200 gap-2 rounded-box'>
-         {visibleItems_right.map(item => (
-              <li key={item.label}
-                className={item.className}>
-                {item.onClick ? (
-                  <a href="#" onClick={item.onClick}>{item.label}</a>
-                ) : (
-                  <Link to={item.href}>{item.label}</Link>
-                )}
-              </li>
-            ))}
-          </ul>
-
-        </div>
-
-      </div>
+  <div className="nav-group nav-right">
+    <ul className="nav-group nav-right">
+      {visibleItems_right.map(item => (
+        <li key={item.label} className={item.className}>
+          {item.onClick ? (
+            <a href="#" onClick={item.onClick}>{item.label}</a>
+          ) : (
+            <Link to={item.href}>{item.label}</Link>
+          )}
+        </li>
+      ))}
+    </ul>
+    <ThemeToggle />
+  </div>
+</div>
 
     </>
   )
