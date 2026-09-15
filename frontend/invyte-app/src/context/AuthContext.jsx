@@ -90,7 +90,7 @@ const register = async(form) => {
 }
 
 const createUser = async (form) => {
-  const res = await fetch(`${BASE_URL}/users`, {
+  const res = await fetch(`${BASE_URL}/admin/users`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     credentials: 'include',

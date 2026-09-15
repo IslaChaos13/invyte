@@ -72,10 +72,10 @@ export default function Register({ onClose, onSuccess }) {
 
 
   return (
-    <div className='flex items-center justify-center bg-base-300 p-4'>
+    <div className='flex items-center justify-center p-4'>
 
 
-      <form className="card w-full max-w-3xl bg-base-200 shadow-xl p-6 flex flex-col space-y-3" onSubmit={handleRegister}>
+      <form className="card w-full max-w-3xl bg-base-300 shadow-xl p-6 flex flex-col space-y-3" onSubmit={handleRegister}>
 
         {!isAdmin && (
           <>

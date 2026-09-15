@@ -7,6 +7,12 @@ const allowRoles = require('../middleware/permissions')
 const router = express.Router()
 
 router.get(
+  '/me',
+  auth,
+  rsvpController.getMyRsvps
+)
+
+router.get(
   '/event/:eventId',
   auth,
   allowRoles('host', 'admin'),

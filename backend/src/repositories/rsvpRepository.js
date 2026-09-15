@@ -22,7 +22,27 @@ function findByUserId(userId) {
     .where({ user_id: userId })
     .select('*')
 }
+/* TJF START */
+function findByUserIdWithEventDetails(userId) {
+  return db('rsvps')
+    .join('events', 'rsvps.event_id', 'events.id')
+    .where('rsvps.user_id', userId)
+    .whereNot('rsvps.status', 'cancelled')
+    .select(
+      'rsvps.id',
+      'rsvps.event_id',
+      'rsvps.status',
+      'rsvps.confirmation_number',
+      'rsvps.meal_preference',
+      'events.name as event_name',
+      'events.event_date',
+      'events.start_time',
+      'events.location'
+    )
+    .orderBy('events.event_date', 'asc')
+}
 
+/* TJF END */
 function findByConfirmationNumber(confirmationNumber) {
   return db('rsvps')
     .where({ confirmation_number: confirmationNumber })
@@ -81,6 +101,7 @@ module.exports = {
   findById,
   findByEventId,
   findByUserId,
+  findByUserIdWithEventDetails,
   findByConfirmationNumber,
   createRsvp,
   updateRsvp,
