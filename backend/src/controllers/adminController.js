@@ -13,6 +13,7 @@ async function createUser(req, res, next) {
       password,
       role,
       rank,
+      duty_title,
       phone
     } = req.body
 
@@ -41,6 +42,7 @@ async function createUser(req, res, next) {
       password_hash,
       role,
       rank,
+      duty_title,
       phone
     })
 
@@ -86,6 +88,7 @@ async function updateUser(req, res, next) {
       email: req.body.email,
       role: req.body.role,
       rank: req.body.rank,
+      duty_title: req.body.duty_title,
       phone: req.body.phone
     }
 
@@ -189,6 +192,7 @@ async function createEvent(req, res, next) {
       description,
       event_date,
       start_time,
+      end_time,
       location,
       capacity,
       share_code,
@@ -214,6 +218,7 @@ async function createEvent(req, res, next) {
       description,
       event_date,
       start_time,
+      end_time,
       location,
       capacity,
       share_code,
@@ -253,6 +258,7 @@ async function updateEvent(req, res, next) {
       description: req.body.description,
       event_date: req.body.event_date,
       start_time: req.body.start_time,
+      end_time: req.body.end_time,
       location: req.body.location,
       capacity: req.body.capacity,
       share_code: req.body.share_code,
