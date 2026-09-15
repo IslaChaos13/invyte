@@ -5,12 +5,12 @@ import { useAuth } from '../../context/AuthContext'
 import TopNavBar from '../../layouts/TopNavBar';
 import { formatDate, formatTime } from '../../utils/dateTimeFormatters'
 import { useFilteredRSVPStatus } from './useFilteredRSVPStatus';
-import { exportToCsv } from '../../utils/exportToCsxv';
+import { exportToCsv } from '../../utils/exportToCsv';
 
 export default function EventAttendeeList() {
   const { user } = useAuth();
   const { eventId } = useParams();
-  const { event, fetchEvent, eventRsvps, deleteEventRsvp, eventRsvpsLoading, eventRsvpsError, fetchEventRsvps } = useEvent();
+  const { event, fetchEvent, eventRsvps, eventRsvpsLoading, eventRsvpsError, fetchEventRsvps } = useEvent();
   const { searchTerm, setSearchTerm, selectedStatus, setSelectedStatus, STATUS_OPT, filteredRsvps } = useFilteredRSVPStatus(eventRsvps)
 
 

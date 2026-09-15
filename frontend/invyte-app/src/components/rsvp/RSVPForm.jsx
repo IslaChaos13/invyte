@@ -6,7 +6,8 @@ import { useEvent } from '../../context/EventContext'
 import { formatDate, formatTime } from '../../utils/dateTimeFormatters'
 import leftArrow from '../../assets/left-arrow.png';
 import { BASE_URL } from '../../api/auth';
-
+import { exportToCsv } from '../../utils/exportToCsv';
+import { exportToIcs } from '../../utils/exportToIcs';
 
 
 const STATUS_OPT = {
@@ -131,6 +132,7 @@ export default function RSVPForm() {
           <h1 className='text-primary font-bold text-2xl'>Registration confirmed</h1>
           <p className='text-secondary font-semibold'>Confirmation Number: {confirmationNumber}</p>
           <p>Keep this number for your RSVP.</p>
+                <button type='button' className='btn btn-outline btn-primary' onClick={()=>exportToIcs(event, `${event?.name || 'event'}.ics`)}>Download Calendar</button>
         </div>
       </div>
     );
