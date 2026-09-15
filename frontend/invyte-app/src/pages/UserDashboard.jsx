@@ -62,11 +62,11 @@ export default function UserDashboard() {
 
   return (
     <>
-
+      
       <TopNavBar role={user?.role} />
       <div className='container mx-auto'>
 
-        <div className='flex justify-between item center mb-4'>
+        <div className='flex justify-between item-center mb-4 p-4'>
           <button
             type='button'
             className='btn btn-primary'

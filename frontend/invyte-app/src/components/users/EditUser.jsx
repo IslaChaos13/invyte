@@ -3,15 +3,14 @@ import { useAuth } from '../../context/AuthContext'
 import FormField from '../common/FormField'
 import { validatePhone } from '../../utils/validation';
 import '../../../src/App.css'
-const BASE_URL = 'http://localhost:8000/api';
+import { BASE_URL } from '../../api/auth';
 
 export function EditUser({ user, onUserUpdated, onClose }) {
-
   const { user: currentUser } = useAuth()
   const isAdmin = currentUser?.role === 'admin'
 
   const [editUser, setEditUser] = useState(user);
-  const [status, setStatus] = useState('idle'); // idle | submitting
+  const [status, setStatus] = useState('idle');
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -28,7 +27,6 @@ export function EditUser({ user, onUserUpdated, onClose }) {
     if (!editUser) return;
 
     const phoneError = validatePhone(editUser.phone);
-
     if (phoneError) {
       setError(phoneError || 'Please enter a valid phone number.');
       return;
@@ -64,97 +62,82 @@ export function EditUser({ user, onUserUpdated, onClose }) {
   }
 
   return (
-    <div className="modal modal-open">
-      <div className="modal-box">
-        <h3 className="font-bold text-lg text-center text-accent">Edit Profile</h3>
+    <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+      {isAdmin && (
+        <FormField
+          id='role'
+          label="Role: enter admin, host, or user"
+          type='text'
+          name='role'
+          className='input input-bordered w-full text-center capitalize-first'
+          placeholder='Admin, Host, or User'
+          value={editUser?.role}
+          onChange={handleChange}
+        />
+      )}
 
-        <form onSubmit={handleSubmit} className=" card w-full max-w-3xl flex flex-col space-y-3 p-1">
+      <FormField
+        label='Rank'
+        id='rank'
+        name='rank'
+        value={editUser?.rank ?? ''}
+        onChange={handleChange}
+        className='input input-bordered w-full text-center'
+        placeholder='rank'
+      />
 
-          {isAdmin && (
-            <FormField
-              id='role'
-              label="Role: enter admin, host, or user"
-              type='text'
-              name='role'
-              className='input input-bordered w-full text-center capitalize-first'
-              placeholder='Admin, Host, or User'
-              value={editUser?.role}
-              onChange={handleChange}
-            />
-          )}
+      <div className='grid grid-cols-2 gap-2'>
+        <FormField
+          label='First name'
+          id='first_name'
+          name='first_name'
+          value={editUser?.first_name ?? ''}
+          onChange={handleChange}
+          className='input input-bordered w-full text-center'
+          placeholder='First name'
+        />
 
-       
-
-            <FormField
-              label='Rank'
-              id='rank'
-              name='rank'
-              value={editUser?.rank ?? ''}
-              onChange={handleChange}
-              className='input input-bordered w-full text-center'
-              placeholder='rank'
-            />
-      
-
-      
-
-          <div className='grid grid-cols-2 gap-2'>
-
-            <FormField
-              label='First name'
-              id='first_name'
-              name='first_name'
-              value={editUser?.first_name ?? ''}
-              onChange={handleChange}
-              className='input input-bordered w-full text-center'
-              placeholder='First name'
-            />
-
-            <FormField
-              label='Last name'
-              id='last_name'
-              name='last_name'
-              value={editUser?.last_name ?? ''}
-              onChange={handleChange}
-              className='input input-bordered w-full text-center'
-              placeholder='Last Name'
-            />
-
-          </div>
-
-            <FormField
-              label='Duty Title'
-              id='duty_title'
-              type='text'
-              name='Duty Title'
-              value={editUser?.duty_title ?? ''}
-              onChange={handleChange}
-              placeholder="Enter your duty title."
-            />
-
-                      <FormField
-              label='Phone'
-              id='phone'
-              type='tel'
-              name='phone'
-              value={editUser?.phone ?? ''}
-              onChange={handleChange}
-              placeholder="Phone #"
-            />
-
-
-          {error && <p className="text-error text-sm text-center">{error}</p>}
-
-          <div className="modal-action">
-            <button type="button" className="btn" onClick={onClose}>
-              Cancel
-            </button>
-            <button type="submit" className="btn btn-primary" disabled={status === 'submitting'}>
-              {status === 'submitting' ? 'Saving…' : 'Save'}
-            </button>
-          </div>
-        </form>
+        <FormField
+          label='Last name'
+          id='last_name'
+          name='last_name'
+          value={editUser?.last_name ?? ''}
+          onChange={handleChange}
+          className='input input-bordered w-full text-center'
+          placeholder='Last Name'
+        />
       </div>
-    </div>
+
+      <FormField
+        label='Duty Title'
+        id='duty_title'
+        type='text'
+        name='Duty Title'
+        value={editUser?.duty_title ?? ''}
+        onChange={handleChange}
+        placeholder="Enter your duty title."
+      />
+
+      <FormField
+        label='Phone'
+        id='phone'
+        type='tel'
+        name='phone'
+        value={editUser?.phone ?? ''}
+        onChange={handleChange}
+        placeholder="Phone #"
+      />
+
+      {error && <p className="text-error text-sm text-center">{error}</p>}
+
+      <div className="modal-actions flex justify-center gap-4 mt-4">
+        <button type="button" className="btn" onClick={onClose}>
+          Cancel
+        </button>
+        <button type="submit" className="btn btn-primary" disabled={status === 'submitting'}>
+          {status === 'submitting' ? 'Saving…' : 'Save'}
+        </button>
+      </div>
+    </form>
   );
 }

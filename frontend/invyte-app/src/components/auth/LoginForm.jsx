@@ -41,8 +41,8 @@ export default function LoginForm() {
 
 
 	return (
-		<form onSubmit={handleSubmit} className="space-y-3">
-			<h2 className="text-xl font-medium text-center text-accent">SIGN IN</h2>
+		<form onSubmit={handleSubmit} className="bg-base-200 space-y-3">
+			<h2 className="text-xl font-medium text-center text-secondary">SIGN IN</h2>
 			<p className='text-sm font-small text-center text-info'>Manage your events on your account</p>
 
 			{error && <div className="text-red-500">{error}</div>}

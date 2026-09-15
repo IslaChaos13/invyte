@@ -9,9 +9,9 @@
   default: true;
   color-scheme: light;
 
-  --color-base-100: #ffffff;
+  --color-base-100: #bfd0e0;
   /* card-bg */
-  --color-base-200: #f3f5f8;
+  --color-base-200: #ccd2db;
   /* page-bg */
   --color-base-300: #e1e6ec;
   /* border-subtle */
@@ -93,6 +93,13 @@
   }
 }
 
+.modal.modal-open {
+  background-color: rgba(16, 38, 60, 0.65);
+}
+
+.modal-box {
+  background-color: var(--color-base-300); /* #f3f5f8 — soft, subtle */
+}
 
 .capitalize-first {
   text-transform: capitalize;

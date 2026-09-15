@@ -1,6 +1,7 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState } from 'react'
 import eventLookup from '../../utils/eventLookup'
 import FormField from '../common/FormField'
+import Modal from '../common/Modal'
 import { formatDate, formatTime } from '../../utils/dateTimeFormatters'
 import { useNavigate } from 'react-router-dom'
 
@@ -9,7 +10,6 @@ export default function Eventlookup() {
   const [eventResult, setEventResult] = useState(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
-  const modalRef = useRef(null)
   const navigate = useNavigate()
 
   async function eLookup(e) {
@@ -33,12 +33,6 @@ export default function Eventlookup() {
     }
   }
 
-  useEffect(() => {
-    if (eventResult && modalRef.current) {
-      modalRef.current.showModal();
-    }
-  }, [eventResult])
-
   return (
     <>
       <form onSubmit={eLookup} className='flex-1 w-full flex flex-col items-center px-6 py-4 h-full'>
@@ -61,46 +55,43 @@ export default function Eventlookup() {
         {error && <p className='text-error text-sm text-center'>{error}</p>}
       </form>
 
-      {eventResult && (
-        <dialog ref={modalRef} className="modal">
-          <div className="modal-box">
-            <form method="dialog">
-              <button className="btn btn-sm btn-circle btn-ghost absolute right-2 top-2">✕</button>
-            </form>
-            <h3 className="text-lg font-medium text-center text-success">EVENT FOUND!</h3>
-
+      <Modal isOpen={!!eventResult} onClose={() => setEventResult(null)} title="EVENT FOUND!">
+        {eventResult && (
+          <>
             <div className="stat">
-              <div className="stat-title text-info">Event Date</div>
-              <div className="stat-value text-sm text-center text-accent">{eventResult.name}</div>
+              <div className="text-info text-primary">Event Name</div>
+              <div className="text-sm text-center text-secondary">{eventResult.name}</div>
             </div>
 
             <div className="stat">
-              <div className="stat-title text-info">Date</div>
-              <div className="stat-value text-sm text-center text-accent">{formatDate(eventResult.event_date)}</div>
-            </div>
-
-              <div className="stat">
-              <div className="stat-title text-info">Time</div>
-              <div className="stat-value text-sm text-center text-accent">{formatTime(eventResult.start_time)}</div>
+              <div className="text-info text-primary">Date</div>
+              <div className="text-sm text-center text-secondary">{formatDate(eventResult.event_date)}</div>
             </div>
 
             <div className="stat">
-              <div className="stat-title text-info">Location</div>
-              <div className="stat-value text-sm text-center text-accent">{eventResult.location}</div>
+              <div className="text-info text-primary">Time</div>
+              <div className="text-sm text-center text-secondary">{formatTime(eventResult.start_time)}</div>
             </div>
-            <div className="stat">
-              <div className="stat-title text-info">Description</div>
-              <div className="stat-value text-sm text-center text-accent">{eventResult.description}</div>
-            </div>
-             <button className='btn btn-primary w-full mt-auto'  onClick={() => navigate(`/event/${eventResult.id}/rsvp`)} >
-         Register for Event
-        </button>
-          </div>
 
-          
-       
-        </dialog>
-      )}
+            <div className="stat">
+              <div className="text-info text-primary">Location</div>
+              <div className="text-sm text-center text-secondary">{eventResult.location}</div>
+            </div>
+
+            <div className="stat">
+              <div className="text-info text-primary">Description</div>
+              <div className="text-sm text-center text-secondary">{eventResult.description}</div>
+            </div>
+
+            <button
+              className='btn btn-primary w-full mt-4'
+              onClick={() => navigate(`/event/${eventResult.id}/rsvp`)}
+            >
+              Register for Event
+            </button>
+          </>
+        )}
+      </Modal>
     </>
   )
 }

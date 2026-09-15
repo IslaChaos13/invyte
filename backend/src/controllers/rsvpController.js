@@ -5,6 +5,21 @@ const emailService = require('../email/emailService')
 
 const ALLOWED_STATUSES = ['confirmed', 'maybe', 'declined'] /*TJF*/
 
+/* TJF START */
+async function getMyRsvps(req, res, next) {
+  try {
+    const rsvps = await rsvpRepository.findByUserIdWithEventDetails(req.user.user_id)
+
+    res.status(200).json({
+      rsvps
+    })
+  } catch (error) {
+    next(error)
+  }
+}
+/* TJF END */
+
+
 async function getRsvpsByEvent(req, res, next) {
   try {
     const event = await eventRepository.findById(req.params.eventId)
@@ -79,28 +94,28 @@ async function createRsvp(req, res, next) {
     }
 
     /* TJF START */
-    const { name, email, status, meal_preference } = req.body 
-    
+    const { name, email, status, meal_preference } = req.body
+
     if (!name || !email) {
-     return res.status(400).json({ message: 'Name and email are required' })
+      return res.status(400).json({ message: 'Name and email are required' })
     }
 
-    const rsvpStatus= ALLOWED_STATUSES.includes(status) ? status : 'confirmed'
+    const rsvpStatus = ALLOWED_STATUSES.includes(status) ? status : 'confirmed'
 
-    if (rsvpStatus === 'confirmed'){
+    if (rsvpStatus === 'confirmed') {
       const confirmed = await rsvpRepository.countConfirmedByEventId(event.id)
       const confirmedCount = Number(confirmed.count)
 
-    if (confirmedCount >= event.capacity) {
-      return res.status(409).json({
-        message: 'Event is at capacity'
-      })
-    }
+      if (confirmedCount >= event.capacity) {
+        return res.status(409).json({
+          message: 'Event is at capacity'
+        })
+      }
     }
 
     /*TJF END */
 
- 
+
 
     const confirmationNumber =
       `INVYTE-${Date.now()}`
@@ -115,28 +130,28 @@ async function createRsvp(req, res, next) {
       meal_preference: req.body.meal_preference
     }
 
-const [rsvp] = await rsvpRepository.createRsvp(rsvpData)
+    const [rsvp] = await rsvpRepository.createRsvp(rsvpData)
 
-  await emailService.sendRsvpConfirmationEmail({
-    to: rsvp.email,
-    guestName: rsvp.name,
-    eventName: event.name,
-    eventDate: event.event_date,
-    eventTime: event.start_time,
-    location: event.location,
-    confirmationNumber: rsvp.confirmation_number
-  })
+    await emailService.sendRsvpConfirmationEmail({
+      to: rsvp.email,
+      guestName: rsvp.name,
+      eventName: event.name,
+      eventDate: event.event_date,
+      eventTime: event.start_time,
+      location: event.location,
+      confirmationNumber: rsvp.confirmation_number
+    })
 
-  await auditRepository.createLog({
-    user_id: req.user ? req.user.user_id : null,
-    event_id: event.id,
-    action: 'RSVP_CREATED',
-    details: `RSVP created for ${rsvp.email}`
-  })
+    await auditRepository.createLog({
+      user_id: req.user ? req.user.user_id : null,
+      event_id: event.id,
+      action: 'RSVP_CREATED',
+      details: `RSVP created for ${rsvp.email}`
+    })
 
-  res.status(201).json({
-    rsvp
-  })
+    res.status(201).json({
+      rsvp
+    })
   } catch (error) {
     next(error)
   }
@@ -212,6 +227,7 @@ async function cancelRsvp(req, res, next) {
 }
 
 module.exports = {
+  getMyRsvps,
   getRsvpsByEvent,
   getRsvpByConfirmation,
   createRsvp,
