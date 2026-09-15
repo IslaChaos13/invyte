@@ -5,8 +5,7 @@ import { useAuth } from '../../context/AuthContext'
 import TopNavBar from '../../layouts/TopNavBar';
 import { formatDate, formatTime } from '../../utils/dateTimeFormatters'
 import { useFilteredRSVPStatus } from './useFilteredRSVPStatus';
-import EditRsvpModal from '../rsvp/EditRsvpModal';
-
+import { exportToCsv } from '../../utils/exportToCsxv';
 
 export default function EventAttendeeList() {
   const { user } = useAuth();
@@ -39,6 +38,8 @@ export default function EventAttendeeList() {
           <Link className="back-link" to="/dashboard">
             ‹ Back to Dashboard
           </Link>
+      
+
           <div className='divider'></div>
           <div className='bg-base-200 rounded-box shadow p-6 flex flex-col items-center text-center gap-2'>
             <h1 className='text-center text-primary font-bold text-2xl'>{event?.name}</h1>
@@ -70,7 +71,10 @@ export default function EventAttendeeList() {
                 </option>
               ))}
             </select>
+                      <button type='button' className='btn btn-outline btn-primary ml-auto' onClick={()=>exportToCsv(filteredRsvps, `${event?.name || 'event'}-attendees.csv`)}>Download as CSV</button>
+
           </div>
+          
 
           <table className='table table-zebra'>
             <thead>
