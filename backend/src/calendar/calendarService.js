@@ -4,22 +4,28 @@ function generateIcs(event) {
   return new Promise((resolve, reject) => {
     const date = new Date(event.event_date)
 
-    const [hour, minute] = event.start_time
-      ? event.start_time.split(':').map(Number)
-      : [12, 0]
+    const [startHour, startMinute] =
+      event.start_time.split(':').map(Number)
+
+    const [endHour, endMinute] =
+      event.end_time.split(':').map(Number)
 
     const calendarEvent = {
       start: [
         date.getFullYear(),
         date.getMonth() + 1,
         date.getDate(),
-        hour,
-        minute
+        startHour,
+        startMinute
       ],
 
-      duration: {
-        hours: 1
-      },
+      end: [
+        date.getFullYear(),
+        date.getMonth() + 1,
+        date.getDate(),
+        endHour,
+        endMinute
+      ],
 
       title: event.name,
 
