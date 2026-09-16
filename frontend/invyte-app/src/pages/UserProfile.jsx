@@ -24,7 +24,7 @@ export default function UserProfile() {
 
                 <div className='text-left text-md text-divrimary-content place-content-center'>
                   <ul>
-                    <li>Duty Title: {user?.duty_title || 'Update your duty title'}</li>
+                    <li>Duty Title: {user?.duty_title}</li>
                     <li>Email: {user?.email}</li>
                     <li>Role: <span className='capitalize-first'>{user?.role}</span></li>
                     <li>Phone: {user?.phone}</li>
