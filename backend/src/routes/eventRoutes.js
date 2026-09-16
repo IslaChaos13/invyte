@@ -62,6 +62,7 @@ router.post(
 
 router.get(
   '/:id/calendar',
+  auth,
   eventController.downloadCalendarFile
 )
 
