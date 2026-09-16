@@ -112,7 +112,7 @@ export function EditUser({ user, onUserUpdated, onClose }) {
         label='Duty Title'
         id='duty_title'
         type='text'
-        name='Duty Title'
+        name='duty_title'
         value={editUser?.duty_title ?? ''}
         onChange={handleChange}
         placeholder="Enter your duty title."

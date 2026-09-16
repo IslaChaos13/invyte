@@ -1,18 +1,19 @@
 import { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, Link } from 'react-router-dom';
 import FormField from '../common/FormField'
 import { useAuth } from '../../context/AuthContext'
 import { useEvent } from '../../context/EventContext'
 import { formatDate, formatTime } from '../../utils/dateTimeFormatters'
 import leftArrow from '../../assets/left-arrow.png';
 import { BASE_URL } from '../../api/auth';
-
+import { exportToCsv } from '../../utils/exportToCsv';
+import { exportToIcs } from '../../utils/exportToIcs';
 
 
 const STATUS_OPT = {
-  yes: 'confirmed',
+  yes: 'going',
   maybe: 'maybe',
-  no: 'declined'
+  no: "can't go"
 };
 
 export default function RSVPForm() {
@@ -123,10 +124,15 @@ export default function RSVPForm() {
   if (submitted) {
     return (
       <div className='flex items-center justify-center min-h-screen w-full bg-base-300 p-4'>
+          	
         <div className='card w-full max-w-3xl bg-base-200 shadow-xl p-6 flex flex-col items-center text-center gap-2'>
+          <Link className="back-link" to="/:id">
+					‹ Back to Dashboard
+				</Link>
           <h1 className='text-primary font-bold text-2xl'>Registration confirmed</h1>
           <p className='text-secondary font-semibold'>Confirmation Number: {confirmationNumber}</p>
           <p>Keep this number for your RSVP.</p>
+                <button type='button' className='btn btn-outline btn-primary' onClick={()=>exportToIcs(event, `${event?.name || 'event'}.ics`)}>Download Calendar</button>
         </div>
       </div>
     );
@@ -226,7 +232,7 @@ export default function RSVPForm() {
 
           <button type='submit' className='btn-primary' disabled={saving || authLoading}>
             {saving ? 'Saving...' : 'Submit RSVP'} 
-          </button> {/* RSVP Form works, the sendemail on the backend is commented out. Currently navigating to profile page until confirmation page is rendered. */}
+          </button> 
 
         </form>
 

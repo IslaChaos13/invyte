@@ -4,13 +4,17 @@ import { BASE_URL } from "../api/auth";
 const EventContext = createContext(null);
 
 export function EventProvider({ children }) {
-  const [event, setEvent] = useState(null)
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState(null)
+  const [event, setEvent] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
 
-  const [rsvps, setRsvps] = useState([])
-  const [rsvpsLoading, setRsvpsLoading] = useState(false)
-  const [rsvpsError, setRsvpsError] = useState(null)
+  const [rsvps, setRsvps] = useState([]);
+  const [rsvpsLoading, setRsvpsLoading] = useState(false);
+  const [rsvpsError, setRsvpsError] = useState(null);
+
+  const [eventRsvps, setEventRsvps] = useState([]);
+  const [eventRsvpsLoading, setEventRsvpsLoading] = useState(false);
+  const [eventRsvpsError, setEventRsvpsError] = useState(null);
 
   const fetchEvent = useCallback(async (eventId) => {
     setLoading(true);
@@ -39,7 +43,6 @@ export function EventProvider({ children }) {
       if (!res.ok) throw new Error('Failed to fetch RSVPs');
 
       const data = await res.json();
-      console.log(data.rsvps)
 
       const eventIds = [...new Set(data.rsvps.map((rsvp) => rsvp.event_id))];
 
@@ -62,6 +65,7 @@ export function EventProvider({ children }) {
           ...rsvp,
           event_name: event?.name ?? 'Unknown event',
           event_date: event?.event_date ?? '',
+          start_time: event?.start_time ?? '',
           location: event?.location ?? '',
 
 
@@ -76,6 +80,24 @@ export function EventProvider({ children }) {
       setRsvpsLoading(false);
     }
   }, []);
+
+  const fetchEventRsvps = useCallback(async (eventId) => {
+    setEventRsvpsLoading(true);
+    setEventRsvpsError(null);
+    try {
+      const res = await fetch(`${BASE_URL}/rsvps/event/${eventId}`, {
+        credentials: 'include',
+      });
+      if (!res.ok) throw new Error("Failed to fetch event's RSVP list.")
+      const data = await res.json();
+      setEventRsvps(data.rsvps);
+    } catch (err) {
+      setEventRsvpsError(err.message);
+    } finally {
+      setEventRsvpsLoading(false);
+    }
+
+  }, [])
 
   const updateRsvp = useCallback(async (id, changes) => {
     setRsvpsLoading(true);
@@ -105,11 +127,13 @@ export function EventProvider({ children }) {
   }, []);
 
 
+
   return (
     <EventContext.Provider
       value={{
-        event, loading, error, fetchEvent,
-        rsvps, rsvpsLoading, rsvpsError, fetchRsvps, updateRsvp
+        event, loading, error, fetchEvent, fetchEventRsvps,
+        rsvps, rsvpsLoading, rsvpsError, fetchRsvps, updateRsvp,
+        eventRsvps, eventRsvpsLoading, eventRsvpsError
       }}
     >
       {children}

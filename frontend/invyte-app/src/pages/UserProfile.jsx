@@ -27,7 +27,7 @@ export default function UserProfile() {
 
                 <div className='text-left text-md text-divrimary-content place-content-center'>
                   <ul>
-                    <li>Duty Title: {user?.duty_title || 'Update your duty title'}</li>
+                    <li>Duty Title: {user?.duty_title}</li>
                     <li>Email: {user?.email}</li>
                     <li>Role: {user?.role.charAt(0).toUpperCase() + user?.role.slice(1)}</li>
                     <li>Phone: {user?.phone}</li>
@@ -50,7 +50,7 @@ export default function UserProfile() {
             <div className="card bg-base-300 card-xl shadow-sm flex-1 min-w-[200px]">
               <div className="card-body">
                 <img src={password} alt="Password" className="w-20 h-20 m-auto" />
-                <div className="text-center text-base p-2 text-primary-content">Need to strengthen your password or think someone may know it? Change it here. </div>
+                <div className="text-center text-base p-2 text-primary">Need to strengthen your password or think someone may know it? Change it here. </div>
                 <button className="btn btn-soft btn-primary" onClick={() => setShowPassword(true)}>Change</button>
 
                 <Modal isOpen={showPassword} onClose={() => setShowPassword(false)} title="Change Password">

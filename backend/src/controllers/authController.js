@@ -10,7 +10,8 @@ async function register(req, res, next) {
       email,
       password,
       rank,
-      phone
+      phone,
+      duty_title /*TJF*/
     } = req.body
 
     const existingUser = await userRepository.findByEmail(email)
@@ -30,7 +31,8 @@ async function register(req, res, next) {
       password_hash,
       role: 'user',
       rank,
-      phone
+      phone, 
+      duty_title,
     })
 
     res.status(201).json({
@@ -91,7 +93,8 @@ async function login(req, res, next) {
           email: user.email,
           role: user.role,
           rank: user.rank,
-          phone: user.phone
+          phone: user.phone,
+          duty_title: user.duty_title /*TJF*/
         }
       })
   } catch (error) {

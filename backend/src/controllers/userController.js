@@ -53,7 +53,8 @@ async function updateUser(req, res, next) {
       first_name: req.body.first_name,
       last_name: req.body.last_name,
       rank: req.body.rank,
-      phone: req.body.phone
+      phone: req.body.phone,
+      duty_title: req.body.duty_title /* TJF */
     }
 
     const [user] = await userRepository.updateUser(

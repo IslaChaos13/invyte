@@ -5,12 +5,14 @@ import FormField from "../common/FormField";
 export default function EditRsvpModal({ rsvp, isOpen, onClose, onSubmit }) {
   const [mealPreference, setMealPreference] = useState(rsvp?.meal_preference ?? "");
   const [status, setStatus] = useState(rsvp?.status ?? "confirmed");
+  const [isLocked, setIsLocked] = useState(rsvp?.status === 'no')
   
 
   useEffect(() => {
     if (!rsvp) return;
     setMealPreference(rsvp.meal_preference);
     setStatus(rsvp.status);
+    setIsLocked(rsvp.status === "no")
    
   }, [rsvp]);
 
@@ -21,9 +23,15 @@ export default function EditRsvpModal({ rsvp, isOpen, onClose, onSubmit }) {
     onSubmit({ meal_preference: mealPreference, status });
   };
 
+    const handleRsvpAgain = () => {
+    setIsLocked(false);
+    setStatus("yes");
+  };
+
   return (
     <Modal className='justify-center' isOpen={isOpen} onClose={onClose} title={`Edit RSVP — ${rsvp.name}`}>
       <form className='flex flex-col gap-4' onSubmit={handleSubmit}>
+        <fieldset disabled = {isLocked}>
         <FormField
         id='meal-preference'
           label='Meal Preference'
@@ -37,11 +45,32 @@ export default function EditRsvpModal({ rsvp, isOpen, onClose, onSubmit }) {
           label='Status'
           value={status} 
           onChange={(e) => setStatus(e.target.value)}>
-          <option value="confirmed">Confirmed</option>
+          <option value="yes">Going</option>
           <option value="maybe">Maybe</option>
-          <option value="declined">Declined</option>
+          <option value="no">Can't Go</option>
         </FormField>
+        </fieldset>
 
+        {status === 'no' && isLocked && (
+           <div className="rounded-md bg-red-50 border border-red-200 text-red-700 text-sm px-3 py-2">
+            Sorry to see you can't make it! We'll mark your RSVP as declined.
+          </div>
+        )}
+
+         {isLocked && (
+          <div className="rounded-md bg-gray-50 border border-gray-200 text-gray-700 text-sm px-3 py-2 flex flex-col gap-2">
+            <span>This RSVP was marked as "Can't Go." To attend, you'll need to RSVP again.</span>
+            <button
+              type="button"
+              className="btn btn-sm self-start"
+              onClick={handleRsvpAgain}
+            >
+              RSVP Again
+            </button>
+          </div>
+        )}
+
+       
 
         <div className="modal-actions flex justify-center gap-2 mt-4">
           <button type="button" className="btn" onClick={onClose}>

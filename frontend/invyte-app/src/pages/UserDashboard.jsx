@@ -7,7 +7,7 @@ import { useState, useEffect } from 'react';
 import Register from './Register';
 
 export default function UserDashboard() {
-  const { user } = useAuth();
+  const { user, updateUser: updateAuthUser } = useAuth();
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -33,10 +33,13 @@ export default function UserDashboard() {
       .finally(() => setLoading(false));
   }, []);
 
-  const handleUserUpdate = (updateUser) => {
-    setUsers((prev) => prev.map((u) => (u.id === updateUser.id ? updateUser : u)));
-  };
+ const handleUserUpdate = (updatedUser) => {
+  setUsers((prev) => prev.map((u) => (u.id === updatedUser.id ? updatedUser : u)));
 
+  if (user?.id === updatedUser.id) {
+    updateAuthUser(updatedUser);
+  }
+};
   const handleUserDelete = async (userId) => {
     const res = await fetch(`http://localhost:8000/api/users/${userId}`, {
       method: 'DELETE',

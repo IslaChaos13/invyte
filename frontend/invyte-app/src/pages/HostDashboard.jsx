@@ -1,8 +1,12 @@
 import { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { BASE_URL } from "../api/auth";
+import TopNavBar from "../layouts/TopNavBar";
+import { useAuth } from '../context/AuthContext'
+import EventAttendeeList from '../components/events/EventAttendeeList'
 import { formatDate, formatTime } from "../utils/dateTimeFormatters";
 import "./HostDashboard.css";
+
 
 const participatingEvents = [
 	{
@@ -95,6 +99,13 @@ function EventRolodex({ title, events, emptyText, loading, error }) {
 										<Link className="edit-link" to={`/events/${event.id}/edit`}>
 											Edit
 										</Link>
+										 <Link
+                className="edit-link"
+                to={`/rsvps/event/${event.id}`}
+                onClick={(e) => e.stopPropagation()}
+              >
+                Manage RSVPs
+              </Link>
 									</>
 								) : (
 									<>
@@ -131,6 +142,8 @@ function EventRolodex({ title, events, emptyText, loading, error }) {
 }
 
 export default function HostDashboard() {
+	const {user} = useAuth();
+	const navigate = useNavigate();
 	const [search, setSearch] = useState("");
 	const [hostingEvents, setHostingEvents] = useState([]);
 	const [hostingLoading, setHostingLoading] = useState(true);
@@ -163,29 +176,13 @@ export default function HostDashboard() {
 
 	return (
 		<div className="host-dashboard">
-			<header className="navbar">
-				<div className="navbar-hump"></div>
-
-				<nav className="nav-group nav-left">
-					<span className="nav-link">Home</span>
-					<span className="nav-link">Profile</span>
-				</nav>
-
-				<div className="navbar-logo">
-					<span>IN</span>
-				</div>
-
-				<nav className="nav-group nav-right">
-					<Link className="nav-link" to="/create-event">
-						Create Events
-					</Link>
-					<span className="nav-link">Calendar</span>
-				</nav>
-
-				<span className="nav-logout">Log Out</span>
-			</header>
+			<TopNavBar role={user?.role}/>
+			<div className='flex justify-between item-center mb-4 p-4'>
+			<button type='button' className='btn btn-primary' onClick={() => navigate('/create-event')}>Create Event</button></div>
+			
 
 			<main className="dashboard-content">
+				
 				<div className="search-bar">
 					<span className="search-icon">⌕</span>
 					<input
@@ -203,6 +200,9 @@ export default function HostDashboard() {
 					loading={hostingLoading}
 					error={hostingError}
 				/>
+		
+
+
 				<EventRolodex
 					title="Participating"
 					events={filteredParticipating}

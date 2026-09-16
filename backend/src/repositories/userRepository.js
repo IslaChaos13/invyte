@@ -11,7 +11,8 @@ function findAll() {
       'rank',
       'phone',
       'created_at',
-      'updated_at'
+      'updated_at',
+      'duty_title' /*TJF*/
     )
 }
 
@@ -39,7 +40,8 @@ function createUser(userData) {
       'rank',
       'phone',
       'created_at',
-      'updated_at'
+      'updated_at',
+      'duty_title' /*TJF*/
     ])
 }
 
