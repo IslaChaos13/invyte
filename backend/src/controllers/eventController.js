@@ -204,7 +204,6 @@ async function updateEvent(req, res, next) {
       end_time: req.body.end_time,
       location: req.body.location,
       capacity: req.body.capacity,
-      share_code: req.body.share_code,
       theme: req.body.theme
     }
 
