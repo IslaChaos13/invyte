@@ -5,6 +5,7 @@ const emailService = require('../email/emailService')
 const calendarService = require('../calendar/calendarService')
 const cohostRepository = require('../repositories/cohostRepository')
 const userRepository = require('../repositories/userRepository')
+const crypto = require('crypto')
 
 async function canManageEvent(event, user) {
   if (user.role === 'admin') {
@@ -67,8 +68,82 @@ async function getMyEvents(req, res, next) {
   }
 }
 
+async function getEventByShareCode(req, res, next) {
+  try {
+    const { shareCode } = req.params
+
+    const event =
+      await eventRepository.findByShareCode(shareCode)
+
+    if (!event) {
+      return res.status(404).json({
+        message: 'Event not found'
+      })
+    }
+
+    const eventEnd = new Date(
+      `${event.event_date}T${event.end_time}`
+    )
+
+    const now = new Date()
+
+    if (now > eventEnd) {
+      return res.status(410).json({
+        message: 'This invitation has expired'
+      })
+    }
+
+    res.status(200).json({
+      event
+    })
+  } catch (error) {
+    next(error)
+  }
+}
+
+async function regenerateShareCode(req, res, next) {
+  try {
+    const event =
+      await eventRepository.findById(req.params.id)
+
+    if (!event) {
+      return res.status(404).json({
+        message: 'Event not found'
+      })
+    }
+
+    if (
+      event.host_id !== req.user.user_id &&
+      req.user.role !== 'admin'
+    ) {
+      return res.status(403).json({
+        message: 'Only the primary host or admin can regenerate this link'
+      })
+    }
+
+    const newShareCode = crypto.randomUUID()
+
+    const [updatedEvent] =
+      await eventRepository.updateEvent(
+        event.id,
+        {
+          share_code: newShareCode
+        }
+      )
+
+    res.status(200).json({
+      message: 'Share link regenerated successfully',
+      share_code: updatedEvent.share_code
+    })
+  } catch (error) {
+    next(error)
+  }
+}
+
 async function createEvent(req, res, next) {
   try {
+    const shareCode = crypto.randomUUID()
+
     const eventData = {
       host_id: req.user.user_id,
       name: req.body.name,
@@ -78,11 +153,12 @@ async function createEvent(req, res, next) {
       end_time: req.body.end_time,
       location: req.body.location,
       capacity: req.body.capacity,
-      share_code: req.body.share_code,
-      theme: req.body.theme
+      theme: req.body.theme,
+      share_code: shareCode
     }
 
-    const [event] = await eventRepository.createEvent(eventData)
+    const [event] =
+      await eventRepository.createEvent(eventData)
 
     await auditRepository.createLog({
       user_id: req.user.user_id,
@@ -128,7 +204,6 @@ async function updateEvent(req, res, next) {
       end_time: req.body.end_time,
       location: req.body.location,
       capacity: req.body.capacity,
-      share_code: req.body.share_code,
       theme: req.body.theme
     }
 
@@ -434,5 +509,7 @@ module.exports = {
   addCohost,
   getCohosts,
   removeCohost,
-  canManageEvent
+  canManageEvent,
+  getEventByShareCode,
+  regenerateShareCode
 }

@@ -62,7 +62,15 @@ router.post(
 
 router.get(
   '/:id/calendar',
+  auth,
   eventController.downloadCalendarFile
+)
+
+router.put(
+  '/:id/share-code',
+  auth,
+  allowRoles('host', 'admin'),
+  eventController.regenerateShareCode
 )
 
 module.exports = router
