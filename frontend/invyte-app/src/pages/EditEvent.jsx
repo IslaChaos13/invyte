@@ -81,7 +81,7 @@ export default function EditEvent() {
 	return (
 		<div className="create-event">
 			<header className="create-event-header">
-				<Link className="back-link" to="/dashboard">
+				<Link className="back-link" to="/host/dashboard">
 					‹ Back to Dashboard
 				</Link>
 				<h1>Edit Event</h1>

@@ -4,7 +4,7 @@ import { EditUser } from '../components/users/EditUser';
 import EventLookup from '../components/events/EventLookup'
 import password from '../assets/password.png';
 import ChangePassword from '../components/auth/ChangePassword';
-import TopNavBar from '../layouts/TopNavBar';
+import AppLayout from '../layouts/AppLayout';
 import MyRsvps from '../components/rsvp/MyRSVPs';
 import Modal from '../components/common/Modal';
 
@@ -12,14 +12,11 @@ export default function UserProfile() {
   const { user, updateUser } = useAuth();
   const [showEdit, setShowEdit] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
- 
 
   return (
-    <>
-      <TopNavBar role={user?.role} />
-
-      <div className="card card-border bg-base-100 card-xl shadow-sm m-auto w-full ">
-        <div className="card-body">
+    <AppLayout>
+      <div className="card card-border bg-base-100 card-xl shadow-sm ">
+        <div className="card-body gap-6 mt-12">
           <div className="flex flex-row gap-4 flex-wrap justify-center">
             <div className="card bg-base-300 card-xl shadow-sm flex-1 min-w-[200px]">
               <div className="card-body">
@@ -29,7 +26,7 @@ export default function UserProfile() {
                   <ul>
                     <li>Duty Title: {user?.duty_title || 'Update your duty title'}</li>
                     <li>Email: {user?.email}</li>
-                    <li>Role: {user?.role.charAt(0).toUpperCase() + user?.role.slice(1)}</li>
+                    <li>Role: <span className='capitalize-first'>{user?.role}</span></li>
                     <li>Phone: {user?.phone}</li>
                   </ul>
                 </div>
@@ -74,6 +71,6 @@ export default function UserProfile() {
           </div>
         </div>
       </div>
-    </>
+    </AppLayout>
   )
 }

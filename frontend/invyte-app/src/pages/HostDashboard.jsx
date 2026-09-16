@@ -1,12 +1,12 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { BASE_URL } from "../api/auth";
-import TopNavBar from "../layouts/TopNavBar";
 import { useAuth } from '../context/AuthContext'
 import EventAttendeeList from '../components/events/EventAttendeeList'
 import { formatDate, formatTime } from "../utils/dateTimeFormatters";
 import other from '../assets/other.png'
-import SideBar from "../layouts/Sidebar";
+import AppLayout from "../layouts/AppLayout";
+
 
 const participatingEvents = [
 	{
@@ -75,7 +75,7 @@ function EventRolodex({ title, events, emptyText, loading, error }) {
 				<button className="arrow-btn" onClick={showPrev}>‹</button>
 
 				<div className="event-row">
-					
+
 					{visibleEvents.map((event) => (
 						<div className="event-card" key={event.id || event.name}>
 							<div className="event-image"><img src={other} alt='Other' /></div>
@@ -100,13 +100,13 @@ function EventRolodex({ title, events, emptyText, loading, error }) {
 										<Link className="edit-link" to={`/events/${event.id}/edit`}>
 											Edit
 										</Link>
-										 <Link
-                className="edit-link"
-                to={`/rsvps/event/${event.id}`}
-                onClick={(e) => e.stopPropagation()}
-              >
-                Manage RSVPs
-              </Link>
+										<Link
+											className="edit-link"
+											to={`/events/${event.id}/attendees`}
+											onClick={(e) => e.stopPropagation()}
+										>
+											Manage RSVPs
+										</Link>
 									</>
 								) : (
 									<>
@@ -143,7 +143,7 @@ function EventRolodex({ title, events, emptyText, loading, error }) {
 }
 
 export default function HostDashboard() {
-	const {user} = useAuth();
+	const { user } = useAuth();
 	const navigate = useNavigate();
 	const [search, setSearch] = useState("");
 	const [hostingEvents, setHostingEvents] = useState([]);
@@ -176,45 +176,39 @@ export default function HostDashboard() {
 	);
 
 	return (
-		<div className="host-dashboard">
-			<TopNavBar role={user?.role}/>
-			<div className='flex justify-between item-center mb-4 p-4'>
-				
-			</div>
-			
-<div className='flex items-start gap-6 px-6'>
-	<SideBar />
-		<main className="dashboard-content">
-				
-				<div className="search-bar">
-					<span className="search-icon">⌕</span>
-					<input
-						type="text"
-						placeholder="Search events"
-						value={search}
-						onChange={(e) => setSearch(e.target.value)}
-					/>
-				</div>
+		<AppLayout showSidebar>
+			<div className="host-dashboard">
+
+				<div className='dashboard-content'>
+					<div className="search-bar">
+						<span className="search-icon">⌕</span>
+						<input
+							type="text"
+							placeholder="Search events"
+							value={search}
+							onChange={(e) => setSearch(e.target.value)}
+						/>
+					</div>
 
 				<EventRolodex
-				
+
 					title="Hosting"
 					events={filteredHosting}
 					emptyText="No matching hosted events"
 					loading={hostingLoading}
 					error={hostingError}
 				/>
-		
-
 
 				<EventRolodex
 					title="Participating"
 					events={filteredParticipating}
 					emptyText="No matching participating events"
 				/>
-			</main>
-</div>
-		
-		</div>
+				</div>
+
+
+			</div>
+		</AppLayout>
+
 	);
 }

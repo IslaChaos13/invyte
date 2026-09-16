@@ -30,7 +30,7 @@ export default function LoginForm() {
 			if (data.user.role === "admin") {
 				navigate("/admin/users");
 			} else if (data.user.role === "host") {
-				navigate("/dashboard");
+				navigate("/host/dashboard");
 			} else {
 				navigate("/me");
 			}

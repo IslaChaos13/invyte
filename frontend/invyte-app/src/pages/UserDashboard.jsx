@@ -1,4 +1,4 @@
-import TopNavBar from "../layouts/TopNavBar";
+import AppLayout from '../layouts/AppLayout';
 import UserListTable from '../components/users/UserListTable'
 import { useFilteredUsers } from "../components/users/useFilteredUsers";
 import { RoleFilter } from "../components/common/RoleFilter";
@@ -60,14 +60,14 @@ export default function UserDashboard() {
     setShowCreateAccount(false);
   };
 
-  if (loading) return <><TopNavBar role={user?.role} /><p>Loading users…</p></>;
-  if (error) return <><TopNavBar role={user?.role} /><p>Error: {error}</p></>;
+if (loading) return <AppLayout showSidebar><p>Loading users…</p></AppLayout>;
+if (error) return <AppLayout showSidebar><p>Error: {error}</p></AppLayout>;
 
   return (
     <>
+      <AppLayout showSidebar>
       
-      <TopNavBar role={user?.role} />
-      <div className='container mx-auto'>
+      <div className='container mx-auto pl-8'>
 
         <div className='flex justify-between item-center mb-4 p-4'>
           <button
@@ -115,8 +115,9 @@ export default function UserDashboard() {
 
           </div>
         </div>
+        
       )}
-
+</AppLayout>
     </>
 
   );

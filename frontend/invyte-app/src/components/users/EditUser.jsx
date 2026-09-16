@@ -62,6 +62,7 @@ export function EditUser({ user, onUserUpdated, onClose }) {
   }
 
   return (
+    
     <form onSubmit={handleSubmit} className="flex flex-col gap-3">
       {isAdmin && (
         <FormField
