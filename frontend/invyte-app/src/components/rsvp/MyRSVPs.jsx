@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { useEvent } from "../../context/EventContext";
-import '../../pages/HostDashboard.css'
 import { formatDate } from "../../utils/dateTimeFormatters";
 import EditRsvpModal from "./EditRsvpModal";
 

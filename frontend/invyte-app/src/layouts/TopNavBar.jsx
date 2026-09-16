@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate, Link } from 'react-router-dom';
 import ThemeToggle from './Theme';
-import Invyte_Envelope from '../assets/Invyte_Envelope.png';
+import {envelope} from '../assets/assetindex'
 
 export default function TopNavBar({ role }) {
   const { logout, user } = useAuth()
@@ -53,10 +53,11 @@ export default function TopNavBar({ role }) {
   </ul>
 
   <div className="navbar-logo">
-    <img src={Invyte_Envelope} alt='Invyte'/>
+    <img src={envelope} alt='Invyte'/>
   </div>
 
     <ul className="nav-group nav-right">
+      <ThemeToggle />
       {visibleItems_right.map(item => (
         <li key={item.label} className={item.className}>
           {item.onClick ? (
@@ -66,8 +67,9 @@ export default function TopNavBar({ role }) {
           )}
         </li>
       ))}
+    
     </ul>
-    <ThemeToggle />
+  
  
 </div>
 

@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
 import { BASE_URL } from "../api/auth";
-import "./CreateEvent.css";
+
 
 export default function EditEvent() {
 	const { id } = useParams();

@@ -20,8 +20,8 @@ export default function ThemeToggle() {
   const isDark = theme === 'invyte-dark';
 
   return (
-    <button onClick={() => setTheme(isDark ? 'invyte-light' : 'invyte-dark')}>
-      {isDark ? '☀️ Light mode' : '🌙 Dark mode'}
+    <button className='theme-toggle-btn' onClick={() => setTheme(isDark ? 'invyte-light' : 'invyte-dark')}>
+      {isDark ? '☀️ Light' : '🌙 Dark'}
     </button>
   );
 }

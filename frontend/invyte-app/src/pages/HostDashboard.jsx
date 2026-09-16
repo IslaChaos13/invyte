@@ -5,8 +5,8 @@ import TopNavBar from "../layouts/TopNavBar";
 import { useAuth } from '../context/AuthContext'
 import EventAttendeeList from '../components/events/EventAttendeeList'
 import { formatDate, formatTime } from "../utils/dateTimeFormatters";
-import "./HostDashboard.css";
-
+import other from '../assets/other.png'
+import SideBar from "../layouts/Sidebar";
 
 const participatingEvents = [
 	{
@@ -75,9 +75,10 @@ function EventRolodex({ title, events, emptyText, loading, error }) {
 				<button className="arrow-btn" onClick={showPrev}>‹</button>
 
 				<div className="event-row">
+					
 					{visibleEvents.map((event) => (
 						<div className="event-card" key={event.id || event.name}>
-							<div className="event-image"></div>
+							<div className="event-image"><img src={other} alt='Other' /></div>
 							<div className="event-info">
 								<h3 className="event-name">{event.name}</h3>
 								{event.host_name && (
@@ -178,10 +179,12 @@ export default function HostDashboard() {
 		<div className="host-dashboard">
 			<TopNavBar role={user?.role}/>
 			<div className='flex justify-between item-center mb-4 p-4'>
-			<button type='button' className='btn btn-primary' onClick={() => navigate('/create-event')}>Create Event</button></div>
+				
+			</div>
 			
-
-			<main className="dashboard-content">
+<div className='flex items-start gap-6 px-6'>
+	<SideBar />
+		<main className="dashboard-content">
 				
 				<div className="search-bar">
 					<span className="search-icon">⌕</span>
@@ -194,6 +197,7 @@ export default function HostDashboard() {
 				</div>
 
 				<EventRolodex
+				
 					title="Hosting"
 					events={filteredHosting}
 					emptyText="No matching hosted events"
@@ -209,6 +213,8 @@ export default function HostDashboard() {
 					emptyText="No matching participating events"
 				/>
 			</main>
+</div>
+		
 		</div>
 	);
 }
