@@ -62,6 +62,13 @@ router.put(
   adminController.updateUserPassword
 )
 
+router.put(
+  '/users/:id/duty-title',
+  auth,
+  allowRoles('admin'),
+  adminController.updateUserDutyTitle
+)
+
 router.delete(
   '/events/:id',
   auth,

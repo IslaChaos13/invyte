@@ -31,6 +31,12 @@ router.put(
   userController.becomeHost
 )
 
+router.put(
+  '/duty-title',
+  auth,
+  userController.updateDutyTitle
+)
+
 router.get(
   '/:id',
   auth,

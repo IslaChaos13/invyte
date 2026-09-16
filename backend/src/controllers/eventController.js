@@ -2,6 +2,26 @@ const eventRepository = require('../repositories/eventRepository')
 const auditRepository = require('../repositories/auditRepository')
 const rsvpRepository = require('../repositories/rsvpRepository')
 const emailService = require('../email/emailService')
+const calendarService = require('../calendar/calendarService')
+const cohostRepository = require('../repositories/cohostRepository')
+const userRepository = require('../repositories/userRepository')
+
+async function canManageEvent(event, user) {
+  if (user.role === 'admin') {
+    return true
+  }
+
+  if (event.host_id === user.user_id) {
+    return true
+  }
+
+  const cohost = await cohostRepository.isCohost(
+    event.id,
+    user.user_id
+  )
+
+  return !!cohost
+}
 
 async function getAllEvents(req, res, next) {
   try {
@@ -55,9 +75,11 @@ async function createEvent(req, res, next) {
       description: req.body.description,
       event_date: req.body.event_date,
       start_time: req.body.start_time,
+      end_time: req.body.end_time,
       location: req.body.location,
       capacity: req.body.capacity,
-      share_code: req.body.share_code
+      share_code: req.body.share_code,
+      theme: req.body.theme
     }
 
     const [event] = await eventRepository.createEvent(eventData)
@@ -87,10 +109,12 @@ async function updateEvent(req, res, next) {
       })
     }
 
-    if (
-      event.host_id !== req.user.user_id &&
-      req.user.role !== 'admin'
-    ) {
+    const allowed = await canManageEvent(
+      event,
+      req.user
+    )
+
+    if (!allowed) {
       return res.status(403).json({
         message: 'You do not have permission to update this event'
       })
@@ -101,22 +125,18 @@ async function updateEvent(req, res, next) {
       description: req.body.description,
       event_date: req.body.event_date,
       start_time: req.body.start_time,
+      end_time: req.body.end_time,
       location: req.body.location,
       capacity: req.body.capacity,
-      share_code: req.body.share_code
+      share_code: req.body.share_code,
+      theme: req.body.theme
     }
 
-    const [updatedEvent] = await eventRepository.updateEvent(
-      req.params.id,
-      changes
-    )
-
-    await auditRepository.createLog({
-      user_id: req.user.user_id,
-      event_id: updatedEvent.id,
-      action: 'EVENT_UPDATED',
-      details: `Updated event ${updatedEvent.name}`
-    })
+    const [updatedEvent] =
+      await eventRepository.updateEvent(
+        req.params.id,
+        changes
+      )
 
     res.status(200).json({
       event: updatedEvent
@@ -141,7 +161,7 @@ async function deleteEvent(req, res, next) {
       req.user.role !== 'admin'
     ) {
       return res.status(403).json({
-        message: 'You do not have permission to delete this event'
+        message: 'Only the primary host or admin can delete this event'
       })
     }
 
@@ -164,9 +184,7 @@ async function deleteEvent(req, res, next) {
 
 async function getEventSummary(req, res, next) {
   try {
-    const event = await eventRepository.findById(
-      req.params.id
-    )
+    const event = await eventRepository.findById(req.params.id)
 
     if (!event) {
       return res.status(404).json({
@@ -174,27 +192,19 @@ async function getEventSummary(req, res, next) {
       })
     }
 
-    if (
-      event.host_id !== req.user.user_id &&
-      req.user.role !== 'admin'
-    ) {
+    const allowed = await canManageEvent(
+      event,
+      req.user
+    )
+
+    if (!allowed) {
       return res.status(403).json({
         message: 'You do not have permission to view this event summary'
       })
     }
 
     const summary =
-      await rsvpRepository.getSummaryByEventId(
-        event.id
-      )
-
-    const confirmed = Number(summary.confirmed)
-    const total = Number(summary.total)
-    const cancelled = Number(summary.cancelled)
-    const declined = Number(summary.declined)
-
-    const remainingCapacity =
-      event.capacity - confirmed
+      await rsvpRepository.getSummaryByEventId(event.id)
 
     res.status(200).json({
       event: {
@@ -204,11 +214,12 @@ async function getEventSummary(req, res, next) {
         capacity: event.capacity
       },
       rsvp_summary: {
-        total,
-        confirmed,
-        cancelled,
-        declined,
-        remaining_capacity: remainingCapacity
+        total: Number(summary.total),
+        confirmed: Number(summary.confirmed),
+        cancelled: Number(summary.cancelled),
+        declined: Number(summary.declined),
+        remaining_capacity:
+          event.capacity - Number(summary.confirmed)
       }
     })
   } catch (error) {
@@ -218,9 +229,7 @@ async function getEventSummary(req, res, next) {
 
 async function sendInvite(req, res, next) {
   try {
-    const event = await eventRepository.findById(
-      req.params.id
-    )
+    const event = await eventRepository.findById(req.params.id)
 
     if (!event) {
       return res.status(404).json({
@@ -228,12 +237,14 @@ async function sendInvite(req, res, next) {
       })
     }
 
-    if (
-      event.host_id !== req.user.user_id &&
-      req.user.role !== 'admin'
-    ) {
+    const allowed = await canManageEvent(
+      event,
+      req.user
+    )
+
+    if (!allowed) {
       return res.status(403).json({
-        message: 'You do not have permission to invite people to this event'
+        message: 'You do not have permission to send invites for this event'
       })
     }
 
@@ -262,6 +273,154 @@ async function sendInvite(req, res, next) {
   }
 }
 
+async function downloadCalendarFile(req, res, next) {
+  try {
+    const event = await eventRepository.findById(req.params.id)
+
+    if (!event) {
+      return res.status(404).json({
+        message: 'Event not found'
+      })
+    }
+
+    const icsFile = await calendarService.generateIcs(event)
+
+    res.setHeader(
+      'Content-Type',
+      'text/calendar; charset=utf-8'
+    )
+
+    res.setHeader(
+      'Content-Disposition',
+      `attachment; filename="invyte-event-${event.id}.ics"`
+    )
+
+    res.status(200).send(icsFile)
+  } catch (error) {
+    next(error)
+  }
+}
+
+async function addCohost(req, res, next) {
+  try {
+    const event = await eventRepository.findById(req.params.id)
+
+    if (!event) {
+      return res.status(404).json({
+        message: 'Event not found'
+      })
+    }
+
+    if (event.host_id !== req.user.user_id && req.user.role !== 'admin') {
+      return res.status(403).json({
+        message: 'Only the event host or an admin can add cohosts'
+      })
+    }
+
+    const { user_id } = req.body
+
+    const user = await userRepository.findById(user_id)
+
+    if (!user) {
+      return res.status(404).json({
+        message: 'User not found'
+      })
+    }
+
+    if (user.role !== 'host') {
+      return res.status(400).json({
+        message: 'Only users with the host role can be added as cohosts'
+      })
+    }
+
+    if (Number(user_id) === event.host_id) {
+      return res.status(400).json({
+        message: 'Primary host cannot also be a cohost'
+      })
+    }
+
+    const existingCohost =
+      await cohostRepository.findByEventAndUser(
+        event.id,
+        user_id
+      )
+
+    if (existingCohost) {
+      return res.status(409).json({
+        message: 'User is already a cohost'
+      })
+    }
+
+    const [cohost] = await cohostRepository.addCohost(
+      event.id,
+      user_id
+    )
+
+    res.status(201).json({
+      message: 'Cohost added successfully',
+      cohost
+    })
+  } catch (error) {
+    next(error)
+  }
+}
+
+async function getCohosts(req, res, next) {
+  try {
+    const event = await eventRepository.findById(req.params.id)
+
+    if (!event) {
+      return res.status(404).json({
+        message: 'Event not found'
+      })
+    }
+
+    const cohosts =
+      await cohostRepository.findByEventId(event.id)
+
+    res.status(200).json({
+      cohosts
+    })
+  } catch (error) {
+    next(error)
+  }
+}
+
+async function removeCohost(req, res, next) {
+  try {
+    const event = await eventRepository.findById(req.params.id)
+
+    if (!event) {
+      return res.status(404).json({
+        message: 'Event not found'
+      })
+    }
+
+    if (event.host_id !== req.user.user_id && req.user.role !== 'admin') {
+      return res.status(403).json({
+        message: 'Only the event host or an admin can remove cohosts'
+      })
+    }
+
+    const deleted = await cohostRepository.removeCohost(
+      event.id,
+      req.params.userId
+    )
+
+    if (!deleted) {
+      return res.status(404).json({
+        message: 'Cohost not found'
+      })
+    }
+
+    res.status(200).json({
+      message: 'Cohost removed successfully'
+    })
+  } catch (error) {
+    next(error)
+  }
+}
+
 module.exports = {
   getAllEvents,
   getEventById,
@@ -270,5 +429,10 @@ module.exports = {
   getEventSummary,
   createEvent,
   updateEvent,
-  deleteEvent
+  deleteEvent,
+  downloadCalendarFile,
+  addCohost,
+  getCohosts,
+  removeCohost,
+  canManageEvent
 }
