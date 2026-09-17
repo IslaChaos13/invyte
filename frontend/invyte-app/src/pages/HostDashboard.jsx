@@ -198,6 +198,8 @@ export default function HostDashboard() {
 					error={hostingError}
 				/>
 
+			
+
 				<EventRolodex
 					title="Participating"
 					events={filteredParticipating}

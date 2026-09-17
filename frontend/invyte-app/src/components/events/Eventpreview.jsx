@@ -7,17 +7,27 @@ export default function EventPreview({form}) {
   const key = form.type?.toLowerCase()
   const theme = eventThemes[key] || eventThemes[DEFAULT_THEME_KEY];
 
+	 const displayLabel =
+    key === 'other' && form.customType
+      ? form.customType
+      : theme.label;
+
+
   const formalDate = formatFormalDate(form.date);
-  const formalTime = formatTime(form.time);
+  const formalStartTime = formatTime(form.start_time);
+	const formalEndTime = formatTime(form.end_time);
+	
+	const formalTime = formalStartTime && formalEndTime ? `${formalStartTime} - ${formalEndTime}` : formalStartTime || formalEndTime || "";
+
 
   return(
     <div className = 'invitation-preview'>
       <div className= 'invitation-card' style={{borderTopColor: theme.accentColor}}>
 
         <span className='invitation-ornament' style={{color: theme.accentColor}}>{theme.ornament}</span>
-        <p className='invitation-eyebrow'>You're invited to a {theme.label}</p>
+        <p className='invitation-eyebrow'>You're invited to a {displayLabel}</p>
 
-        <h2 classname='invitation-title'>{form.title || 'Untitle Event'}</h2>
+        <h2 className='invitation-title'>{form.title || 'Untitle Event'}</h2>
 
         <div className='invitation-divider' style={{backgroundColor: theme.accentColor}}></div>
 
@@ -38,7 +48,9 @@ export default function EventPreview({form}) {
 				{(form.attire || form.meals) && (
 					<div className="invitation-notes">
 						{form.attire && <p>Attire: {form.attire}</p>}
-						{form.meals && <p>{form.meals}</p>}
+						{form.meals?.length > 0 && (
+    <p>Meal options: {form.meals.join(', ')}</p>
+)}
 					</div>
 				)}
  

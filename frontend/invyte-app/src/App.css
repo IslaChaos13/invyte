@@ -61,6 +61,15 @@
 	--sidebar-left: 0;
 	--sidebar-width: 100px;
 	--content-gap: var(--space-9);
+
+	  --btn-height-sm: 28px;
+  --btn-height-md: 40px;
+  --btn-height-lg: 48px;
+  --btn-padding-x-sm: 10px;
+  --btn-padding-x-md: 16px;
+  --btn-padding-x-lg: 20px;
+  --btn-radius: 8px;
+  --btn-font-size: 14px;
 }
 
 *,
@@ -219,6 +228,31 @@ html, body {
 	cursor: not-allowed;
 	transform: none;
 	box-shadow: none;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--btn-height-md);
+  padding: 0 var(--btn-padding-x-md);
+  border-radius: var(--btn-radius);
+  font-size: var(--btn-font-size);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background-color var(--transition-fast), transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.btn-sm {
+  height: var(--btn-height-sm);
+  padding: 0 var(--btn-padding-x-sm);
+  font-size: 12px;
+}
+
+.btn-lg {
+  height: var(--btn-height-lg);
+  padding: 0 var(--btn-padding-x-lg);
+  font-size: 16px;
 }
 
 .modal.modal-open {
@@ -965,6 +999,74 @@ html, body {
 	font-size: var(--text-sm);
 	margin: 0;
 }
+.checkbox-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 4px 16px; 
+}
+.checkbox-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 4px;
+  margin: 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.checkbox-option label {
+  font-weight: 600;
+  color: #fff;
+  margin: 0;
+}
+.checkbox-option input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  margin: 0;
+  flex-shrink: 0;
+  accent-color: #7db8f5;
+  cursor: pointer;
+}
+
+.custom-tag-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.custom-meal-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  padding: 6px 10px;
+  border-radius: 20px;
+  background: rgba(125, 184, 245, 0.15);
+  color: #fff;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.custom-meal-tag button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border: none;
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 50%;
+  color: #fff;
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0;
+}
+
+.custom-meal-tag button:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
 
 @media (max-width: 640px) {
 	.create-event {
@@ -1003,6 +1105,20 @@ html, body {
 	}
 }
 
+.custom-input-row {
+  display: flex;
+  align-items: flex-end; /* aligns button with input baseline, since FormField has a label above the input */
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+.custom-input-row .form-field {
+  flex: 1;
+}
+
+.custom-input-row .btn {
+  flex-shrink: 0;
+}
 /* ============================================================================
    INVITATION PREVIEW — formal invitation styling
    ============================================================================ */

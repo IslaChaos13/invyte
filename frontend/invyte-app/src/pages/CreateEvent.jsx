@@ -1,10 +1,13 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { eventTypes } from '../components/events/eventTypes'
+import FormField from "../components/common/FormField";
+import MultiSelectWithCustom from "../components/common/MultipleSelectCustom";
 
+const mealOptions = ['Chicken', 'Steak/Beef', 'Vegetarian', 'Vegan', 'Gluten-Free', 'Kids Menu', 'Snacks', 'Continental Breakfast']
 
-export default function CreateEvent({form, onChange}) {
- const [submitted, setSubmitted] = useState(false);
+export default function CreateEvent({ form, onChange }) {
+	const [submitted, setSubmitted] = useState(false);
 
 	function handleChange(e) {
 		onChange({ ...form, [e.target.name]: e.target.value });
@@ -46,6 +49,18 @@ export default function CreateEvent({form, onChange}) {
 					</select>
 				</label>
 
+				{form.type?.toLowerCase() === 'other' && (
+					<FormField
+						id='customType'
+						name='customType'
+						label='Custom Event Type'
+						type='text'
+						hint='e.g. Fundraiser '
+						value={form.customType || ' '}
+						onChange={handleChange}
+					/>
+				)}
+
 				<div className="form-row">
 					<label className="form-field">
 						<span>Date</span>
@@ -58,14 +73,26 @@ export default function CreateEvent({form, onChange}) {
 					</label>
 
 					<label className="form-field">
-						<span>Time</span>
+						<span>Start Time</span>
 						<input
-							name="time"
+							name="start_time"
 							type="time"
-							value={form.time}
+							value={form.start_time}
 							onChange={handleChange}
 						/>
 					</label>
+
+					<FormField
+						id='end_time'
+						label='End Time'
+						name='end_time'
+						type='time'
+						value={form.end_time}
+						onChange={handleChange}
+					/>
+
+
+
 				</div>
 
 				<label className="form-field">
@@ -89,14 +116,26 @@ export default function CreateEvent({form, onChange}) {
 					/>
 				</label>
 
-				<label className="form-field">
-					<span>Meal Preferences / Options</span>
-					<textarea
-						name="meals"
-						value={form.meals}
-						onChange={handleChange}
-					></textarea>
-				</label>
+				<FormField
+					label='Are there meal options for this event?'
+					as='select'
+					name='hasMeals'
+					value={form.hasMeals || 'no'}
+					onChange={handleChange}
+				>
+					<option value='no'>No</option>
+					<option value='yes'>Yes</option>
+				</FormField>
+
+
+			{form.hasMeals === 'yes' && (
+				<MultiSelectWithCustom 
+				label='Meal Options'
+				options={mealOptions}
+				selected={form.meals || []}
+				onChange={(updatedMeals) => onChange({...form, meals: updatedMeals})}
+				/>
+			)}
 
 
 				<label className="form-field">
