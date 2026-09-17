@@ -2,7 +2,6 @@ import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { BASE_URL } from "../api/auth";
 import { useAuth } from '../context/AuthContext'
-import EventAttendeeList from '../components/events/EventAttendeeList'
 import { formatDate, formatTime } from "../utils/dateTimeFormatters";
 import other from '../assets/other.png'
 import AppLayout from "../layouts/AppLayout";
