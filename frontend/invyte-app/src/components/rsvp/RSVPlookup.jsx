@@ -1,7 +1,9 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { lookupRsvp } from '../../utils/lookupRSVP'
 import FormField from '../common/FormField'
 import Modal from '../common/Modal'
+import { other } from '../../assets/assetindex'
+import { useEvent } from '../../context/EventContext'
 
 
 export default function RSVPlookup() {
@@ -9,6 +11,8 @@ export default function RSVPlookup() {
   const [rsvp, setRsvp] = useState(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+
+  const { event, loading: eventLoading, fetchEvent } = useEvent();
 
   async function handleLookup(e) {
     e.preventDefault();
@@ -30,6 +34,12 @@ export default function RSVPlookup() {
       setLoading(false);
     }
   }
+
+  useEffect(()=> {
+    if(rsvp?.event_id){
+      fetchEvent(rsvp.event_id)
+    }
+  }, [rsvp, fetchEvent])
 
   return (
     <>
@@ -60,36 +70,39 @@ export default function RSVPlookup() {
       </form>
 
 
-      <Modal className='text-success' isOpen={!!rsvp} onClose={() => setRsvp(null)} title="RSVP FOUND!">
-        {rsvp && (
-          <>
-            <div className="stat">
-              <div className="text-info text-primary">NAME</div>
-              <div className="text-sm text-center text-secondary">{rsvp.name}</div>
-            </div>
+    <Modal isOpen={!!rsvp} onClose={() => setRsvp(null)} >
+  {rsvp && (
+    <div className="invitation-preview">
+      <div className="invitation-card">
+        
+        <div className="invitation-ornament"><img src ={other} alt='Other'/></div>
+        <p className="invitation-eyebrow">Guest</p>
+        <h3 className="invitation-title">{rsvp.name}</h3>
+        <div className="invitation-divider" style={{ background: 'var(--brand-accent)' }} />
 
-            <div className="stat">
-              <div className="text-info text-primary">EMAIL</div>
-              <div className="text-sm text-center text-secondary">{rsvp.email}</div>
-            </div>
-
-            <div className="stat">
-              <div className="text-info text-primary">STATUS</div>
-              <div className="text-sm text-center text-secondary capitalize-first">{rsvp.status}</div>
-            </div>
-
-            <div className="stat">
-              <div className="text-info text-primary">EVENT ID</div>
-              <div className="text-sm text-center text-secondary">{rsvp.event_id}</div>
-            </div>
-
-            <div className="stat">
-              <div className="text-info text-primary">MEAL PREFERENCE</div>
-              <div className="text-sm text-center text-secondary">{rsvp.meal_preference}</div>
-            </div>
-          </>
-        )}
-      </Modal>
+        <div className="invitation-notes">
+          <div className="invitation-field">
+            <span className="invitation-field-label">Email </span>
+            <span className="invitation-field-value">{rsvp.email}</span>
+          </div>
+          <div className="invitation-field">
+            <span className="invitation-field-label">Status </span>
+            <span className="invitation-field-value capitalize-first">{rsvp.status}</span>
+          </div>
+          <div className="invitation-field">
+            <span className="invitation-field-label">Event ID </span>
+            <span className="invitation-field-value">{rsvp.event_id}</span>
+            <span className='invitatoin-field-value'>{eventLoading ? 'Loading...' : (event?.name ?? 'Unknwon event')}</span>
+          </div>
+          <div className="invitation-field">
+            <span className="invitation-field-label">Meal Preference </span>
+            <span className="invitation-field-value">{rsvp.meal_preference}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  )}
+</Modal>
     </>
   );
 }

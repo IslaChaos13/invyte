@@ -1038,6 +1038,16 @@ html, body {
 	font-size: 1.5rem;
 	line-height: 1;
 	margin-bottom: var(--space-2);
+		display: flex;
+	justify-content: center;
+	margin-bottom: var(--space-2);
+}
+
+.invitation-ornament img{
+	width: 150px;
+	height: 150px;
+	object-fit: contain;
+	border-radius: var(--radius-md)
 }
 
 .invitation-eyebrow {
@@ -1114,6 +1124,33 @@ html, body {
 	font-weight: var(--font-weight-semibold);
 	color: var(--brand-accent);
 }
+
+
+.invitation-field {
+	display: flex;
+	justify-content: space-between;
+	gap: var(--space-4);
+	width: 100%;
+	padding: var(--space-1) 0;
+}
+
+.invitation-field-label {
+	font-family: var(--font-sans);
+	font-size: var(--text-sm);
+	font-weight: var(--font-weight-semibold);
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--color-secondary);
+	flex-shrink: 0;
+}
+
+.invitation-field-value {
+	font-size: var(--text-sm);
+	color: var(--color-base-content);
+	text-align: right;
+	word-break: break-word;
+}
+
 
 @media (max-width: 900px) {
 	.invitation-preview {

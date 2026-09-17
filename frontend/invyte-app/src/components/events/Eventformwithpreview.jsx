@@ -3,6 +3,7 @@ import  CreateEvent  from '../../pages/CreateEvent'
 import  EventPreview  from '../events/Eventpreview'
 import { eventTypes } from '../../components/events/eventTypes'
 
+
 export default function EventFormWithPreview() {
   
   const [form, setForm] = useState({
