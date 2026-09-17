@@ -6,7 +6,6 @@ import { useEvent } from '../../context/EventContext'
 import { formatDate, formatTime } from '../../utils/dateTimeFormatters'
 import leftArrow from '../../assets/left-arrow.png';
 import { BASE_URL } from '../../api/auth';
-import { exportToCsv } from '../../utils/exportToCsv';
 import { exportToIcs } from '../../utils/exportToIcs';
 
 
@@ -126,7 +125,7 @@ export default function RSVPForm() {
       <div className='flex items-center justify-center min-h-screen w-full bg-base-300 p-4'>
           	
         <div className='card w-full max-w-3xl bg-base-200 shadow-xl p-6 flex flex-col items-center text-center gap-2'>
-          <Link className="back-link" to="/:id">
+          <Link className="back-link" to={`/users/${user.id}`}>
 					‹ Back to Dashboard
 				</Link>
           <h1 className='text-primary font-bold text-2xl'>Registration confirmed</h1>
@@ -141,15 +140,12 @@ export default function RSVPForm() {
   return (
     <>
 
-      <div className='flex items-center justify-center min-h-screen w-full bg-base-content p-4'>
+      <div className='flex items-center justify-center min-h-screen w-full bg-base-200 p-4'>
         <form className='card w-full max-w-3xl bg-base-300 shadow-xl p-6 flex flex-col space-y-3' onSubmit={submit}>
 
-          <img
-            src={leftArrow}
-            alt="Back"
-            className="w-6 h-6 cursor-pointer"
-            onClick={() => navigate('/:id')}
-          />
+          <Link className="back-link" to={`/users/${user.id}`}>
+  ‹ Back to Dashboard
+</Link>
           <div className='bg-base-100 rounded-box shadow p-6 flex flex-col items-center text-center gap-2'>
             <h1 className='text-center text-primary font-bold text-2xl'>{event?.name}</h1>
             <p className='text-center text-secondary font-semibold'>Date: {formatDate(event?.event_date)} </p>
@@ -173,7 +169,7 @@ export default function RSVPForm() {
             onChange={(e) => setEmail(e.target.value)}
             placeholder="Your Email"
           />
-          <div>
+          <div className='form-field'>
             <p>Are you going? </p>
             <select value={status} onChange={(e) => setStatus(e.target.value)}>
               <option value="yes">Going</option>
@@ -190,12 +186,12 @@ export default function RSVPForm() {
                 onChange={(e) => setMealPreference(e.target.value)}
                 placeholder="Meal Preference (optional)"
               />
-
+<div className='form-field'>
               <p>Are you bringing any guests?</p>
               <select value={hasGuests} onChange={(e) => setHasGuests(e.target.value)}>
                 <option value='no'>No</option>
                 <option value='yes'>Yes</option>
-              </select>
+              </select></div>
 
               {hasGuests === 'yes' && (
                 <>
@@ -216,12 +212,12 @@ export default function RSVPForm() {
                         className='flex-1'
                       />
                       {guests.length > 1 && (
-                        <button type='button' onClick={() => removeGuest(i)} className='shrink-0'>- Remove</button>
+                        <button type='button' onClick={() => removeGuest(i)} className='edit-link shrink-0'>- Remove</button>
                       )}
                     </div>
                   ))}
 
-                  <button type='button' onClick={addGuest}> + Add Guest</button>
+                  <button type='button' onClick={addGuest} className='edit-link shrink-0'> + Add Guest</button>
                 </>
               )}
 

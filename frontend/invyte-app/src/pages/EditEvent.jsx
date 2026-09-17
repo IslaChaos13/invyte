@@ -4,7 +4,7 @@ import { BASE_URL } from "../api/auth";
 
 
 export default function EditEvent() {
-	const { id } = useParams();
+	const { eventId } = useParams();
 
 	const [form, setForm] = useState({
 		name: "",
@@ -23,7 +23,7 @@ export default function EditEvent() {
 	useEffect(() => {
 		async function loadEvent() {
 			try {
-				const res = await fetch(`${BASE_URL}/events/${id}`, {
+				const res = await fetch(`${BASE_URL}/events/${eventId}`, {
 					credentials: "include",
 				});
 				if (!res.ok) throw new Error("Failed to load event");
@@ -44,7 +44,7 @@ export default function EditEvent() {
 			}
 		}
 		loadEvent();
-	}, [id]);
+	}, [eventId]);
 
 	function handleChange(e) {
 		setForm({ ...form, [e.target.name]: e.target.value });
@@ -55,7 +55,7 @@ export default function EditEvent() {
 		setSaving(true);
 		setError("");
 		try {
-			const res = await fetch(`${BASE_URL}/events/${id}`, {
+			const res = await fetch(`${BASE_URL}/events/${eventId}`, {
 				method: "PUT",
 				headers: { "Content-Type": "application/json" },
 				credentials: "include",

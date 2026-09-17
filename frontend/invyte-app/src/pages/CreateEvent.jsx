@@ -1,34 +1,13 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { eventTypes } from '../components/events/eventTypes'
 
 
-const eventTypes = [
-	"Dinner",
-	"Conference",
-	"Training",
-	"Professional Development",
-	"Ceremony",
-	"Meeting",
-	"Other",
-];
-
-export default function CreateEvent() {
-	const [form, setForm] = useState({
-		title: "",
-		type: eventTypes[0],
-		date: "",
-		time: "",
-		location: "",
-		capacity: "",
-		meals: "",
-		attire: "",
-		coHost: "",
-		comments: "",
-	});
-	const [submitted, setSubmitted] = useState(false);
+export default function CreateEvent({form, onChange}) {
+ const [submitted, setSubmitted] = useState(false);
 
 	function handleChange(e) {
-		setForm({ ...form, [e.target.name]: e.target.value });
+		onChange({ ...form, [e.target.name]: e.target.value });
 	}
 
 	function handleSubmit(e) {

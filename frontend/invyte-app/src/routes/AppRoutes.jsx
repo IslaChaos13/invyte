@@ -6,11 +6,12 @@ import UserProfile from '../pages/UserProfile'
 import ForgotPassword from '../pages/ForgotPassword'
 import UserDashboard from '../pages/UserDashboard'
 import HostDashboard from '../pages/HostDashboard'
-import CreateEvent from '../pages/CreateEvent'
+// import CreateEvent from '../pages/CreateEvent'
 import EditEvent from '../pages/EditEvent'
 import RSVPForm from '../components/rsvp/RSVPForm'
 import { EventProvider } from '../context/EventContext'
 import EventAttendeeList from '../components/events/EventAttendeeList'
+import EventFormWithPreview from '../components/events/Eventformwithpreview'
 
 function AppRoutes() {
   return (
@@ -26,7 +27,7 @@ function AppRoutes() {
       <Route path='/host/dashboard' element={<ProtectedRoute requiredRole={['admin', 'host']}><HostDashboard /></ProtectedRoute>} />
 
 
-      <Route path='/events/create-event' element={<CreateEvent />} />
+      <Route path='/events/create-event' element={<EventFormWithPreview />} />
       <Route path='/events/:eventId/edit' element={<ProtectedRoute requiredRole={['admin', 'host']}><EditEvent /></ProtectedRoute>} />
       <Route path='/events/:eventId/attendees' element={<ProtectedRoute requiredRole={['admin', 'host']}><EventAttendeeList /></ProtectedRoute>} />
           <Route path='/events/:eventId/rsvp' element=

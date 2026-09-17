@@ -2,6 +2,7 @@ export default function FormField({
   id,
   label,
   error,
+  hint,
   as = 'input',
   className = "",
   labelClassName = "",
@@ -10,18 +11,23 @@ export default function FormField({
   ...inputProps
 }) {
   const Tag = as
-  return (
-    <div className={`flex flex-col gap-1 ${wrapperClassName}`}>
-      <label htmlFor={id} className={`text-info text-sm ${labelClassName}`}>
-        <span className='label-text text-primary'>{label}</span>
+return (
+    <div className={`form-field ${wrapperClassName}`}>
+      <label htmlFor={id} className={labelClassName}>
+        {label}
       </label>
       <Tag
         id={id}
-        className={`input input-bordered w-full text-secondary ${className}`}
+        className={className}
+        aria-describedby={hint ? `${id}-hint` : undefined}
+        aria-invalid={error ? true : undefined}
         {...inputProps}>
         {children}
       </Tag>
-      {error && <span className='form-field-error'>{error}</span>}
+      {hint && !error && (
+        <span id={`${id}-hint`} className='field-hint'>{hint}</span>
+      )}
+      {error && <span className='field-error'>{error}</span>}
     </div>
   )
 }
