@@ -18,14 +18,18 @@ function AppRoutes() {
 
       <Route path='/' element={<InvytePortal />} />
       <Route path='/register' element={<Register />} />
-      <Route path='/:id' element={<ProtectedRoute><UserProfile /></ProtectedRoute>} />
       <Route path='/forgot-password' element={<ForgotPassword />} />
+
+      <Route path='users/:id' element={<ProtectedRoute><UserProfile /></ProtectedRoute>} />
+      
       <Route path='/admin/users' element={<ProtectedRoute requiredRole='admin'><UserDashboard /></ProtectedRoute>} />
-      <Route path='/dashboard' element={<ProtectedRoute requiredRole={['admin', 'host']}><HostDashboard /></ProtectedRoute>} />
-      <Route path='/events/:id/edit' element={<ProtectedRoute requiredRole={['admin', 'host']}><EditEvent /></ProtectedRoute>} />
-      <Route path='/rsvps/event/:eventId' element={<ProtectedRoute requiredRole={['admin', 'host']}><EventAttendeeList /></ProtectedRoute>}/>
-      <Route path='/create-event' element={<CreateEvent />} />
-      <Route path='/event/:eventId/rsvp' element=
+      <Route path='/host/dashboard' element={<ProtectedRoute requiredRole={['admin', 'host']}><HostDashboard /></ProtectedRoute>} />
+
+
+      <Route path='/events/create-event' element={<CreateEvent />} />
+      <Route path='/events/:eventId/edit' element={<ProtectedRoute requiredRole={['admin', 'host']}><EditEvent /></ProtectedRoute>} />
+      <Route path='/events/:eventId/attendees' element={<ProtectedRoute requiredRole={['admin', 'host']}><EventAttendeeList /></ProtectedRoute>} />
+          <Route path='/events/:eventId/rsvp' element=
         {<ProtectedRoute><EventProvider><RSVPForm /></EventProvider></ProtectedRoute>
         } />
     </Routes>

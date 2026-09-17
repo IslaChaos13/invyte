@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
 import { BASE_URL } from "../api/auth";
-import "./CreateEvent.css";
+
 
 export default function EditEvent() {
 	const { id } = useParams();
@@ -81,7 +81,7 @@ export default function EditEvent() {
 	return (
 		<div className="create-event">
 			<header className="create-event-header">
-				<Link className="back-link" to="/dashboard">
+				<Link className="back-link" to="/host/dashboard">
 					‹ Back to Dashboard
 				</Link>
 				<h1>Edit Event</h1>

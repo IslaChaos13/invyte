@@ -85,7 +85,7 @@ export default function Eventlookup() {
 
             <button
               className='btn btn-primary w-full mt-4'
-              onClick={() => navigate(`/event/${eventResult.id}/rsvp`)}
+              onClick={() => navigate(`/events/${eventResult.id}/rsvp`)}
             >
               Register for Event
             </button>

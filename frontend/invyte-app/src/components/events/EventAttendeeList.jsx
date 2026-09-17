@@ -35,7 +35,7 @@ export default function EventAttendeeList() {
 
 
         <div className='mt-24 px-6'>
-          <Link className="back-link" to="/dashboard">
+          <Link className="back-link" to="/host/dashboard">
             ‹ Back to Dashboard
           </Link>
       
