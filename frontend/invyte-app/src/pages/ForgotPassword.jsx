@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import forgot from "../assets/forgot.png"
+import { useNavigate, Link } from 'react-router-dom';
+import { forgot, hero } from '../assets/assetindex'
 import FormField from '../components/common/FormField'
 
 export default function ForgotPassword() {
@@ -45,43 +45,86 @@ export default function ForgotPassword() {
   };
 
   return (
-    <div className='flex justify-center items-center min-h-screen bg-base-content p-4'>
-      <div className="card bg-base-200 w-96 shadow-sm items-center">
+    <div className="min-h-screen flex items-center justify-center p-6" style={{ position: 'relative' }}>
 
-        <div className='card-body flex flex-col items-center gap-4'>
+      <div
+        style={{
+          position: 'absolute',
+          inset: 0,
+          backgroundImage: `url(${hero})`,
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+          backgroundRepeat: 'no-repeat',
+          opacity: 0.25,
+          zIndex: 0,
+        }}
+      />
 
-          <figure className='m-4'>
-            <img
-              src={forgot}
-              alt="Forgot Password" />
-          </figure>
+      <div className="panel" style={{ position: 'relative', zIndex: 1, maxWidth: '420px', width: '100%' }}>
 
-          <h1 className='text-xl font-bold text-center text-primary'>Forgot your password?</h1>
-          <p className='text-sm text-center text-info p-2'>Enter your email and we'll send you a reset link</p>
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }}>
+
+          <img
+            src={forgot}
+            alt="Forgot Password"
+            style={{ width: '96px', height: '96px', objectFit: 'contain', marginBottom: 'var(--space-2)' }}
+          />
+
+          <h1
+            style={{
+              fontSize: 'var(--text-xl)',
+              fontWeight: 'var(--font-weight-bold)',
+              color: 'var(--color-primary)',
+              margin: 0,
+            }}
+          >
+            Forgot your password?
+          </h1>
+
+          <p
+            style={{
+              fontSize: 'var(--text-sm)',
+              color: 'var(--color-muted)',
+              margin: 'var(--space-2) 0 var(--space-4)',
+            }}
+          >
+            Enter your email and we'll send you a reset link
+          </p>
+
+          <form onSubmit={handleSubmit} style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
+            <div className="form-field" style={{ textAlign: 'left' }}>
+              <FormField
+                label="Email Address"
+                id="email"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="email@example.com"
+                required
+              />
+            </div>
+
+            {error && (
+              <p className="field-error" style={{ margin: 0 }}>
+                {error}
+              </p>
+            )}
+
+            <button
+              className="submit-btn"
+              type="submit"
+              disabled={status === 'loading'}
+              style={{ width: '100%', justifyContent: 'center' }}
+            >
+              {status === 'loading' ? 'Sending…' : 'Send reset link'}
+            </button>
+
+            <Link to="/" className="back-link" style={{ position: 'static', transform: 'none', justifyContent: 'center' }}>
+              ← Back to login
+            </Link>
+          </form>
 
         </div>
-
-        <form onSubmit={handleSubmit} className='flex flex-col gap-2 pb-10'>
-          <div className='form-control w-full'>
-           <FormField 
-            label='Email Address:'
-            id='email'
-            type='email'
-            value={email}
-            onChange={(e)=> setEmail(e.target.value)}
-            placeholder='email@example.com'
-            className='text-center text-accent p-2'
-            required
-           />
-           
-          </div>
-
-
-          <button className="btn btn-primary w-full" type='Submit'> Send reset link</button>
-
-        </form>
-
-
       </div>
     </div>
   )

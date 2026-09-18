@@ -3,7 +3,7 @@ import RSVPlookup from '../components/rsvp/RSVPlookup';
 import '../App.css';
 import { useNavigate, useLocation } from "react-router-dom";
 import { useEffect, useState } from "react";
-
+import { hero } from '../assets/assetindex'
 
 export default function InvytePortal() {
 	const location = useLocation();
@@ -31,16 +31,26 @@ export default function InvytePortal() {
 						<span>{message}</span>
 					</div>
 				)}
-
+ 
 			</div>
-			<div
-				className="min-h-screen bg-base-300 flex items-center justify-center p-6 "
-
-			>
-
-				<div className='panel'>
-
-
+			<div className="min-h-screen flex items-center justify-center p-6" style={{ position: 'relative' }}>
+ 
+				<div
+					style={{
+						position: 'absolute',
+						inset: 0,
+						backgroundImage: `url(${hero})`,
+						backgroundSize: 'cover',
+						backgroundPosition: 'center',
+						backgroundRepeat: 'no-repeat',
+						opacity: 0.25,
+						zIndex: 0,
+					}}
+				/>
+ 
+				<div className='panel' style={{ position: 'relative', zIndex: 1 }}>
+ 
+ 
 					<div className="card w-full max-w-4xl bg-base-200 shadow-xl">
 						<div className="card-body">
 							<div className="text-center mb-8">
@@ -49,21 +59,21 @@ export default function InvytePortal() {
 							<div className="flex flex-col lg:flex-row items-stretch gap-6">
 								<div className="flex-1 w-full space-y-3">
 									<LoginForm />
-
+ 
 									<div className="text-sm text-base-content/70 space-y-1 pt-2 text-center">
 										<p className="text-secondary">
 											Don't have an account? 	</p>
 										<a className="link link-hover" onClick={() => navigate('/register')}>Create an account</a>
 										{" | "}
 										<a className="link link-hover" onClick={() => navigate('/forgot-password')}>Forgot password?</a>
-
+ 
 									</div>
 								</div>
-
+ 
 								<div className="divider divider-primary lg:divider-horizontal">OR</div>
-
+ 
 								<RSVPlookup />
-
+ 
 							</div>
 						</div>
 					</div>

@@ -13,6 +13,6 @@ export { default as trngOrPd } from '../assets/trng_or_pd.png'
 export { default as home } from '../assets/home.png'
 export { default as create } from '../assets/create.png'
 export { default as admin } from '../assets/admin.png'
-
+export { default as hero } from '../assets/Invyte_Hero.png'
 
 

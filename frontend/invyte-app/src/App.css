@@ -1274,3 +1274,37 @@ html, body {
 		padding: var(--space-6) var(--space-4);
 	}
 }
+
+/* ------------------- REGISTER PAGE -----------------------*/
+.register-hero {
+	max-width: 900px;
+	margin: 0 auto var(--space-6);
+	border-radius: var(--radius-lg);
+	overflow: hidden;
+	box-shadow: var(--shadow-sm);
+}
+
+.register-hero img {
+	width: 100%;
+	height: auto;
+	display: block;
+}
+
+.create-event-header {
+	position: relative;
+	text-align: center;
+}
+
+.back-link {
+	position: absolute;
+	left: 0;
+	top: 50%;
+	transform: translateY(-50%);
+	display: inline-flex;
+	align-items: center;
+	color: var(--color-secondary);
+	text-decoration: none;
+	border-radius: var(--radius-sm);
+}
+
+/* ---------------------------------------------------------*/
