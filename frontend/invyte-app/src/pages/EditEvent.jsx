@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
 import { BASE_URL } from "../api/auth";
-
+import CohostPicker from "../components/events/CohostPicker";
 
 export default function EditEvent() {
 	const { eventId } = useParams();
@@ -11,14 +11,17 @@ export default function EditEvent() {
 		description: "",
 		event_date: "",
 		start_time: "",
+		end_time: "",
 		location: "",
 		capacity: "",
 		share_code: "",
 	});
+	const [cohosts, setCohosts] = useState([]);
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState("");
 	const [saving, setSaving] = useState(false);
 	const [saved, setSaved] = useState(false);
+	const [cohostError, setCohostError] = useState("");
 
 	useEffect(() => {
 		async function loadEvent() {
@@ -33,6 +36,9 @@ export default function EditEvent() {
 					description: data.event.description || "",
 					event_date: String(data.event.event_date).slice(0, 10),
 					start_time: String(data.event.start_time).slice(0, 5),
+					end_time: data.event.end_time
+						? String(data.event.end_time).slice(0, 5)
+						: "",
 					location: data.event.location || "",
 					capacity: data.event.capacity || "",
 					share_code: data.event.share_code || "",
@@ -46,8 +52,50 @@ export default function EditEvent() {
 		loadEvent();
 	}, [eventId]);
 
+	useEffect(() => {
+		async function loadCohosts() {
+			const res = await fetch(`${BASE_URL}/events/${eventId}/cohosts`, {
+				credentials: "include",
+			});
+			if (!res.ok) return;
+			const data = await res.json();
+			setCohosts(data.cohosts);
+		}
+		loadCohosts();
+	}, [eventId]);
+
 	function handleChange(e) {
 		setForm({ ...form, [e.target.name]: e.target.value });
+	}
+
+	async function addCohost(user) {
+		setCohostError("");
+		try {
+			const res = await fetch(`${BASE_URL}/events/${eventId}/cohosts`, {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				credentials: "include",
+				body: JSON.stringify({ user_id: user.id }),
+			});
+			if (!res.ok) throw new Error();
+			setCohosts([...cohosts, user]);
+		} catch (err) {
+			setCohostError("Could not add that co-host.");
+		}
+	}
+
+	async function removeCohost(userId) {
+		setCohostError("");
+		try {
+			const res = await fetch(
+				`${BASE_URL}/events/${eventId}/cohosts/${userId}`,
+				{ method: "DELETE", credentials: "include" },
+			);
+			if (!res.ok) throw new Error();
+			setCohosts(cohosts.filter((c) => c.id !== userId));
+		} catch (err) {
+			setCohostError("Could not remove that co-host.");
+		}
 	}
 
 	async function handleSubmit(e) {
@@ -127,6 +175,16 @@ export default function EditEvent() {
 							onChange={handleChange}
 						/>
 					</label>
+
+					<label className="form-field">
+						<span>End Time</span>
+						<input
+							name="end_time"
+							type="time"
+							value={form.end_time}
+							onChange={handleChange}
+						/>
+					</label>
 				</div>
 
 				<label className="form-field">
@@ -148,6 +206,12 @@ export default function EditEvent() {
 						value={form.capacity}
 						onChange={handleChange}
 					/>
+				</label>
+
+				<label className="form-field">
+					<span>Co-Hosts</span>
+					<CohostPicker selected={cohosts} onAdd={addCohost} onRemove={removeCohost} />
+					{cohostError && <p className="submit-note">{cohostError}</p>}
 				</label>
 
 				<button className="submit-btn" type="submit" disabled={saving}>

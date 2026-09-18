@@ -22,7 +22,7 @@ export default function TopNavBar({ role }) {
 
 
   const nav_items = [
-    { className: 'nav-link', label: 'Calendar', role: ['admin', 'host', 'user'] },
+    { className: 'nav-link', label: 'Calendar', href: '/host/dashboard?calendar=open', role: ['admin', 'host'] },
     { className: 'nav-link', label: 'User Dashboard', href: '/admin/users', role: ['admin'] },
     { className: 'nav-link', label: 'Host Dashboard', href: '/host/dashboard', role: ['admin', 'host'] },
   ]

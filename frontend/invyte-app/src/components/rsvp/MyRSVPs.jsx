@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useEvent } from "../../context/EventContext";
 import { formatDate } from "../../utils/dateTimeFormatters";
 import EditRsvpModal from "./EditRsvpModal";
+import Modal from "../common/Modal";
 
 function matchesSearch(rsvp, search) {
 	const query = search.trim().toLowerCase();
@@ -13,9 +14,11 @@ function matchesSearch(rsvp, search) {
 }
 
 export default function MyRsvps() {
-	const { rsvps, rsvpsLoading, rsvpsError, fetchRsvps, updateRsvp } = useEvent();
+	const { rsvps, rsvpsLoading, rsvpsError, fetchRsvps, updateRsvp, cancelRsvp } = useEvent();
 	const [search, setSearch] = useState("");
 	const [editRsvp, setEditRsvp] = useState(null)
+	const [cancelTarget, setCancelTarget] = useState(null);
+	const [cancelMessage, setCancelMessage] = useState("");
 
 	useEffect(() => {
 		fetchRsvps()
@@ -27,6 +30,12 @@ export default function MyRsvps() {
 		updateRsvp(editRsvp.id, updates);
 		setEditRsvp(null)
 	};
+
+	async function handleConfirmCancel() {
+		await cancelRsvp(cancelTarget.id);
+		setCancelTarget(null);
+		setCancelMessage("RSVP cancelled. Your spot is now available to another registrant.");
+	}
 
 	return (
 		<>
@@ -47,6 +56,8 @@ export default function MyRsvps() {
 					<span className="panel-count">{filteredRsvps.length} events</span>
 				</div>
 				<div className="panel-divider"></div>
+
+				{cancelMessage && <p className="empty-message">{cancelMessage}</p>}
 
 				{rsvpsLoading && <p className="empty-message">Loading RSVPs…</p>}
 				{rsvpsError && <p className="empty-message">{rsvpsError}</p>}
@@ -70,6 +81,7 @@ export default function MyRsvps() {
 										console.log('clicked', rsvp);
 										setEditRsvp(rsvp);
 									}}>Edit RSVP</button>
+									<button className='btn' onClick={() => setCancelTarget(rsvp)}>Cancel RSVP</button>
 								</div>
 							</div>
 						))}
@@ -83,6 +95,19 @@ export default function MyRsvps() {
 				onClose={() => setEditRsvp(null)}
 				onSubmit={handleModalSubmit}
 			/>
+
+			<Modal isOpen={!!cancelTarget} onClose={() => setCancelTarget(null)} title="Cancel RSVP?">
+				<p>Your spot will become available to another guest.</p>
+				<p>Refund information is not managed in Invyte for this event.</p>
+				<div className="modal-actions flex justify-center gap-2 mt-4">
+					<button type="button" className="btn" onClick={() => setCancelTarget(null)}>
+						Keep RSVP
+					</button>
+					<button type="button" className="btn btn-primary" onClick={handleConfirmCancel}>
+						Cancel RSVP
+					</button>
+				</div>
+			</Modal>
 		</>
 	);
 }

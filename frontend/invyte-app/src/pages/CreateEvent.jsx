@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+<<<<<<< HEAD
 import { eventTypes } from '../components/events/eventTypes'
 import FormField from "../components/common/FormField";
 import MultiSelectWithCustom from "../components/common/MultipleSelectCustom";
@@ -8,14 +9,155 @@ const mealOptions = ['Chicken', 'Steak/Beef', 'Vegetarian', 'Vegan', 'Gluten-Fre
 
 export default function CreateEvent({ form, onChange }) {
 	const [submitted, setSubmitted] = useState(false);
+=======
+import { eventTypes } from "../components/events/eventTypes";
+import CohostPicker from "../components/events/CohostPicker";
+import { BASE_URL } from "../api/auth";
+import { validateEmail } from "../utils/validation";
+
+export default function CreateEvent({ form, onChange }) {
+	const [invitees, setInvitees] = useState("");
+	const [cohosts, setCohosts] = useState([]);
+	const [submitting, setSubmitting] = useState(false);
+	const [error, setError] = useState("");
+	const [cohostError, setCohostError] = useState("");
+	const [createdEvent, setCreatedEvent] = useState(null);
+	const [inviteResults, setInviteResults] = useState([]);
+	const [copied, setCopied] = useState(false);
+>>>>>>> origin
 
 	function handleChange(e) {
 		onChange({ ...form, [e.target.name]: e.target.value });
 	}
 
-	function handleSubmit(e) {
+	function addCohost(user) {
+		if (cohosts.some((c) => c.id === user.id)) return;
+		const next = [...cohosts, user];
+		setCohosts(next);
+		onChange({
+			...form,
+			coHost: next.map((c) => `${c.first_name} ${c.last_name}`).join(", "),
+		});
+	}
+
+	function removeCohost(userId) {
+		const next = cohosts.filter((c) => c.id !== userId);
+		setCohosts(next);
+		onChange({
+			...form,
+			coHost: next.map((c) => `${c.first_name} ${c.last_name}`).join(", "),
+		});
+	}
+
+	async function handleSubmit(e) {
 		e.preventDefault();
-		setSubmitted(true);
+		setSubmitting(true);
+		setError("");
+		setCohostError("");
+
+		try {
+			const res = await fetch(`${BASE_URL}/events`, {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				credentials: "include",
+				body: JSON.stringify({
+					name: form.title,
+					description: form.comments,
+					event_date: form.date,
+					start_time: form.time,
+					end_time: form.endTime,
+					location: form.location,
+					capacity: form.capacity,
+				}),
+			});
+
+			if (!res.ok) throw new Error("Failed to create event");
+			const data = await res.json();
+			setCreatedEvent(data.event);
+
+			for (const cohost of cohosts) {
+				try {
+					const cohostRes = await fetch(
+						`${BASE_URL}/events/${data.event.id}/cohosts`,
+						{
+							method: "POST",
+							headers: { "Content-Type": "application/json" },
+							credentials: "include",
+							body: JSON.stringify({ user_id: cohost.id }),
+						},
+					);
+					if (!cohostRes.ok) throw new Error();
+				} catch (err) {
+					setCohostError("Event was created, but adding a co-host failed.");
+				}
+			}
+
+			const emails = invitees
+				.split(",")
+				.map((email) => email.trim())
+				.filter((email) => email && !validateEmail(email));
+
+			const results = [];
+			for (const email of emails) {
+				try {
+					const inviteRes = await fetch(
+						`${BASE_URL}/events/${data.event.id}/invite`,
+						{
+							method: "POST",
+							headers: { "Content-Type": "application/json" },
+							credentials: "include",
+							body: JSON.stringify({ email }),
+						},
+					);
+					results.push({ email, ok: inviteRes.ok });
+				} catch (err) {
+					results.push({ email, ok: false });
+				}
+			}
+			setInviteResults(results);
+		} catch (err) {
+			setError(err.message);
+		} finally {
+			setSubmitting(false);
+		}
+	}
+
+	function copyLink() {
+		const url = `${window.location.origin}/invite/${createdEvent.share_code}`;
+		navigator.clipboard.writeText(url);
+		setCopied(true);
+	}
+
+	if (createdEvent) {
+		return (
+			<div className="create-event">
+				<header className="create-event-header">
+					<Link className="back-link" to="/host/dashboard">
+						‹ Back to Dashboard
+					</Link>
+					<h1>Event Created</h1>
+				</header>
+
+				<div className="create-event-form">
+					<p className="submit-note">
+						"{createdEvent.name}" was created successfully.
+					</p>
+
+					{cohostError && <p className="submit-note">{cohostError}</p>}
+
+					{inviteResults.map((result) => (
+						<p className="submit-note" key={result.email}>
+							{result.email}:{" "}
+							{result.ok ? "Invitation sent" : "Invitation failed"}
+						</p>
+					))}
+
+					<button className="submit-btn" type="button" onClick={copyLink}>
+						{copied ? "Link Copied" : "Copy Link"}
+					</button>
+				</div>
+			</div>
+		);
 	}
 
 	return (
@@ -82,6 +224,7 @@ export default function CreateEvent({ form, onChange }) {
 						/>
 					</label>
 
+<<<<<<< HEAD
 					<FormField
 						id='end_time'
 						label='End Time'
@@ -93,6 +236,17 @@ export default function CreateEvent({ form, onChange }) {
 
 
 
+=======
+					<label className="form-field">
+						<span>End Time</span>
+						<input
+							name="endTime"
+							type="time"
+							value={form.endTime}
+							onChange={handleChange}
+						/>
+					</label>
+>>>>>>> origin
 				</div>
 
 				<label className="form-field">
@@ -137,7 +291,6 @@ export default function CreateEvent({ form, onChange }) {
 				/>
 			)}
 
-
 				<label className="form-field">
 					<span>Recommended Attire</span>
 					<input
@@ -149,12 +302,17 @@ export default function CreateEvent({ form, onChange }) {
 				</label>
 
 				<label className="form-field">
-					<span>Co-Host Information</span>
+					<span>Co-Hosts</span>
+					<CohostPicker selected={cohosts} onAdd={addCohost} onRemove={removeCohost} />
+				</label>
+
+				<label className="form-field">
+					<span>Invitee Emails</span>
 					<input
-						name="coHost"
 						type="text"
-						value={form.coHost}
-						onChange={handleChange}
+						value={invitees}
+						onChange={(e) => setInvitees(e.target.value)}
+						placeholder="email@example.com, another@example.com"
 					/>
 				</label>
 
@@ -167,16 +325,11 @@ export default function CreateEvent({ form, onChange }) {
 					></textarea>
 				</label>
 
-				<button className="submit-btn" type="submit">
-					Create Event
+				<button className="submit-btn" type="submit" disabled={submitting}>
+					{submitting ? "Creating..." : "Create Event"}
 				</button>
 
-				{submitted && (
-					<p className="submit-note">
-						Event details saved locally. Server submission isn't connected
-						yet.
-					</p>
-				)}
+				{error && <p className="submit-note">{error}</p>}
 			</form>
 		</div>
 	);

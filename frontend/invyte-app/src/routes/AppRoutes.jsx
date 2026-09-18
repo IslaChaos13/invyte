@@ -12,6 +12,7 @@ import RSVPForm from '../components/rsvp/RSVPForm'
 import { EventProvider } from '../context/EventContext'
 import EventAttendeeList from '../components/events/EventAttendeeList'
 import EventFormWithPreview from '../components/events/Eventformwithpreview'
+import InviteLanding from '../pages/InviteLanding'
 
 function AppRoutes() {
   return (
@@ -27,12 +28,13 @@ function AppRoutes() {
       <Route path='/host/dashboard' element={<ProtectedRoute requiredRole={['admin', 'host']}><HostDashboard /></ProtectedRoute>} />
 
 
-      <Route path='/events/create-event' element={<EventFormWithPreview />} />
+      <Route path='/events/create-event' element={<ProtectedRoute requiredRole={['admin', 'host']}><EventFormWithPreview /></ProtectedRoute>} />
       <Route path='/events/:eventId/edit' element={<ProtectedRoute requiredRole={['admin', 'host']}><EditEvent /></ProtectedRoute>} />
       <Route path='/events/:eventId/attendees' element={<ProtectedRoute requiredRole={['admin', 'host']}><EventAttendeeList /></ProtectedRoute>} />
           <Route path='/events/:eventId/rsvp' element=
         {<ProtectedRoute><EventProvider><RSVPForm /></EventProvider></ProtectedRoute>
         } />
+      <Route path='/invite/:shareCode' element={<InviteLanding />} />
     </Routes>
   )
 }

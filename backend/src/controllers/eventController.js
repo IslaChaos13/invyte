@@ -36,6 +36,30 @@ async function getAllEvents(req, res, next) {
   }
 }
 
+async function attachHostInfo(event) {
+  const hostUser = await userRepository.findById(event.host_id)
+  const cohosts = await cohostRepository.findByEventId(event.id)
+
+  const host = hostUser && {
+    id: hostUser.id,
+    first_name: hostUser.first_name,
+    last_name: hostUser.last_name,
+    rank: hostUser.rank,
+    duty_title: hostUser.duty_title
+  }
+
+  return {
+    ...event,
+    host,
+    cohosts: cohosts.map((cohost) => ({
+      id: cohost.id,
+      first_name: cohost.first_name,
+      last_name: cohost.last_name,
+      duty_title: cohost.duty_title
+    }))
+  }
+}
+
 async function getEventById(req, res, next) {
   try {
     const event = await eventRepository.findById(req.params.id)
@@ -47,7 +71,7 @@ async function getEventById(req, res, next) {
     }
 
     res.status(200).json({
-      event
+      event: await attachHostInfo(event)
     })
   } catch (error) {
     next(error)
@@ -60,8 +84,12 @@ async function getMyEvents(req, res, next) {
       req.user.user_id
     )
 
+    const enrichedEvents = await Promise.all(
+      events.map((event) => attachHostInfo(event))
+    )
+
     res.status(200).json({
-      events
+      events: enrichedEvents
     })
   } catch (error) {
     next(error)
