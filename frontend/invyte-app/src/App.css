@@ -1158,3 +1158,140 @@ html, body {
 		padding: var(--space-6) var(--space-4);
 	}
 }
+
+.calendar-layout {
+	display: flex;
+	gap: var(--space-6);
+}
+
+.calendar-main {
+	flex: 2;
+}
+
+.calendar-header {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--space-4);
+	margin-bottom: var(--space-4);
+	color: var(--color-primary);
+	font-weight: var(--font-weight-medium);
+}
+
+.calendar-header button {
+	background: none;
+	border: none;
+	font-size: var(--text-xl);
+	cursor: pointer;
+	color: var(--color-secondary);
+}
+
+.calendar-grid {
+	display: grid;
+	grid-template-columns: repeat(7, 1fr);
+	gap: var(--space-1);
+}
+
+.calendar-weekday {
+	text-align: center;
+	font-size: var(--text-xs);
+	color: var(--color-muted);
+	padding: var(--space-2) 0;
+}
+
+.calendar-day {
+	text-align: center;
+	padding: var(--space-2) 0;
+	border-radius: var(--radius-sm);
+	font-size: var(--text-sm);
+	color: var(--color-base-content);
+}
+
+.calendar-day-has-event {
+	background: var(--color-base-300);
+	font-weight: var(--font-weight-medium);
+	color: var(--color-primary);
+}
+
+.calendar-sidebar {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-2);
+	max-height: 360px;
+	overflow-y: auto;
+}
+
+.calendar-event-item {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 2px;
+	background: var(--color-base-100);
+	border: 1px solid var(--color-base-300);
+	border-radius: var(--radius-sm);
+	padding: var(--space-2) var(--space-3);
+	cursor: pointer;
+	text-align: left;
+}
+
+.calendar-event-label {
+	font-size: var(--text-xs);
+	color: var(--color-secondary);
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+}
+
+.calendar-event-details {
+	margin-top: var(--space-3);
+	padding: var(--space-3);
+	border: 1px solid var(--color-base-300);
+	border-radius: var(--radius-sm);
+}
+
+.calendar-event-details h3 {
+	color: var(--color-primary);
+	margin: 0 0 var(--space-2);
+}
+
+@media (max-width: 700px) {
+	.calendar-layout {
+		flex-direction: column;
+	}
+}
+
+.cohost-picker input {
+	width: 100%;
+	border: 1px solid var(--color-base-300);
+	border-radius: var(--radius-sm);
+	padding: var(--space-2) var(--space-3);
+	background: var(--color-base-200);
+	color: var(--color-base-content);
+	font-size: var(--text-base);
+}
+
+.cohost-picker ul {
+	list-style: none;
+	margin: var(--space-2) 0 0;
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-1);
+}
+
+.cohost-picker li {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--space-2);
+	font-size: var(--text-sm);
+}
+
+.cohost-picker button {
+	background: var(--color-base-300);
+	border: none;
+	border-radius: var(--radius-sm);
+	padding: 2px var(--space-2);
+	cursor: pointer;
+	font-size: var(--text-xs);
+}
