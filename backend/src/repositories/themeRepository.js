@@ -16,8 +16,15 @@ function createTheme(themeData) {
     .returning('*')
 }
 
+function deleteTheme(id) {
+  return db('themes')
+    .where({ id })
+    .del()
+}
+
 module.exports = {
   findAll,
   findById,
-  createTheme
+  createTheme,
+  deleteTheme
 }

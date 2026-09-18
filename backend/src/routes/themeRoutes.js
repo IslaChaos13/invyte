@@ -20,8 +20,15 @@ router.get(
 router.post(
   '/',
   auth,
-  allowRoles('host', 'admin'),
+  allowRoles('admin'),
   themeController.createTheme
+)
+
+router.delete(
+  '/:id',
+  auth,
+  allowRoles('admin'),
+  themeController.deleteTheme
 )
 
 module.exports = router

@@ -58,8 +58,29 @@ async function createTheme(req, res, next) {
   }
 }
 
+async function deleteTheme(req, res, next) {
+  try {
+    const theme = await themeRepository.findById(req.params.id)
+
+    if (!theme) {
+      return res.status(404).json({
+        message: 'Theme not found'
+      })
+    }
+
+    await themeRepository.deleteTheme(req.params.id)
+
+    res.status(200).json({
+      message: 'Theme deleted successfully'
+    })
+  } catch (error) {
+    next(error)
+  }
+}
+
 module.exports = {
   getThemes,
   getThemeById,
-  createTheme
+  createTheme,
+  deleteTheme
 }
