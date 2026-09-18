@@ -31,6 +31,7 @@ function findByUserIdWithEventDetails(userId) {
     .select(
       'rsvps.id',
       'rsvps.event_id',
+      'rsvps.name',
       'rsvps.status',
       'rsvps.confirmation_number',
       'rsvps.meal_preference',

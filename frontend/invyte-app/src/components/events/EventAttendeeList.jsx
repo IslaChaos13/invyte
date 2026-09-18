@@ -6,12 +6,34 @@ import TopNavBar from '../../layouts/TopNavBar';
 import { formatDate, formatTime } from '../../utils/dateTimeFormatters'
 import { useFilteredRSVPStatus } from './useFilteredRSVPStatus';
 import { exportToCsv } from '../../utils/exportToCsv';
+import { cancelRsvpRequest } from '../rsvp/hostTools';
+import Modal from '../common/Modal';
 
 export default function EventAttendeeList() {
   const { user } = useAuth();
   const { eventId } = useParams();
   const { event, fetchEvent, eventRsvps, eventRsvpsLoading, eventRsvpsError, fetchEventRsvps } = useEvent();
-  const { searchTerm, setSearchTerm, selectedStatus, setSelectedStatus, STATUS_OPT, filteredRsvps } = useFilteredRSVPStatus(eventRsvps)
+  const { searchTerm, setSearchTerm, selectedStatus, setSelectedStatus, STATUS_OPT, filteredRsvps } = useFilteredRSVPStatus(eventRsvps);
+  
+  const [ pendingCancel, setPendingCancel ] = useState(null);
+  const [ cancellingRSVP, setCancellingRSVP ] = useState(null);
+  const [ errorMessage, setErrorMessage ] = useState(null);
+
+const handleCancel = async () => {
+  const rsvp = pendingCancel;
+  setPendingCancel(null)
+  if (!rsvp) return; 
+
+  setCancellingRSVP(rsvp.id)
+  try {
+    await cancelRsvpRequest(rsvp.id)
+    await fetchEventRsvps(eventId)
+  } catch (err) {
+    setErrorMessage('Could not cancel this RSVP. Please try again')
+  } finally {
+    setCancellingRSVP(null)
+  }
+}
 
 
   useEffect(() => {
@@ -107,6 +129,12 @@ export default function EventAttendeeList() {
                       <ul tabindex="-1" class="dropdown-content menu bg-base-100 rounded-box z-1 w-52 p-2 shadow-sm">
 
                       <li><button>Edit</button></li>
+                      <li><button
+                      disabled={rsvp.status === 'cancelled' || cancellingRSVP === rsvp.id}
+                      onClick={() => setPendingCancel(rsvp)}
+                      >{cancellingRSVP === rsvp.id ? 'Cancelling...' : 'Cancel RSVP'}
+                      
+                      </button></li>
 
                       </ul>
                     </div></td>
@@ -116,6 +144,40 @@ export default function EventAttendeeList() {
               )}
             </tbody>
           </table>
+          <Modal
+  isOpen={!!pendingCancel}
+  onClose={() => setPendingCancel(null)}
+  title="Cancel RSVP"
+>
+  <p className="text-center mb-4">
+    Cancel RSVP for{' '}
+    <span className="font-semibold">
+      {pendingCancel?.name ?? `User ${pendingCancel?.user_id}`}
+    </span>
+    ?
+  </p>
+  <div className="flex justify-center gap-2">
+    <button className="btn" onClick={() => setPendingCancel(null)}>
+      Keep RSVP
+    </button>
+    <button className="btn btn-error" onClick={handleCancel}>
+      Cancel RSVP
+    </button>
+  </div>
+</Modal>
+
+<Modal
+  isOpen={!!errorMessage}
+  onClose={() => setErrorMessage(null)}
+  title="Something went wrong"
+>
+  <p className="text-center mb-4">{errorMessage}</p>
+  <div className="flex justify-center">
+    <button className="btn btn-primary" onClick={() => setErrorMessage(null)}>
+      OK
+    </button>
+  </div>
+</Modal>
         </div>
       </div>
 

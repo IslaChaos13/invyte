@@ -92,7 +92,7 @@ export default function RSVPlookup() {
           <div className="invitation-field">
             <span className="invitation-field-label">Event ID </span>
             <span className="invitation-field-value">{rsvp.event_id}</span>
-            <span className='invitatoin-field-value'>{eventLoading ? 'Loading...' : (event?.name ?? 'Unknwon event')}</span>
+            <span className='invitatoin-field-value'>{eventLoading ? 'Loading...' : (event?.name ?? 'Unknown event')}</span>
           </div>
           <div className="invitation-field">
             <span className="invitation-field-label">Meal Preference </span>

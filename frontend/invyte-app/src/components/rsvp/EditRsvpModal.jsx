@@ -9,6 +9,7 @@ export default function EditRsvpModal({ rsvp, isOpen, onClose, onSubmit }) {
   
 
   useEffect(() => {
+    console.log('rsvp prop:', rsvp);
     if (!rsvp) return;
     setMealPreference(rsvp.meal_preference);
     setStatus(rsvp.status);
@@ -52,13 +53,26 @@ export default function EditRsvpModal({ rsvp, isOpen, onClose, onSubmit }) {
         </fieldset>
 
         {status === 'no' && isLocked && (
-           <div className="rounded-md bg-red-50 border border-red-200 text-red-700 text-sm px-3 py-2">
+           <div className="text-sm px-3 py-2" 
+           style={{
+            borderRadius: 'var(--radius-sm)',
+            background: 'var(--color-error-content)',
+            border: '1px solid var(--color-error)',
+            color: 'var(--color-error)'
+           }}>
             Sorry to see you can't make it! We'll mark your RSVP as declined.
           </div>
         )}
 
          {isLocked && (
-          <div className="rounded-md bg-gray-50 border border-gray-200 text-gray-700 text-sm px-3 py-2 flex flex-col gap-2">
+          <div className="text-sm px-3 py-2 flex flex-col gap-2"
+           style={{
+            borderRadius: 'var(--radius-sm)',
+            background: 'var(--color-base-200)',
+            border: '1px solid var(--color-base-300)',
+            color: 'var(--color-base-content)'
+           }}
+          >
             <span>This RSVP was marked as "Can't Go." To attend, you'll need to RSVP again.</span>
             <button
               type="button"
