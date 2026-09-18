@@ -1,50 +1,28 @@
 import { useState, useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { BASE_URL } from "../api/auth";
 import { useAuth } from '../context/AuthContext'
 import { formatDate, formatTime } from "../utils/dateTimeFormatters";
 import other from '../assets/other.png'
 import AppLayout from "../layouts/AppLayout";
-
-
-const participatingEvents = [
-	{
-		name: "Airpower Leadership Forum",
-		category: "Leadership",
-		date: "Jun 12, 2025",
-		location: "Base Theater",
-		status: "Interested",
-	},
-	{
-		name: "Wing Awards Banquet",
-		category: "Formal Event",
-		date: "July 8, 2025",
-		location: "Heritage Club",
-		status: "Attending",
-	},
-	{
-		name: "Cyber Training Workshop",
-		category: "Training",
-		date: "July 18, 2025",
-		location: "Training Center",
-		status: "Registered",
-	},
-];
+import EventCalendar from "../components/events/EventCalendar";
 
 function matchesSearch(event, search) {
 	const query = search.trim().toLowerCase();
 	if (!query) return true;
 	const fields = [
 		event.name,
-		event.category,
+		event.event_name,
 		event.description,
 		event.location,
 		event.share_code,
+		event.confirmation_number,
+		event.status,
 	];
 	return fields.some((field) => field && field.toLowerCase().includes(query));
 }
 
-function EventRolodex({ title, events, emptyText, loading, error }) {
+function EventRolodex({ title, events, emptyText, loading, error, kind }) {
 	const [start, setStart] = useState(0);
 	const visibleCount = Math.min(3, events.length);
 
@@ -76,18 +54,25 @@ function EventRolodex({ title, events, emptyText, loading, error }) {
 				<div className="event-row">
 
 					{visibleEvents.map((event) => (
-						<div className="event-card" key={event.id || event.name}>
+						<div className="event-card" key={event.id}>
 							<div className="event-image"><img src={other} alt='Other' /></div>
 							<div className="event-info">
-								<h3 className="event-name">{event.name}</h3>
-								{event.host_name && (
-									<p className="event-host">Hosted by {event.host_name}</p>
-								)}
-								{event.co_host_name && (
-									<p className="event-cohost">Co-host: {event.co_host_name}</p>
-								)}
-								{event.event_date ? (
+								{kind === "hosting" ? (
 									<>
+										<h3 className="event-name">{event.name}</h3>
+										{event.host && (
+											<p className="event-host">
+												Hosted by {event.host.first_name} {event.host.last_name}
+											</p>
+										)}
+										{event.cohosts && event.cohosts.length > 0 && (
+											<p className="event-cohost">
+												Co-host{event.cohosts.length > 1 ? "s" : ""}:{" "}
+												{event.cohosts
+													.map((c) => `${c.first_name} ${c.last_name}`)
+													.join(", ")}
+											</p>
+										)}
 										{event.description && (
 											<p className="event-category">{event.description}</p>
 										)}
@@ -109,10 +94,13 @@ function EventRolodex({ title, events, emptyText, loading, error }) {
 									</>
 								) : (
 									<>
-										<p className="event-category">{event.category}</p>
-										<p className="event-detail">{event.date}</p>
+										<h3 className="event-name">{event.event_name}</h3>
+										<p className="event-detail">
+											{formatDate(event.event_date)} · {formatTime(event.start_time)}
+										</p>
 										<p className="event-detail">{event.location}</p>
-										<span className="status-pill">{event.status}</span>
+										<span className="status-pill capitalize-first">{event.status}</span>
+										<p className="event-detail">{event.confirmation_number}</p>
 									</>
 								)}
 							</div>
@@ -144,10 +132,15 @@ function EventRolodex({ title, events, emptyText, loading, error }) {
 export default function HostDashboard() {
 	const { user } = useAuth();
 	const navigate = useNavigate();
+	const [searchParams] = useSearchParams();
 	const [search, setSearch] = useState("");
 	const [hostingEvents, setHostingEvents] = useState([]);
 	const [hostingLoading, setHostingLoading] = useState(true);
 	const [hostingError, setHostingError] = useState("");
+	const [rsvpEvents, setRsvpEvents] = useState([]);
+	const [rsvpLoading, setRsvpLoading] = useState(true);
+	const [rsvpError, setRsvpError] = useState("");
+	const [calendarOpen, setCalendarOpen] = useState(false);
 
 	useEffect(() => {
 		async function loadHosting() {
@@ -167,10 +160,39 @@ export default function HostDashboard() {
 		loadHosting();
 	}, []);
 
+	useEffect(() => {
+		async function loadRsvps() {
+			try {
+				const res = await fetch(`${BASE_URL}/rsvps/me`, {
+					credentials: "include",
+				});
+				if (!res.ok) throw new Error("Failed to load RSVPs");
+				const data = await res.json();
+				setRsvpEvents(data.rsvps);
+			} catch (err) {
+				setRsvpError(err.message);
+			} finally {
+				setRsvpLoading(false);
+			}
+		}
+		loadRsvps();
+	}, []);
+
+	useEffect(() => {
+		if (searchParams.get("calendar") === "open") {
+			setCalendarOpen(true);
+		}
+	}, [searchParams]);
+
+	function closeCalendar() {
+		setCalendarOpen(false);
+		navigate("/host/dashboard", { replace: true });
+	}
+
 	const filteredHosting = hostingEvents.filter((event) =>
 		matchesSearch(event, search),
 	);
-	const filteredParticipating = participatingEvents.filter((event) =>
+	const filteredRsvp = rsvpEvents.filter((event) =>
 		matchesSearch(event, search),
 	);
 
@@ -196,15 +218,25 @@ export default function HostDashboard() {
 					emptyText="No matching hosted events"
 					loading={hostingLoading}
 					error={hostingError}
+					kind="hosting"
 				/>
 
 				<EventRolodex
-					title="Participating"
-					events={filteredParticipating}
-					emptyText="No matching participating events"
+					title="RSVP"
+					events={filteredRsvp}
+					emptyText="No matching RSVP events"
+					loading={rsvpLoading}
+					error={rsvpError}
+					kind="rsvp"
 				/>
 				</div>
 
+				<EventCalendar
+					isOpen={calendarOpen}
+					onClose={closeCalendar}
+					hostedEvents={hostingEvents}
+					rsvpEvents={rsvpEvents}
+				/>
 
 			</div>
 		</AppLayout>

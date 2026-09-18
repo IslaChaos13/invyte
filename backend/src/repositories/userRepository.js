@@ -28,6 +28,22 @@ function findByEmail(email) {
     .first()
 }
 
+function searchHosts(search) {
+  const query = db('users')
+    .where({ role: 'host' })
+    .select('id', 'first_name', 'last_name', 'rank', 'duty_title')
+
+  if (search) {
+    query.andWhere((builder) => {
+      builder
+        .whereILike('first_name', `%${search}%`)
+        .orWhereILike('last_name', `%${search}%`)
+    })
+  }
+
+  return query
+}
+
 function createUser(userData) {
   return db('users')
     .insert(userData)
@@ -81,6 +97,7 @@ module.exports = {
   findAll,
   findById,
   findByEmail,
+  searchHosts,
   createUser,
   updateUser,
   updatePassword,
