@@ -1,19 +1,22 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-<<<<<<< HEAD
-import { eventTypes } from '../components/events/eventTypes'
+import { eventTypes } from "../components/events/eventTypes";
 import FormField from "../components/common/FormField";
 import MultiSelectWithCustom from "../components/common/MultipleSelectCustom";
-
-const mealOptions = ['Chicken', 'Steak/Beef', 'Vegetarian', 'Vegan', 'Gluten-Free', 'Kids Menu', 'Snacks', 'Continental Breakfast']
-
-export default function CreateEvent({ form, onChange }) {
-	const [submitted, setSubmitted] = useState(false);
-=======
-import { eventTypes } from "../components/events/eventTypes";
 import CohostPicker from "../components/events/CohostPicker";
 import { BASE_URL } from "../api/auth";
 import { validateEmail } from "../utils/validation";
+
+const mealOptions = [
+	"Chicken",
+	"Steak/Beef",
+	"Vegetarian",
+	"Vegan",
+	"Gluten-Free",
+	"Kids Menu",
+	"Snacks",
+	"Continental Breakfast",
+];
 
 export default function CreateEvent({ form, onChange }) {
 	const [invitees, setInvitees] = useState("");
@@ -24,7 +27,6 @@ export default function CreateEvent({ form, onChange }) {
 	const [createdEvent, setCreatedEvent] = useState(null);
 	const [inviteResults, setInviteResults] = useState([]);
 	const [copied, setCopied] = useState(false);
->>>>>>> origin
 
 	function handleChange(e) {
 		onChange({ ...form, [e.target.name]: e.target.value });
@@ -64,10 +66,15 @@ export default function CreateEvent({ form, onChange }) {
 					name: form.title,
 					description: form.comments,
 					event_date: form.date,
-					start_time: form.time,
+					start_time: form.start_time, // fixed: was form.time (didn't exist)
 					end_time: form.endTime,
 					location: form.location,
 					capacity: form.capacity,
+					// these fields were captured in form state but never sent before:
+					type: form.type === "Other" ? form.customType : form.type,
+					attire: form.attire,
+					has_meals: form.hasMeals === "yes",
+					meals: form.hasMeals === "yes" ? form.meals : [],
 				}),
 			});
 
@@ -92,10 +99,11 @@ export default function CreateEvent({ form, onChange }) {
 				}
 			}
 
+			// fixed: filter was inverted (kept invalid emails, dropped valid ones)
 			const emails = invitees
 				.split(",")
 				.map((email) => email.trim())
-				.filter((email) => email && !validateEmail(email));
+				.filter((email) => email && validateEmail(email));
 
 			const results = [];
 			for (const email of emails) {
@@ -191,14 +199,14 @@ export default function CreateEvent({ form, onChange }) {
 					</select>
 				</label>
 
-				{form.type?.toLowerCase() === 'other' && (
+				{form.type?.toLowerCase() === "other" && (
 					<FormField
-						id='customType'
-						name='customType'
-						label='Custom Event Type'
-						type='text'
-						hint='e.g. Fundraiser '
-						value={form.customType || ' '}
+						id="customType"
+						name="customType"
+						label="Custom Event Type"
+						type="text"
+						hint="e.g. Fundraiser"
+						value={form.customType || ""} // fixed: was a stray " " string
 						onChange={handleChange}
 					/>
 				)}
@@ -224,19 +232,6 @@ export default function CreateEvent({ form, onChange }) {
 						/>
 					</label>
 
-<<<<<<< HEAD
-					<FormField
-						id='end_time'
-						label='End Time'
-						name='end_time'
-						type='time'
-						value={form.end_time}
-						onChange={handleChange}
-					/>
-
-
-
-=======
 					<label className="form-field">
 						<span>End Time</span>
 						<input
@@ -246,7 +241,6 @@ export default function CreateEvent({ form, onChange }) {
 							onChange={handleChange}
 						/>
 					</label>
->>>>>>> origin
 				</div>
 
 				<label className="form-field">
@@ -271,25 +265,24 @@ export default function CreateEvent({ form, onChange }) {
 				</label>
 
 				<FormField
-					label='Are there meal options for this event?'
-					as='select'
-					name='hasMeals'
-					value={form.hasMeals || 'no'}
+					label="Are there meal options for this event?"
+					as="select"
+					name="hasMeals"
+					value={form.hasMeals || "no"}
 					onChange={handleChange}
 				>
-					<option value='no'>No</option>
-					<option value='yes'>Yes</option>
+					<option value="no">No</option>
+					<option value="yes">Yes</option>
 				</FormField>
 
-
-			{form.hasMeals === 'yes' && (
-				<MultiSelectWithCustom 
-				label='Meal Options'
-				options={mealOptions}
-				selected={form.meals || []}
-				onChange={(updatedMeals) => onChange({...form, meals: updatedMeals})}
-				/>
-			)}
+				{form.hasMeals === "yes" && (
+					<MultiSelectWithCustom
+						label="Meal Options"
+						options={mealOptions}
+						selected={form.meals || []}
+						onChange={(updatedMeals) => onChange({ ...form, meals: updatedMeals })}
+					/>
+				)}
 
 				<label className="form-field">
 					<span>Recommended Attire</span>
@@ -303,7 +296,11 @@ export default function CreateEvent({ form, onChange }) {
 
 				<label className="form-field">
 					<span>Co-Hosts</span>
-					<CohostPicker selected={cohosts} onAdd={addCohost} onRemove={removeCohost} />
+					<CohostPicker
+						selected={cohosts}
+						onAdd={addCohost}
+						onRemove={removeCohost}
+					/>
 				</label>
 
 				<label className="form-field">
