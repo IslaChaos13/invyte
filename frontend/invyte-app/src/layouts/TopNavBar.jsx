@@ -22,9 +22,8 @@ export default function TopNavBar({ role }) {
 
 
   const nav_items = [
-    { className: 'nav-link', label: 'Calendar', href: '/host/dashboard?calendar=open', role: ['admin', 'host'] },
-    { className: 'nav-link', label: 'User Dashboard', href: '/admin/users', role: ['admin'] },
-    { className: 'nav-link', label: 'Host Dashboard', href: '/host/dashboard', role: ['admin', 'host'] },
+    { className: 'nav-link', label: 'Calendar', href: '/host/dashboard?calendar=open', role: ['user'] },
+    
   ]
 
   const nav_items_right = [
@@ -35,10 +34,6 @@ export default function TopNavBar({ role }) {
 
   const visibleItems = nav_items.filter(item => item.role.includes(role))
   const visibleItems_right = nav_items_right.filter(item => item.role.includes(role))
-
-
-  // const fInitial = user?.first_name?.[0]?.toUpperCase() ?? '';
-  // const lInitial = user?.last_name?.[0]?.toUpperCase() ?? '';
 
 
   return (

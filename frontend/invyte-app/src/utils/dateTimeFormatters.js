@@ -19,7 +19,9 @@ const formatTime = (timeString) => {
 
 function formatFormalDate(dateStr) {
   if (!dateStr) return null;
-  const d = new Date(`${dateStr}T00:00:00`);
+  const datePart = dateStr.split("T")[0]; // normalizes "2026-09-18T00:00:00.000Z" -> "2026-09-18"
+  const d = new Date(`${datePart}T00:00:00`);
+  if (isNaN(d.getTime())) return null;
   const weekday = d.toLocaleDateString(undefined, { weekday: "long" });
   const month = d.toLocaleDateString(undefined, { month: "long" });
   const day = d.getDate();

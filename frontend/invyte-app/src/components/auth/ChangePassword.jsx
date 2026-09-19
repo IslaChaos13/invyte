@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
+import FormField from '../common/FormField';
+import { BASE_URL } from '../../api/auth';
+import { Form } from 'react-router-dom';
 
-const BASE_URL = 'http://localhost:8000/api';
 
 export default function ChangePassword({ user, onPasswordChanged, onClose }) {
   const { user: currentUser } = useAuth();
@@ -74,13 +76,12 @@ export default function ChangePassword({ user, onPasswordChanged, onClose }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+    <form onSubmit={handleSubmit} className="create-event-form">
       {isSelf && (
         <>
-          <label htmlFor="current_password" className="label">
-            <span className="label-text text-sm text-secondary-content">Current Password</span>
-          </label>
-          <input
+
+          <FormField
+            label='Current Password'
             id="current_password"
             name="current_password"
             type="password"
@@ -90,14 +91,14 @@ export default function ChangePassword({ user, onPasswordChanged, onClose }) {
             className="input input-bordered w-full text-center"
             placeholder="Current password"
             required
+
           />
+
         </>
       )}
 
-      <label htmlFor="new_password" className="label">
-        <span className="label-text text-sm text-secondary-content">New Password</span>
-      </label>
-      <input
+      <FormField
+        label='New Password'
         id="new_password"
         name="new_password"
         type="password"
@@ -110,10 +111,8 @@ export default function ChangePassword({ user, onPasswordChanged, onClose }) {
         minLength={10}
       />
 
-      <label htmlFor="confirm_password" className="label">
-        <span className="label-text text-sm text-secondary-content">Confirm New Password</span>
-      </label>
-      <input
+      <FormField
+        label='Confirm New Password'
         id="confirm_password"
         name="confirm_password"
         type="password"
@@ -125,6 +124,8 @@ export default function ChangePassword({ user, onPasswordChanged, onClose }) {
         required
         minLength={8}
       />
+
+
 
       {error && <p className="text-error text-sm">{error}</p>}
 

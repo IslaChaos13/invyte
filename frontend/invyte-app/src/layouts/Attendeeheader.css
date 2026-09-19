@@ -1,0 +1,99 @@
+/* ============================================================================
+   EVENT ATTENDEE LIST — header grid (stats | invitation preview | actions)
+   Append this to your main stylesheet, near the INVITATION PREVIEW section.
+   ============================================================================ */
+
+.attendee-header-grid {
+	display: grid;
+	grid-template-columns: 1fr 1.6fr 1fr;
+	gap: var(--space-6);
+	align-items: stretch;
+	max-width: 1280px;
+	margin: 0 auto;
+}
+
+@media (max-width: 900px) {
+	.attendee-header-grid {
+		grid-template-columns: 1fr;
+	}
+}
+
+/* --- Left: RSVP stat cards --- */
+
+.stat-list {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-3);
+}
+
+.stat-card {
+	background: var(--color-base-100);
+	border: 1px solid var(--color-base-300);
+	border-radius: var(--radius-md);
+	box-shadow: var(--shadow-xs);
+	padding: var(--space-4) var(--space-5);
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--space-3);
+	transition: box-shadow var(--transition-fast), border-color var(--transition-fast);
+}
+
+.stat-card:hover {
+	box-shadow: var(--shadow-sm);
+	border-color: var(--color-secondary);
+}
+
+.stat-label {
+	font-size: var(--text-sm);
+	font-weight: var(--font-weight-semibold);
+	color: var(--color-secondary);
+}
+
+.stat-value {
+	font-family: var(--font-serif);
+	font-size: var(--text-xl);
+	font-weight: var(--font-weight-bold);
+	color: var(--color-base-content);
+}
+
+.stat-card-confirmed .stat-value { color: var(--color-success); }
+.stat-card-maybe .stat-value { color: var(--color-warning); }
+.stat-card-declined .stat-value { color: var(--color-error); }
+
+/* --- Center: compact invitation preview (non-sticky, inline variant) --- */
+
+.invitation-card-compact {
+	width: 100%;
+	max-width: none;
+	padding: var(--space-7) var(--space-7);
+	gap: var(--space-1);
+}
+
+.invitation-card-compact .invitation-title {
+	font-size: var(--text-xl);
+}
+
+.invitation-edit-btn {
+	margin-top: var(--space-5);
+}
+
+/* --- Right: action stack --- */
+
+.attendee-actions {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-3);
+}
+
+.attendee-actions .btn {
+	width: 100%;
+	justify-content: center;
+}
+
+.link-copied-note {
+	font-size: var(--text-xs);
+	color: var(--color-success);
+	text-align: center;
+	margin: -4px 0 0;
+}

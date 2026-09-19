@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
 import { BASE_URL } from "../api/auth";
 import CohostPicker from "../components/events/CohostPicker";
+import AppLayout from "../layouts/AppLayout";
 
 export default function EditEvent() {
 	const { eventId } = useParams();
@@ -127,6 +128,7 @@ export default function EditEvent() {
 	}
 
 	return (
+		<AppLayout showSidebar={true}>
 		<div className="create-event">
 			<header className="create-event-header">
 				<Link className="back-link" to="/host/dashboard">
@@ -222,5 +224,6 @@ export default function EditEvent() {
 				{saved && <p className="submit-note">Event updated.</p>}
 			</form>
 		</div>
+		</AppLayout>
 	);
 }

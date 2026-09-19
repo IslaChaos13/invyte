@@ -267,7 +267,7 @@ html, body {
 }
 
 .page-content {
-	margin-top: 90px;
+	margin-top: 150px;
 }
 
 .capitalize-first {
@@ -281,7 +281,7 @@ html, body {
 	left: 0;
 	right: 0;
 	height: 96px;
-	z-index: 9;
+	z-index: 100;
 }
 
 .app-topbar::before {
@@ -350,9 +350,9 @@ html, body {
 	z-index: 3;
 }
 
-.topbar-search {
+.search-bar {
 	flex: 1;
-	max-width: 460px;
+	max-width: none;
 	display: flex;
 	align-items: center;
 	gap: var(--space-3);
@@ -361,15 +361,16 @@ html, body {
 	border-radius: var(--radius-full);
 	padding: var(--space-2) var(--space-5);
 	transition: border-color var(--transition-fast), box-shadow var(--transition-fast), background-color var(--transition-fast);
+	margin-bottom: var(--space-4)
 }
 
-.topbar-search:focus-within {
+.search-bar:focus-within {
 	background: rgba(255, 255, 255, 0.18);
 	border-color: rgba(255, 255, 255, 0.4);
 	box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.15);
 }
 
-.topbar-search input {
+.search-bar input {
 	flex: 1;
 	border: none;
 	outline: none;
@@ -378,11 +379,11 @@ html, body {
 	color: var(--brand-ink);
 }
 
-.topbar-search input::placeholder {
+.search-bar input::placeholder {
 	color: rgba(238, 242, 246, 0.65);
 }
 
-.topbar-search .search-icon {
+.search-bar .search-icon {
 	color: rgba(238, 242, 246, 0.65);
 	font-size: 1.15rem;
 }
@@ -452,8 +453,9 @@ html, body {
 	flex-direction: column;
 	align-items: center;
 	padding: var(--space-6) var(--space-3);
-	gap: var(--space-);
+	gap: var(--space-4);
 	z-index: 9;
+	box-sizing: border-box;
 }
 
 .sidebar-item {
@@ -1131,7 +1133,7 @@ html, body {
 	justify-content: center;
 	padding: var(--space-10) var(--space-6);
 	position: sticky;
-	top: var(--space-8);
+	top: 150px;
 }
 
 .invitation-card {
@@ -1275,7 +1277,6 @@ html, body {
 	}
 }
 
-<<<<<<< HEAD
 /* ------------------- REGISTER PAGE -----------------------*/
 .register-hero {
 	max-width: 900px;
@@ -1309,7 +1310,6 @@ html, body {
 }
 
 /* ---------------------------------------------------------*/
-=======
 .calendar-layout {
 	display: flex;
 	gap: var(--space-6);
@@ -1446,4 +1446,3 @@ html, body {
 	cursor: pointer;
 	font-size: var(--text-xs);
 }
->>>>>>> origin

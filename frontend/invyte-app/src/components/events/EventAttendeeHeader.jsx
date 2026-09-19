@@ -1,0 +1,112 @@
+import { Link } from 'react-router-dom';
+import { formatDate, formatTime } from '../../utils/dateTimeFormatters';
+import ThemeToggle from '../../layouts/Theme';
+import {eventThemes, DEFAULT_THEME_KEY} from '../../components/events/eventThemes'
+
+export default function EventAttendeeHeader({
+  event,
+  eventId,
+  stats,
+  filteredRsvps,
+  inviteLink,
+  linkCopied,
+  onCopyLink,
+  onEmailAttendees,
+  onExportCsv,
+}) {
+  const key = event?.type?.toLowerCase()
+  const theme = eventThemes[key] || eventThemes[DEFAULT_THEME_KEY]
+
+  return (
+    <div className='attendee-header-grid'>
+
+    
+      <div className='stat-list'>
+        <div className='stat-card'>
+          <span className='stat-label'>Invitations Sent</span>
+          <span className='stat-value'>{stats.total}</span>
+        </div>
+        <div className='stat-card stat-card-confirmed'>
+          <span className='stat-label'>Confirmed</span>
+          <span className='stat-value'>{stats.confirmed}</span>
+        </div>
+        <div className='stat-card stat-card-maybe'>
+          <span className='stat-label'>Maybe</span>
+          <span className='stat-value'>{stats.maybe}</span>
+        </div>
+        <div className='stat-card stat-card-declined'>
+          <span className='stat-label'>Not Going</span>
+          <span className='stat-value'>{stats.declined}</span>
+        </div>
+      </div>
+
+   
+      <div className='invitation-card invitation-card-compact'>
+        {event?.ornament && (
+          <div className='invitation-ornament'>
+            	<span className="invitation-ornament" style={{ color: theme.accentColor }}>
+					{theme.ornament}
+				</span>
+          </div>
+        )}
+        <p className='invitation-eyebrow' style={{ color: 'var(--color-secondary)' }}>
+          Event Preview
+        </p>
+        <h1 className='invitation-title'>{event?.name}</h1>
+        <div className='invitation-divider' style={{ background: 'var(--brand-accent)' }}></div>
+
+        <div style={{ width: '100%' }}>
+          <div className='invitation-field'>
+            <span className='invitation-field-label'>Date</span>
+            <span className='invitation-field-value'>{formatDate(event?.event_date)}</span>
+          </div>
+          <div className='invitation-field'>
+            <span className='invitation-field-label'>Time</span>
+            <span className='invitation-field-value'>{formatTime(event?.start_time)}</span>
+          </div>
+          <div className='invitation-field'>
+            <span className='invitation-field-label'>Location</span>
+            <span className='invitation-field-value'>{event?.location}</span>
+          </div>
+          <div className='invitation-field'>
+            <span className='invitation-field-label'>Description</span>
+            <span className='invitation-field-value'>{event?.description}</span>
+          </div>
+        </div>
+
+        <Link
+          to={`/events/${event.id}/edit`}
+          className='btn btn-primary btn-sm invitation-edit-btn'
+        >
+          Edit Event
+        </Link>
+      </div>
+
+      <div className='attendee-actions'>
+        <button
+          type='button'
+          className='btn btn-outline btn-primary'
+          onClick={() => onExportCsv(filteredRsvps, `${event?.name || 'event'}-attendees.csv`)}
+        >
+          Download as CSV
+        </button>
+        <button
+          type='button'
+          className='btn btn-outline btn-secondary'
+          onClick={onCopyLink}
+          disabled={!inviteLink}
+        >
+          Copy Invite Link
+        </button>
+        {linkCopied && <p className='link-copied-note'>Link copied!</p>}
+        <button
+          type='button'
+          className='btn btn-outline btn-secondary'
+          onClick={onEmailAttendees}
+        >
+          Email Attendees
+        </button>
+      </div>
+    </div>
+  );
+}

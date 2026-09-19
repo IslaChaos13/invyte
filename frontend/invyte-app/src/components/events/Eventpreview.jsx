@@ -1,8 +1,6 @@
 import { eventThemes, DEFAULT_THEME_KEY } from "./eventThemes";
 import { formatTime, formatFormalDate } from '../../utils/dateTimeFormatters'
 
-
-
 export default function EventPreview({form}) {
   const key = form.type?.toLowerCase()
   const theme = eventThemes[key] || eventThemes[DEFAULT_THEME_KEY];
