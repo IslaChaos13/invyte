@@ -8,14 +8,20 @@ export default function SideBar({ role }) {
   const navigate = useNavigate();
   const [activeLabel, setActiveLabel] = useState('Create')
 
+    const allowedRoles = ['admin', 'host']
+
+  if (!allowedRoles.includes(role)){
+    return null;
+  }
   const sideNav = [
-    { icon: home, label: 'Home', path: '/host/dashboard' },
-    { icon: create, label: 'Create', path: '/events/create-event' },
-    { icon: calendar, label: 'Calendar', path:'/host/dashboard?calendar=open' },
-    { icon: envelope, label: 'Envelope' },
-    { icon: toolbox, label: 'Toolbox' },
+    { icon: home, label: 'Host HUB', path: '/host/dashboard', role: ['admin', 'host'] },
+    { icon: create, label: 'Create', path: '/events/create-event' , role: ['admin','host'] },
+    { icon: calendar, label: 'Calendar', path: '/host/dashboard?calendar=open', role: ['admin', 'host'] },
+    { icon: envelope, label: 'Envelope', role: ['admin', 'host'] },
+    { icon: toolbox, label: 'Toolbox', role: ['admin', 'host'] },
     { icon: admin, label: 'Admin', path: '/admin/users', role: ['admin'] }
   ]
+
   const visibleNav = sideNav.filter((item) => !item.role || item.role.includes(role))
 
   return (

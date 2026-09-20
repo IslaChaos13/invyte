@@ -1,11 +1,12 @@
 import { useState, useEffect } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link, useNavigate } from "react-router-dom";
 import { BASE_URL } from "../api/auth";
 import CohostPicker from "../components/events/CohostPicker";
 import AppLayout from "../layouts/AppLayout";
 
 export default function EditEvent() {
 	const { eventId } = useParams();
+	const navigate = useNavigate();
 
 	const [form, setForm] = useState({
 		name: "",
@@ -116,6 +117,7 @@ export default function EditEvent() {
 			setError(err.message);
 		} finally {
 			setSaving(false);
+			navigate('/host/dashboard')
 		}
 	}
 

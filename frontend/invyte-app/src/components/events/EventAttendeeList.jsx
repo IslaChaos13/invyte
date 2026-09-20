@@ -27,6 +27,13 @@ export default function EventAttendeeList() {
     handleCancel,
     handleCopyLink,
     handleEmailAttendees,
+    inviteModalOpen,
+    closeInviteModal,
+    inviteEmailsInput,
+    setInviteEmailsInput,
+    sendingInvites,
+    inviteResults,
+    submitInviteEmails,
   } = useEventAttendeeList(eventId);
 
   const {
@@ -38,8 +45,9 @@ export default function EventAttendeeList() {
     filteredRsvps,
   } = useFilteredRSVPStatus(eventRsvps);
 
-  if (eventRsvpsLoading) return <p>Loading attendees...</p>;
+  if (eventRsvpsLoading || !event) return <p>Loading attendees...</p>;
   if (eventRsvpsError) return <p>{eventRsvpsError}</p>;
+
 
  return (
     <>
@@ -167,6 +175,42 @@ export default function EventAttendeeList() {
         <div className="flex justify-center">
           <button className="btn btn-primary" onClick={() => setErrorMessage(null)}>
             OK
+          </button>
+        </div>
+      </Modal>
+            <Modal
+        isOpen={inviteModalOpen}
+        onClose={closeInviteModal}
+        title="Email Additional Attendees"
+      >
+        <p className="text-center mb-4">
+          Enter emails to send the RSVP link to, separated by commas.
+        </p>
+
+        <textarea
+          className="textarea textarea-bordered w-full mb-4"
+          placeholder="email@example.com, another@example.com"
+          value={inviteEmailsInput}
+          onChange={(e) => setInviteEmailsInput(e.target.value)}
+          disabled={sendingInvites}
+        />
+
+        {inviteResults.map((result) => (
+          <p className="submit-note" key={result.email}>
+            {result.email}: {result.ok ? 'Sent' : 'Failed to send'}
+          </p>
+        ))}
+
+        <div className="flex justify-center gap-2">
+          <button className="btn" onClick={closeInviteModal} disabled={sendingInvites}>
+            Close
+          </button>
+          <button
+            className="btn btn-primary"
+            onClick={submitInviteEmails}
+            disabled={sendingInvites}
+          >
+            {sendingInvites ? 'Sending...' : 'Send Invites'}
           </button>
         </div>
       </Modal>

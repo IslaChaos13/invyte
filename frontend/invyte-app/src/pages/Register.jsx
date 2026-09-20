@@ -5,7 +5,7 @@ import FormField from '../components/common/FormField';
 import { validateEmail, validatePhone, validatePassword } from '../utils/validation';
 import { home, hero } from '../assets/assetindex'
 
-export default function Register({ onClose, onSuccess }) {
+export default function Register({ onClose, onSuccess, isModal = false }) {
 
   const nav = useNavigate();
   const [searchParams] = useSearchParams();
@@ -40,7 +40,7 @@ export default function Register({ onClose, onSuccess }) {
 
     const errors = [emailError, phoneError, passwordError].filter(Boolean);
 
-    if(errors.length > 0){
+    if (errors.length > 0) {
       setError(errors.join(' '));
       return;
     }
@@ -72,14 +72,14 @@ export default function Register({ onClose, onSuccess }) {
 
 
 
-   return (
-    <div className="create-event">
+  return (
+    <div className={isModal ? '' :'create-event'}>
       {!isAdmin && (
         <div className="register-hero">
           <img src={hero} alt="" />
         </div>
       )}
- 
+
       <div className="create-event-header">
         {!isAdmin && (
           <>
@@ -94,67 +94,72 @@ export default function Register({ onClose, onSuccess }) {
           </>
         )}
       </div>
- 
-      <form className="create-event-form" onSubmit={handleRegister}>
- 
+
+        <form
+        className={isModal ? 'flex flex-col gap-5' : 'create-event-form'}
+        onSubmit={handleRegister}
+      >
+
         {error && <p className="field-error" style={{ textAlign: 'center' }}>{error}</p>}
- 
-        <div className="form-field">
-          <FormField
-            id="rank"
-            label="Rank"
-            name="rank"
-            type="text"
-            placeholder="Rank"
-            value={form.rank}
-            onChange={handleChange}
-          />
-        </div>
- 
+
+        <FormField
+          id="rank"
+          label="Rank"
+          name="rank"
+          type="text"
+          placeholder="Rank"
+          value={form.rank}
+          onChange={handleChange}
+          required
+        />
+
         <div className="form-row">
-          <div className="form-field">
-            <FormField
-              id="first_name"
-              label="First Name"
-              name="first_name"
-              type="text"
-              placeholder="First Name"
-              value={form.first_name}
-              onChange={handleChange}
-            />
-          </div>
- 
-          <div className="form-field">
-            <FormField
-              id="last_name"
-              label="Last Name"
-              name="last_name"
-              type="text"
-              placeholder="Last Name"
-              value={form.last_name}
-              onChange={handleChange}
-            />
-          </div>
+
+          <FormField
+            id="first_name"
+            label="First Name"
+            name="first_name"
+            type="text"
+            placeholder="First Name"
+            value={form.first_name}
+            onChange={handleChange}
+            required
+          />
+
+
+
+          <FormField
+            id="last_name"
+            label="Last Name"
+            name="last_name"
+            type="text"
+            placeholder="Last Name"
+            value={form.last_name}
+            onChange={handleChange}
+            required
+          />
+
         </div>
- 
+
         {isAdmin && (
-          <div className="form-field">
-            <label htmlFor="role">Role</label>
-            <select
-              id="role"
-              name="role"
-              value={form.role}
-              onChange={handleChange}
-            >
-              <option value="" disabled>Select role</option>
-              <option value="user">User</option>
-              <option value="host">Host</option>
-              <option value="admin">Admin</option>
-            </select>
-          </div>
+
+          <FormField
+            label='Role'
+            as='select'
+            id='role'
+            name='role'
+            value={form.role}
+            onChange={handleChange}
+          >
+            <option value='' disabled>Select role</option>
+            <option value='user'>User</option>
+            <option value='host'>Host</option>
+            <option value='admin'>Admin</option>
+          </FormField>
+
         )}
- 
-        <div className="form-field">
+
+        
           <FormField
             id="duty_title"
             label="Duty Title"
@@ -164,9 +169,8 @@ export default function Register({ onClose, onSuccess }) {
             value={form.duty_title}
             onChange={handleChange}
           />
-        </div>
- 
-        <div className="form-field">
+    
+       
           <FormField
             id="email"
             label="Email"
@@ -177,10 +181,10 @@ export default function Register({ onClose, onSuccess }) {
             onChange={handleChange}
           />
           {formError.email && <span className="field-error">{formError.email}</span>}
-        </div>
- 
+   
+
         <div className="form-row">
-          <div className="form-field">
+       
             <FormField
               id="phone"
               label="Phone"
@@ -191,9 +195,7 @@ export default function Register({ onClose, onSuccess }) {
               onChange={handleChange}
             />
             {formError.phone && <span className="field-error">{formError.phone}</span>}
-          </div>
- 
-          <div className="form-field">
+            
             <FormField
               id="password"
               label="Password"
@@ -202,14 +204,15 @@ export default function Register({ onClose, onSuccess }) {
               placeholder="*********"
               value={form.password}
               onChange={handleChange}
+              required
             />
-          </div>
+    
         </div>
- 
+
         <button type="submit" className="submit-btn" disabled={status === 'submitting'}>
           {status === 'submitting' ? 'Creating Account' : 'Create Account'}
         </button>
- 
+
       </form>
     </div>
   );

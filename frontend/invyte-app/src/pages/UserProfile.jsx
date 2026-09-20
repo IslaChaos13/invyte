@@ -17,7 +17,7 @@ export default function UserProfile() {
   const [selectedDate, setSelectedDate] = useState(null);
 
   return (
-    <AppLayout>
+    <AppLayout showSidebar={true}>
       <div className="dashboard-content">
 
         <div className="flex flex-row gap-5 flex-wrap justify-center items-stretch">

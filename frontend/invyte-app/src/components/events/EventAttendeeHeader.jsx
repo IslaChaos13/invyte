@@ -104,7 +104,7 @@ export default function EventAttendeeHeader({
           className='btn btn-outline btn-secondary'
           onClick={onEmailAttendees}
         >
-          Email Attendees
+          Email Additional Attendees
         </button>
       </div>
     </div>

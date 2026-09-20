@@ -1,6 +1,8 @@
 import { useEffect, useState, useMemo } from 'react';
 import { useEvent } from '../../context/EventContext';
 import { cancelRsvpRequest } from '../rsvp/hostTools';
+import { BASE_URL } from '../../api/auth';
+import { validateEmail } from '../../utils/validation';
 
 export function useEventAttendeeList(eventId) {
   const { event, fetchEvent, eventRsvps, eventRsvpsLoading, eventRsvpsError, fetchEventRsvps } = useEvent();
@@ -9,6 +11,11 @@ export function useEventAttendeeList(eventId) {
   const [cancellingRSVP, setCancellingRSVP] = useState(null);
   const [errorMessage, setErrorMessage] = useState(null);
   const [linkCopied, setLinkCopied] = useState(false);
+
+  const [inviteModalOpen, setInviteModalOpen] = useState(false);
+  const [inviteEmailsInput, setInviteEmailsInput] = useState('');
+  const [sendingInvites, setSendingInvites] = useState(false);
+  const [inviteResults, setInviteResults] = useState([]);
 
   useEffect(() => {
     if (eventId) {
@@ -49,32 +56,66 @@ export function useEventAttendeeList(eventId) {
   };
 
   const handleEmailAttendees = () => {
-    const emails = eventRsvps.map((r) => r.email).filter(Boolean);
+    setInviteEmailsInput('');
+    setInviteResults([]);
+    setInviteModalOpen(true);
+  };
+
+  const closeInviteModal = () => {
+    if (sendingInvites) return;
+    setInviteModalOpen(false);
+  };
+
+  const submitInviteEmails = async () => {
+    const emails = inviteEmailsInput
+      .split(',')
+      .map((email) => email.trim())
+      .filter((email) => email && validateEmail(email));
+
     if (!emails.length) {
-      setErrorMessage('No attendee emails to send to yet.');
+      setErrorMessage('Enter at least one valid email address.');
       return;
     }
-    const subject = encodeURIComponent(`RSVP for ${event?.name || 'our event'}`);
-    const body = encodeURIComponent(
-      `Hi!\n\nHere's the link to RSVP for ${event?.name || 'the event'}:\n${inviteLink}\n\nSee you there!`
-    );
-    window.location.href = `mailto:?bcc=${emails.join(',')}&subject=${subject}&body=${body}`;
+
+    setSendingInvites(true);
+    setInviteResults([]);
+
+    try {
+      const res = await fetch(`${BASE_URL}/events/${eventId}/invite`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ emails }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok && !data.results) {
+        throw new Error(data.message || 'Failed to send invitations');
+      }
+
+      setInviteResults(data.results || []);
+    } catch (err) {
+      setErrorMessage('Could not send invitations. Please try again.');
+    } finally {
+      setSendingInvites(false);
+    }
   };
 
   const stats = useMemo(() => {
-  const counts = { confirmed: 0, maybe: 0, declined: 0 };
-  eventRsvps.forEach((r) => {
-    const status = (r.status || '').toLowerCase();
-    if (status === 'confirmed' || status === 'going' || status === 'accepted') {
-      counts.confirmed++;
-    } else if (status === 'maybe' || status === 'tentative') {
-      counts.maybe++;
-    } else if (status === 'declined' || status === 'not going' || status === 'cancelled') {
-      counts.declined++;
-    }
-  });
-  return { ...counts, total: eventRsvps.length };
-}, [eventRsvps]);
+    const counts = { confirmed: 0, maybe: 0, declined: 0 };
+    eventRsvps.forEach((r) => {
+      const status = (r.status || '').toLowerCase();
+      if (status === 'confirmed' || status === 'going' || status === 'accepted') {
+        counts.confirmed++;
+      } else if (status === 'maybe' || status === 'tentative') {
+        counts.maybe++;
+      } else if (status === 'declined' || status === 'not going' || status === 'cancelled') {
+        counts.declined++;
+      }
+    });
+    return { ...counts, total: eventRsvps.length };
+  }, [eventRsvps]);
 
   return {
     event, eventRsvps, eventRsvpsLoading, eventRsvpsError, stats,
@@ -82,5 +123,8 @@ export function useEventAttendeeList(eventId) {
     cancellingRSVP, errorMessage, setErrorMessage,
     linkCopied, inviteLink,
     handleCancel, handleCopyLink, handleEmailAttendees,
+    inviteModalOpen, closeInviteModal,
+    inviteEmailsInput, setInviteEmailsInput,
+    sendingInvites, inviteResults, submitInviteEmails,
   };
 }

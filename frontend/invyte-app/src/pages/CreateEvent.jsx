@@ -170,7 +170,7 @@ export default function CreateEvent({ form, onChange }) {
 	return (
 
 		<AppLayout showSidebar={true}>
-			<div className='app-main'>
+			
 				<div className="create-event">
 					<header className="create-event-header">
 						<Link className="back-link" to="/host/dashboard">
@@ -331,8 +331,7 @@ export default function CreateEvent({ form, onChange }) {
 						{error && <p className="submit-note">{error}</p>}
 					</form>
 				</div>
-			</div>
-
+			
 		</AppLayout>
 	);
 }
