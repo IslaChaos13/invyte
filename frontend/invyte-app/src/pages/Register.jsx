@@ -2,10 +2,10 @@ import { useState } from 'react';
 import { useAuth } from '../context/AuthContext'
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import FormField from '../components/common/FormField';
-import leftArrow from '../assets/left-arrow.png';
 import { validateEmail, validatePhone, validatePassword } from '../utils/validation';
+import { home, hero } from '../assets/assetindex'
 
-export default function Register({ onClose, onSuccess }) {
+export default function Register({ onClose, onSuccess, isModal = false }) {
 
   const nav = useNavigate();
   const [searchParams] = useSearchParams();
@@ -40,7 +40,7 @@ export default function Register({ onClose, onSuccess }) {
 
     const errors = [emailError, phoneError, passwordError].filter(Boolean);
 
-    if(errors.length > 0){
+    if (errors.length > 0) {
       setError(errors.join(' '));
       return;
     }
@@ -71,132 +71,147 @@ export default function Register({ onClose, onSuccess }) {
   }
 
 
+
   return (
-    <div className='flex items-center justify-center p-4'>
+    <div className={isModal ? '' :'create-event'}>
+      {!isAdmin && (
+        <div className="register-hero">
+          <img src={hero} alt="" />
+        </div>
+      )}
 
-
-      <form className="card w-full max-w-3xl bg-base-300 shadow-xl p-6 flex flex-col space-y-3" onSubmit={handleRegister}>
-
+      <div className="create-event-header">
         {!isAdmin && (
           <>
-            <img
-              src={leftArrow}
-              alt="Back"
-              className="w-6 h-6 cursor-pointer"
+            <a
+              className="back-link"
               onClick={() => nav(redirectTo ? `/?redirect=${encodeURIComponent(redirectTo)}` : '/')}
-            />
-            <h1 className="text-xl font-bold text-center text-primary ">CREATE  ACCOUNT</h1>
-            <p className="text-sm text-center text-base-content/70">Get started with Invyte</p>
+            >
+              <img src={home} alt="Back" style={{ width: 40, height: 40, verticalAlign: 'middle' }} />
+            </a>
+            <h1 className='text-center'>CREATE ACCOUNT</h1>
+            <p className="text-center submit-note">Get started with Invyte</p>
           </>
         )}
+      </div>
 
-        {error && <p className="text-sm text-error text-center">{error}</p>}
+        <form
+        className={isModal ? 'flex flex-col gap-5' : 'create-event-form'}
+        onSubmit={handleRegister}
+      >
+
+        {error && <p className="field-error" style={{ textAlign: 'center' }}>{error}</p>}
 
         <FormField
-          id='rank'
-          label='Rank'
-          name='rank'
-          type='text'
-          className='input input-bordered w-full text-center'
-          placeholder='Rank'
+          id="rank"
+          label="Rank"
+          name="rank"
+          type="text"
+          placeholder="Rank"
           value={form.rank}
           onChange={handleChange}
+          required
         />
 
-        <div className='grid grid-cols-2 gap-2'>
+        <div className="form-row">
 
           <FormField
-            id='first_name'
-            label='First Name'
-            name='first_name'
-            type='text'
-            className='input input-bordered w-full text-center'
-            placeholder='First Name'
+            id="first_name"
+            label="First Name"
+            name="first_name"
+            type="text"
+            placeholder="First Name"
             value={form.first_name}
             onChange={handleChange}
+            required
           />
 
+
+
           <FormField
-            id='last_name'
-            label='Last Name'
-            name='last_name'
-            type='text'
-            className='input input-bordered w-full text-center'
-            placeholder='Last Name'
+            id="last_name"
+            label="Last Name"
+            name="last_name"
+            type="text"
+            placeholder="Last Name"
             value={form.last_name}
             onChange={handleChange}
+            required
           />
 
         </div>
 
         {isAdmin && (
-          <div className='form-control w-full '>
-            <select
-              id='role'
-              name='role'
-              className='select select-bordered w-full'
-              value={form.role}
-              onChange={handleChange}
-            >
-              <option value="" disabled>Select role</option>
-              <option value="user">User</option>
-              <option value="host">Host</option>
-              <option value="admin">Admin</option>
-            </select>
-          </div>
+
+          <FormField
+            label='Role'
+            as='select'
+            id='role'
+            name='role'
+            value={form.role}
+            onChange={handleChange}
+          >
+            <option value='' disabled>Select role</option>
+            <option value='user'>User</option>
+            <option value='host'>Host</option>
+            <option value='admin'>Admin</option>
+          </FormField>
+
         )}
 
-        <FormField
-          id='duty_title'
-          label='Duty Title'
-          name='duty_title'
-          type='text'
-          className='input input-bordered w-full text-center'
-          placeholder='e.g. Event Coordinator'
-          value={form.duty_title}
-          onChange={handleChange}
-        />
-
-        <FormField
-          id='email'
-          label='Email'
-          name='email'
-          type='email'
-          className='input input-bordered w-full text-center'
-          placeholder='example@invyte.com'
-          value={form.email}
-          onChange={handleChange}
-        />
-
-        <div className='grid grid-cols-2 gap-2'>
+        
           <FormField
-            id='phone'
-            label='Phone'
-            name='phone'
-            type='tel'
-            className='input input-bordered w-full text-center'
-            placeholder='(123) 456-7890'
-            value={form.phone}
+            id="duty_title"
+            label="Duty Title"
+            name="duty_title"
+            type="text"
+            placeholder="e.g. Event Coordinator"
+            value={form.duty_title}
             onChange={handleChange}
           />
+    
+       
           <FormField
-            id='password'
-            label='Password'
-            name='password'
-            type='password'
-            className='input input-bordered w-full text-center'
-            placeholder='*********'
-            value={form.password}
+            id="email"
+            label="Email"
+            name="email"
+            type="email"
+            placeholder="example@invyte.com"
+            value={form.email}
             onChange={handleChange}
           />
+          {formError.email && <span className="field-error">{formError.email}</span>}
+   
+
+        <div className="form-row">
+       
+            <FormField
+              id="phone"
+              label="Phone"
+              name="phone"
+              type="tel"
+              placeholder="(123) 456-7890"
+              value={form.phone}
+              onChange={handleChange}
+            />
+            {formError.phone && <span className="field-error">{formError.phone}</span>}
+            
+            <FormField
+              id="password"
+              label="Password"
+              name="password"
+              type="password"
+              placeholder="*********"
+              value={form.password}
+              onChange={handleChange}
+              required
+            />
+    
         </div>
 
-
-        <button type="submit" className="btn btn-primary" disabled={status === 'submitting'}>
+        <button type="submit" className="submit-btn" disabled={status === 'submitting'}>
           {status === 'submitting' ? 'Creating Account' : 'Create Account'}
         </button>
-
-
 
       </form>
     </div>

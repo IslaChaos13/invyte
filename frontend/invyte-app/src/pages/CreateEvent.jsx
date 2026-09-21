@@ -1,9 +1,23 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { eventTypes } from "../components/events/eventTypes";
+import FormField from "../components/common/FormField";
+import MultiSelectWithCustom from "../components/common/MultipleSelectCustom";
 import CohostPicker from "../components/events/CohostPicker";
 import { BASE_URL } from "../api/auth";
 import { validateEmail } from "../utils/validation";
+import AppLayout from '../layouts/AppLayout'
+
+const mealOptions = [
+	"Chicken",
+	"Steak/Beef",
+	"Vegetarian",
+	"Vegan",
+	"Gluten-Free",
+	"Kids Menu",
+	"Snacks",
+	"Continental Breakfast",
+];
 
 export default function CreateEvent({ form, onChange }) {
 	const [invitees, setInvitees] = useState("");
@@ -53,10 +67,14 @@ export default function CreateEvent({ form, onChange }) {
 					name: form.title,
 					description: form.comments,
 					event_date: form.date,
-					start_time: form.time,
+					start_time: form.start_time,
 					end_time: form.endTime,
 					location: form.location,
 					capacity: form.capacity,
+					type: form.type === "Other" ? form.customType : form.type,
+					attire: form.attire,
+					has_meals: form.hasMeals === "yes",
+					meals: form.hasMeals === "yes" ? form.meals : [],
 				}),
 			});
 
@@ -84,7 +102,7 @@ export default function CreateEvent({ form, onChange }) {
 			const emails = invitees
 				.split(",")
 				.map((email) => email.trim())
-				.filter((email) => email && !validateEmail(email));
+				.filter((email) => email && validateEmail(email));
 
 			const results = [];
 			for (const email of emails) {
@@ -150,138 +168,170 @@ export default function CreateEvent({ form, onChange }) {
 	}
 
 	return (
-		<div className="create-event">
-			<header className="create-event-header">
-				<Link className="back-link" to="/host/dashboard">
-					‹ Back to Dashboard
-				</Link>
-				<h1>Create Event</h1>
-			</header>
 
-			<form className="create-event-form" onSubmit={handleSubmit}>
-				<label className="form-field">
-					<span>Event Title</span>
-					<input
-						name="title"
-						type="text"
-						value={form.title}
-						onChange={handleChange}
-					/>
-				</label>
+		<AppLayout showSidebar={true}>
+			
+				<div className="create-event">
+					<header className="create-event-header">
+						<Link className="back-link" to="/host/dashboard">
+							‹ Back to Dashboard
+						</Link>
+						<h1>Create Event</h1>
+					</header>
 
-				<label className="form-field">
-					<span>Event Type</span>
-					<select name="type" value={form.type} onChange={handleChange}>
-						{eventTypes.map((type) => (
-							<option key={type} value={type}>
-								{type}
-							</option>
-						))}
-					</select>
-				</label>
+					<form className="create-event-form" onSubmit={handleSubmit}>
+						<label className="form-field">
+							<span>Event Title</span>
+							<input
+								name="title"
+								type="text"
+								value={form.title}
+								onChange={handleChange}
+							/>
+						</label>
 
-				<div className="form-row">
-					<label className="form-field">
-						<span>Date</span>
-						<input
-							name="date"
-							type="date"
-							value={form.date}
+						<label className="form-field">
+							<span>Event Type</span>
+							<select name="type" value={form.type} onChange={handleChange}>
+								{eventTypes.map((type) => (
+									<option key={type} value={type}>
+										{type}
+									</option>
+								))}
+							</select>
+						</label>
+
+						{form.type?.toLowerCase() === "other" && (
+							<FormField
+								id="customType"
+								name="customType"
+								label="Custom Event Type"
+								type="text"
+								hint="e.g. Fundraiser"
+								value={form.customType || ""}
+								onChange={handleChange}
+							/>
+						)}
+
+						<div className="form-row">
+							<label className="form-field">
+								<span>Date</span>
+								<input
+									name="date"
+									type="date"
+									value={form.date}
+									onChange={handleChange}
+								/>
+							</label>
+
+							<label className="form-field">
+								<span>Start Time</span>
+								<input
+									name="start_time"
+									type="time"
+									value={form.start_time}
+									onChange={handleChange}
+								/>
+							</label>
+
+							<label className="form-field">
+								<span>End Time</span>
+								<input
+									name="endTime"
+									type="time"
+									value={form.endTime}
+									onChange={handleChange}
+								/>
+							</label>
+						</div>
+
+						<label className="form-field">
+							<span>Location</span>
+							<input
+								name="location"
+								type="text"
+								value={form.location}
+								onChange={handleChange}
+							/>
+						</label>
+
+						<label className="form-field">
+							<span>Capacity</span>
+							<input
+								name="capacity"
+								type="number"
+								min="1"
+								value={form.capacity}
+								onChange={handleChange}
+							/>
+						</label>
+
+						<FormField
+							label="Are there meal options for this event?"
+							as="select"
+							name="hasMeals"
+							value={form.hasMeals || "no"}
 							onChange={handleChange}
-						/>
-					</label>
+						>
+							<option value="no">No</option>
+							<option value="yes">Yes</option>
+						</FormField>
 
-					<label className="form-field">
-						<span>Time</span>
-						<input
-							name="time"
-							type="time"
-							value={form.time}
-							onChange={handleChange}
-						/>
-					</label>
+						{form.hasMeals === "yes" && (
+							<MultiSelectWithCustom
+								label="Meal Options"
+								options={mealOptions}
+								selected={form.meals || []}
+								onChange={(updatedMeals) => onChange({ ...form, meals: updatedMeals })}
+							/>
+						)}
 
-					<label className="form-field">
-						<span>End Time</span>
-						<input
-							name="endTime"
-							type="time"
-							value={form.endTime}
-							onChange={handleChange}
-						/>
-					</label>
+						<label className="form-field">
+							<span>Recommended Attire</span>
+							<input
+								name="attire"
+								type="text"
+								value={form.attire}
+								onChange={handleChange}
+							/>
+						</label>
+
+						<label className="form-field">
+							<span>Co-Hosts</span>
+							<CohostPicker
+								selected={cohosts}
+								onAdd={addCohost}
+								onRemove={removeCohost}
+							/>
+						</label>
+
+						<label className="form-field">
+							<span>Invitee Emails</span>
+							<input
+								type="text"
+								value={invitees}
+								onChange={(e) => setInvitees(e.target.value)}
+								placeholder="email@example.com, another@example.com"
+							/>
+						</label>
+
+						<label className="form-field">
+							<span>Additional Comments / Instructions</span>
+							<textarea
+								name="comments"
+								value={form.comments}
+								onChange={handleChange}
+							></textarea>
+						</label>
+
+						<button className="submit-btn" type="submit" disabled={submitting}>
+							{submitting ? "Creating..." : "Create Event"}
+						</button>
+
+						{error && <p className="submit-note">{error}</p>}
+					</form>
 				</div>
-
-				<label className="form-field">
-					<span>Location</span>
-					<input
-						name="location"
-						type="text"
-						value={form.location}
-						onChange={handleChange}
-					/>
-				</label>
-
-				<label className="form-field">
-					<span>Capacity</span>
-					<input
-						name="capacity"
-						type="number"
-						min="1"
-						value={form.capacity}
-						onChange={handleChange}
-					/>
-				</label>
-
-				<label className="form-field">
-					<span>Meal Preferences / Options</span>
-					<textarea
-						name="meals"
-						value={form.meals}
-						onChange={handleChange}
-					></textarea>
-				</label>
-
-				<label className="form-field">
-					<span>Recommended Attire</span>
-					<input
-						name="attire"
-						type="text"
-						value={form.attire}
-						onChange={handleChange}
-					/>
-				</label>
-
-				<label className="form-field">
-					<span>Co-Hosts</span>
-					<CohostPicker selected={cohosts} onAdd={addCohost} onRemove={removeCohost} />
-				</label>
-
-				<label className="form-field">
-					<span>Invitee Emails</span>
-					<input
-						type="text"
-						value={invitees}
-						onChange={(e) => setInvitees(e.target.value)}
-						placeholder="email@example.com, another@example.com"
-					/>
-				</label>
-
-				<label className="form-field">
-					<span>Additional Comments / Instructions</span>
-					<textarea
-						name="comments"
-						value={form.comments}
-						onChange={handleChange}
-					></textarea>
-				</label>
-
-				<button className="submit-btn" type="submit" disabled={submitting}>
-					{submitting ? "Creating..." : "Create Event"}
-				</button>
-
-				{error && <p className="submit-note">{error}</p>}
-			</form>
-		</div>
+			
+		</AppLayout>
 	);
 }

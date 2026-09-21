@@ -6,71 +6,111 @@ import password from '../assets/password.png';
 import ChangePassword from '../components/auth/ChangePassword';
 import AppLayout from '../layouts/AppLayout';
 import MyRsvps from '../components/rsvp/MyRSVPs';
+import RsvpCalendar from '../components/rsvp/RsvpCalendar';
 import Modal from '../components/common/Modal';
 
 export default function UserProfile() {
   const { user, updateUser } = useAuth();
   const [showEdit, setShowEdit] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [rsvpEvents, setRsvpEvents] = useState([]);
+  const [selectedDate, setSelectedDate] = useState(null);
 
   return (
-    <AppLayout>
-      <div className="card card-border bg-base-100 card-xl shadow-sm ">
-        <div className="card-body gap-6 mt-12">
-          <div className="flex flex-row gap-4 flex-wrap justify-center">
-            <div className="card bg-base-300 card-xl shadow-sm flex-1 min-w-[200px]">
-              <div className="card-body">
-                <h1 className='text-center text-xl text-primary'>{user?.rank}{" "}{user?.first_name}{" "}{user?.last_name}</h1>
+    <AppLayout showSidebar={true}>
+      <div className="dashboard-content">
 
-                <div className='text-left text-md text-divrimary-content place-content-center'>
-                  <ul>
-                    <li>Duty Title: {user?.duty_title}</li>
-                    <li>Email: {user?.email}</li>
-                    <li>Role: <span className='capitalize-first'>{user?.role}</span></li>
-                    <li>Phone: {user?.phone}</li>
-                  </ul>
-                </div>
+        <div className="flex flex-row gap-5 flex-wrap justify-center items-stretch">
 
-                <button className="btn btn-soft btn-primary" onClick={() => setShowEdit(true)}>Edit</button>
+          <section className="panel flex-1 flex flex-col" style={{ minWidth: 260 }}>
+            <div className="panel-header">
+              <span className="panel-badge">★</span>
+              <h2>{user?.rank} {user?.first_name} {user?.last_name}</h2>
+            </div>
+            <div className="panel-divider"></div>
 
-                <Modal isOpen={showEdit} onClose={() => setShowEdit(false)} title="Edit Profile">
-                  <EditUser
-                    key={user?.id}
-                    user={user}
-                    onClose={() => setShowEdit(false)}
-                    onUserUpdated={updateUser}
-                  />
-                </Modal>
-              </div>
+            <div className="flex flex-col gap-1 mb-4">
+              <p className="event-detail">Duty Title: {user?.duty_title}</p>
+              <p className="event-detail">Email: {user?.email}</p>
+              <p className="event-detail">
+                Role: <span className="status-pill capitalize-first">{user?.role}</span>
+              </p>
+              <p className="event-detail">Phone: {user?.phone}</p>
             </div>
 
-            <div className="card bg-base-300 card-xl shadow-sm flex-1 min-w-[200px]">
-              <div className="card-body">
-                <img src={password} alt="Password" className="w-20 h-20 m-auto" />
-                <div className="text-center text-base p-2 text-primary">Need to strengthen your password or think someone may know it? Change it here. </div>
-                <button className="btn btn-soft btn-primary" onClick={() => setShowPassword(true)}>Change</button>
+            <button className="btn btn-primary mt-auto mx-auto" onClick={() => setShowEdit(true)}>
+              Edit
+            </button>
 
-                <Modal isOpen={showPassword} onClose={() => setShowPassword(false)} title="Change Password">
-                  <ChangePassword
-                    key={user?.id}
-                    user={user}
-                    onClose={() => setShowPassword(false)}
-                    onPasswordChanged={() => setShowPassword(false)}
-                  />
-                </Modal>
-              </div>
+            <Modal isOpen={showEdit} onClose={() => setShowEdit(false)} title="Edit Profile">
+              <EditUser
+                key={user?.id}
+                user={user}
+                onClose={() => setShowEdit(false)}
+                onUserUpdated={updateUser}
+              />
+            </Modal>
+          </section>
+
+          <section className="panel flex-1 flex flex-col" style={{ minWidth: 260 }}>
+            <div className="panel-header">
+              <span className="panel-badge">🔒</span>
+              <h2>Password</h2>
             </div>
+            <div className="panel-divider"></div>
 
-            <div className='card bg-base-300 card-xl shadow-sm flex-1 min-w-[200px]'>
-              <EventLookup/>
+            <img src={password} alt="Password" className="w-20 h-20 m-auto" />
+            <p className="empty-message">
+              Need to strengthen your password or think someone may know it? Change it here.
+            </p>
+
+            <button className="btn btn-primary mt-auto mx-auto" onClick={() => setShowPassword(true)}>
+              Change
+            </button>
+
+            <Modal isOpen={showPassword} onClose={() => setShowPassword(false)} title="Change Password">
+              <ChangePassword
+                key={user?.id}
+                user={user}
+                onClose={() => setShowPassword(false)}
+                onPasswordChanged={() => setShowPassword(false)}
+              />
+            </Modal>
+          </section>
+
+          <section className="panel flex-1 flex flex-col" style={{ minWidth: 260 }}>
+            <div className="panel-header">
+              <span className="panel-badge">⌕</span>
+              <h2>Find an Event</h2>
             </div>
-          </div>
+            <div className="panel-divider"></div>
+            <EventLookup />
+          </section>
+        </div>
 
-          <div className='card bg-base-300 card-xl shadow-sm flex-1 min-w-[200px]'>
-            <MyRsvps/>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <section className="panel lg: col-start-1">
+            <div className="panel-header">
+              <span className="panel-badge">📅</span>
+              <h2>Calendar</h2>
+            </div>
+            <div className="panel-divider"></div>
+            <RsvpCalendar
+              events={rsvpEvents}
+              selectedDate={selectedDate}
+              onSelectDate={setSelectedDate}
+            />
+          </section>
+
+<div className='lg: col-start-2'>
+          <MyRsvps
+            onRsvpsLoaded={setRsvpEvents}
+            selectedDate={selectedDate}
+            onClearDateFilter={() => setSelectedDate(null)}
+          />
           </div>
         </div>
       </div>
     </AppLayout>
-  )
+  );
 }

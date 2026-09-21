@@ -81,15 +81,15 @@ function EventRolodex({ title, events, emptyText, loading, error, kind }) {
 										</p>
 										<p className="event-detail">{event.location}</p>
 										<p className="event-detail">Capacity: {event.capacity}</p>
-										<Link className="edit-link" to={`/events/${event.id}/edit`}>
+										{/* <Link className="edit-link" to={`/events/${event.id}/edit`}>
 											Edit
-										</Link>
+										</Link> */}
 										<Link
 											className="edit-link"
 											to={`/events/${event.id}/attendees`}
 											onClick={(e) => e.stopPropagation()}
 										>
-											Manage RSVPs
+											Manage Event
 										</Link>
 									</>
 								) : (
@@ -220,6 +220,8 @@ export default function HostDashboard() {
 					error={hostingError}
 					kind="hosting"
 				/>
+
+			
 
 				<EventRolodex
 					title="RSVP"
