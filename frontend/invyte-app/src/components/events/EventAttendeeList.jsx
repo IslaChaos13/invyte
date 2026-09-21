@@ -5,7 +5,7 @@ import { exportToCsv } from '../../utils/exportToCsv';
 import { formatDate } from '../../utils/dateTimeFormatters';
 import Modal from '../common/Modal';
 import EventAttendeeHeader from '../events/EventAttendeeHeader';
-import '../../layouts/Attendeeheader.css';
+import '../../css/Attendeeheader.css';
 import AppLayout from '../../layouts/AppLayout';
 
 export default function EventAttendeeList() {

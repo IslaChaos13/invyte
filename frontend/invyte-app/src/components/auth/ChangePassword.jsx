@@ -8,6 +8,8 @@ import { Form } from 'react-router-dom';
 export default function ChangePassword({ user, onPasswordChanged, onClose }) {
   const { user: currentUser } = useAuth();
   const isSelf = currentUser?.id === user?.id;
+  const isAdmin = currentUser?.role === 'admin';
+  const canEdit = isSelf || isAdmin
 
   const [form, setForm] = useState({
     current_password: '',
@@ -25,6 +27,11 @@ export default function ChangePassword({ user, onPasswordChanged, onClose }) {
   async function handleSubmit(e) {
     e.preventDefault();
     if (!user?.id) return;
+
+    if (!canEdit) {
+      setError('You do not have permission to change this password.');
+      return
+    }
 
     if (isSelf && !form.current_password) {
       setError('Current password is required.');
@@ -45,7 +52,7 @@ export default function ChangePassword({ user, onPasswordChanged, onClose }) {
     try {
       const url = isSelf
         ? `${BASE_URL}/users/password`
-        : `${BASE_URL}/users/${user.id}`;
+        : `${BASE_URL}/admin/users/${user.id}/password`;
 
       const body = isSelf
         ? { current_password: form.current_password, new_password: form.new_password }
@@ -62,6 +69,9 @@ export default function ChangePassword({ user, onPasswordChanged, onClose }) {
         if (response.status === 401 && isSelf) {
           throw new Error('Current password is incorrect.');
         }
+        if (response.status === 403) {
+          throw new Error('You do not have permission to change this password.')
+        }
         throw new Error(`Password update failed (${response.status})`);
       }
 
@@ -73,6 +83,19 @@ export default function ChangePassword({ user, onPasswordChanged, onClose }) {
     } finally {
       setStatus('idle');
     }
+  }
+
+  if (!canEdit) {
+    return (
+      <div className='create-event-form'>
+        <p className='text-error text-sm'>
+          You do not have permission to chane this password.
+        </p>
+        <div className='modal-actions flex justify-center gap-4 mt-4'>
+          <button type='button' className='btn' onClick={onClose}>Close</button>
+        </div>
+      </div>
+    )
   }
 
   return (
