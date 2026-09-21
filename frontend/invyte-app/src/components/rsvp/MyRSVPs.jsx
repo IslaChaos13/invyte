@@ -163,7 +163,7 @@ export default function MyRsvps({ onRsvpsLoaded, selectedDate, onClearDateFilter
 
 			<Modal isOpen={!!cancelTarget} onClose={() => setCancelTarget(null)} title="Cancel RSVP?">
 				<p>Your spot will become available to another guest.</p>
-				<p>Refund information is not managed in Invyte for this event.</p>
+				<p>If you change your mind, you'll need to RSVP again — your spot is not guaranteed.</p>
 				<div className="modal-actions flex justify-center gap-2 mt-4">
 					<button type="button" className="btn" onClick={() => setCancelTarget(null)}>
 						Keep RSVP
