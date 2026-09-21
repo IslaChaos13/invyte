@@ -128,11 +128,32 @@ export function EventProvider({ children }) {
 
 
 
+  const cancelRsvp = useCallback(async (id) => {
+    setRsvpsLoading(true);
+    setRsvpsError(null);
+
+    try {
+      const res = await fetch(`${BASE_URL}/rsvps/${id}/cancel`, {
+        method: 'PATCH',
+        credentials: 'include',
+      });
+
+      if (!res.ok) throw new Error('Failed to cancel RSVP');
+
+      setRsvps((prev) => prev.filter((rsvp) => rsvp.id !== id));
+    } catch (err) {
+      setRsvpsError(err.message);
+      throw err;
+    } finally {
+      setRsvpsLoading(false);
+    }
+  }, []);
+
   return (
     <EventContext.Provider
       value={{
         event, loading, error, fetchEvent, fetchEventRsvps,
-        rsvps, rsvpsLoading, rsvpsError, fetchRsvps, updateRsvp,
+        rsvps, rsvpsLoading, rsvpsError, fetchRsvps, updateRsvp, cancelRsvp,
         eventRsvps, eventRsvpsLoading, eventRsvpsError
       }}
     >

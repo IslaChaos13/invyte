@@ -61,6 +61,15 @@
 	--sidebar-left: 0;
 	--sidebar-width: 100px;
 	--content-gap: var(--space-9);
+
+	  --btn-height-sm: 28px;
+  --btn-height-md: 40px;
+  --btn-height-lg: 48px;
+  --btn-padding-x-sm: 10px;
+  --btn-padding-x-md: 16px;
+  --btn-padding-x-lg: 20px;
+  --btn-radius: 8px;
+  --btn-font-size: 14px;
 }
 
 *,
@@ -221,6 +230,36 @@ html, body {
 	box-shadow: none;
 }
 
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--btn-height-md);
+  padding: 0 var(--btn-padding-x-md);
+  border-radius: var(--btn-radius);
+  font-size: var(--btn-font-size);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background-color var(--transition-fast), transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.btn-sm {
+  height: var(--btn-height-sm);
+  padding: 0 var(--btn-padding-x-sm);
+  font-size: 12px;
+}
+
+.btn-lg {
+  height: var(--btn-height-lg);
+  padding: 0 var(--btn-padding-x-lg);
+  font-size: 16px;
+}
+
+.modal{
+	display: grid; 
+	place-items: center;
+}
+
 .modal.modal-open {
 	background-color: rgba(11, 31, 51, 0.65);
 }
@@ -230,10 +269,14 @@ html, body {
 	color: var(--color-base-content);
 	border-radius: var(--radius-lg);
 	box-shadow: var(--shadow-lg);
+	height: fit-content;
+	max-height: 85vh;
+	overflow-y: auto;
+
 }
 
 .page-content {
-	margin-top: 90px;
+	margin-top: 150px;
 }
 
 .capitalize-first {
@@ -247,7 +290,7 @@ html, body {
 	left: 0;
 	right: 0;
 	height: 96px;
-	z-index: 9;
+	z-index: 100;
 }
 
 .app-topbar::before {
@@ -277,7 +320,7 @@ html, body {
 .topbar-logo {
 	position: absolute;
 	left: 50%;
-	bottom: -62px;
+	bottom: 2px;
 	transform: translateX(-50%);
 	width: 104px;
 	height: 104px;
@@ -309,16 +352,16 @@ html, body {
 	position: relative;
 	display: flex;
 	align-items: center;
-	justify-content: space-between;
+	justify-content: flex-end;
 	gap: var(--space-6);
 	height: 100%;
 	padding: 0 var(--space-8);
 	z-index: 3;
 }
 
-.topbar-search {
+.search-bar {
 	flex: 1;
-	max-width: 460px;
+	max-width: none;
 	display: flex;
 	align-items: center;
 	gap: var(--space-3);
@@ -327,15 +370,16 @@ html, body {
 	border-radius: var(--radius-full);
 	padding: var(--space-2) var(--space-5);
 	transition: border-color var(--transition-fast), box-shadow var(--transition-fast), background-color var(--transition-fast);
+	margin-bottom: var(--space-4)
 }
 
-.topbar-search:focus-within {
+.search-bar:focus-within {
 	background: rgba(255, 255, 255, 0.18);
 	border-color: rgba(255, 255, 255, 0.4);
 	box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.15);
 }
 
-.topbar-search input {
+.search-bar input {
 	flex: 1;
 	border: none;
 	outline: none;
@@ -344,11 +388,11 @@ html, body {
 	color: var(--brand-ink);
 }
 
-.topbar-search input::placeholder {
+.search-bar input::placeholder {
 	color: rgba(238, 242, 246, 0.65);
 }
 
-.topbar-search .search-icon {
+.search-bar .search-icon {
 	color: rgba(238, 242, 246, 0.65);
 	font-size: 1.15rem;
 }
@@ -418,8 +462,9 @@ html, body {
 	flex-direction: column;
 	align-items: center;
 	padding: var(--space-6) var(--space-3);
-	gap: var(--space-);
+	gap: var(--space-4);
 	z-index: 9;
+	box-sizing: border-box;
 }
 
 .sidebar-item {
@@ -965,6 +1010,74 @@ html, body {
 	font-size: var(--text-sm);
 	margin: 0;
 }
+.checkbox-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 4px 16px; 
+}
+.checkbox-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 4px;
+  margin: 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.checkbox-option label {
+  font-weight: 600;
+  color: #fff;
+  margin: 0;
+}
+.checkbox-option input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  margin: 0;
+  flex-shrink: 0;
+  accent-color: #7db8f5;
+  cursor: pointer;
+}
+
+.custom-tag-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.custom-meal-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  padding: 6px 10px;
+  border-radius: 20px;
+  background: rgba(125, 184, 245, 0.15);
+  color: #fff;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.custom-meal-tag button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border: none;
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 50%;
+  color: #fff;
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0;
+}
+
+.custom-meal-tag button:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
 
 @media (max-width: 640px) {
 	.create-event {
@@ -980,9 +1093,7 @@ html, body {
 	}
 }
 
-/* ============================================================================
-   EVENT FORM WITH PREVIEW — split-screen layout
-   ============================================================================ */
+/* ---------------EVENT FORM WITH PREVIEW — split-screen layout-------- */
 
 .event-form-with-preview {
 	display: flex;
@@ -1003,19 +1114,31 @@ html, body {
 	}
 }
 
-/* ============================================================================
-   INVITATION PREVIEW — formal invitation styling
-   ============================================================================ */
+.custom-input-row {
+  display: flex;
+  align-items: flex-end; 
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+.custom-input-row .form-field {
+  flex: 1;
+}
+
+.custom-input-row .btn {
+  flex-shrink: 0;
+}
+/* ------------INVITATION PREVIEW — formal invitation styling---------------- */
 
 .invitation-preview {
 	flex: 1;
 	min-width: 320px;
 	display: flex;
-	align-items: center;
+	align-items: flex-start;
 	justify-content: center;
 	padding: var(--space-10) var(--space-6);
 	position: sticky;
-	top: var(--space-8);
+	top: 150px;
 }
 
 .invitation-card {
@@ -1157,4 +1280,174 @@ html, body {
 		position: static;
 		padding: var(--space-6) var(--space-4);
 	}
+}
+
+/* ------------------- REGISTER PAGE -----------------------*/
+.register-hero {
+	max-width: 900px;
+	margin: 0 auto var(--space-6);
+	border-radius: var(--radius-lg);
+	overflow: hidden;
+	box-shadow: var(--shadow-sm);
+}
+
+.register-hero img {
+	width: 100%;
+	height: auto;
+	display: block;
+}
+
+.create-event-header {
+	position: relative;
+	text-align: center;
+}
+
+.back-link {
+	position: absolute;
+	left: 0;
+	top: 50%;
+	transform: translateY(-50%);
+	display: inline-flex;
+	align-items: center;
+	color: var(--color-secondary);
+	text-decoration: none;
+	border-radius: var(--radius-sm);
+}
+
+/* ---------------------------------------------------------*/
+.calendar-layout {
+	display: flex;
+	gap: var(--space-6);
+}
+
+.calendar-main {
+	flex: 2;
+}
+
+.calendar-header {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--space-4);
+	margin-bottom: var(--space-4);
+	color: var(--color-primary);
+	font-weight: var(--font-weight-medium);
+}
+
+.calendar-header button {
+	background: none;
+	border: none;
+	font-size: var(--text-xl);
+	cursor: pointer;
+	color: var(--color-secondary);
+}
+
+.calendar-grid {
+	display: grid;
+	grid-template-columns: repeat(7, 1fr);
+	gap: var(--space-1);
+}
+
+.calendar-weekday {
+	text-align: center;
+	font-size: var(--text-xs);
+	color: var(--color-muted);
+	padding: var(--space-2) 0;
+}
+
+.calendar-day {
+	text-align: center;
+	padding: var(--space-2) 0;
+	border-radius: var(--radius-sm);
+	font-size: var(--text-sm);
+	color: var(--color-base-content);
+}
+
+.calendar-day-has-event {
+	background: var(--color-base-300);
+	font-weight: var(--font-weight-medium);
+	color: var(--color-primary);
+}
+
+.calendar-sidebar {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-2);
+	max-height: 360px;
+	overflow-y: auto;
+}
+
+.calendar-event-item {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 2px;
+	background: var(--color-base-100);
+	border: 1px solid var(--color-base-300);
+	border-radius: var(--radius-sm);
+	padding: var(--space-2) var(--space-3);
+	cursor: pointer;
+	text-align: left;
+}
+
+.calendar-event-label {
+	font-size: var(--text-xs);
+	color: var(--color-secondary);
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+}
+
+.calendar-event-details {
+	margin-top: var(--space-3);
+	padding: var(--space-3);
+	border: 1px solid var(--color-base-300);
+	border-radius: var(--radius-sm);
+}
+
+.calendar-event-details h3 {
+	color: var(--color-primary);
+	margin: 0 0 var(--space-2);
+}
+
+@media (max-width: 700px) {
+	.calendar-layout {
+		flex-direction: column;
+	}
+}
+
+.cohost-picker input {
+	width: 100%;
+	border: 1px solid var(--color-base-300);
+	border-radius: var(--radius-sm);
+	padding: var(--space-2) var(--space-3);
+	background: var(--color-base-200);
+	color: var(--color-base-content);
+	font-size: var(--text-base);
+}
+
+.cohost-picker ul {
+	list-style: none;
+	margin: var(--space-2) 0 0;
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-1);
+}
+
+.cohost-picker li {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--space-2);
+	font-size: var(--text-sm);
+}
+
+.cohost-picker button {
+	background: var(--color-base-300);
+	border: none;
+	border-radius: var(--radius-sm);
+	padding: 2px var(--space-2);
+	cursor: pointer;
+	font-size: var(--text-xs);
 }

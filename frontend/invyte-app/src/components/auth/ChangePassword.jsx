@@ -1,11 +1,15 @@
 import { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
+import FormField from '../common/FormField';
+import { BASE_URL } from '../../api/auth';
+import { Form } from 'react-router-dom';
 
-const BASE_URL = 'http://localhost:8000/api';
 
 export default function ChangePassword({ user, onPasswordChanged, onClose }) {
   const { user: currentUser } = useAuth();
   const isSelf = currentUser?.id === user?.id;
+  const isAdmin = currentUser?.role === 'admin';
+  const canEdit = isSelf || isAdmin
 
   const [form, setForm] = useState({
     current_password: '',
@@ -23,6 +27,11 @@ export default function ChangePassword({ user, onPasswordChanged, onClose }) {
   async function handleSubmit(e) {
     e.preventDefault();
     if (!user?.id) return;
+
+    if (!canEdit) {
+      setError('You do not have permission to change this password.');
+      return
+    }
 
     if (isSelf && !form.current_password) {
       setError('Current password is required.');
@@ -43,7 +52,7 @@ export default function ChangePassword({ user, onPasswordChanged, onClose }) {
     try {
       const url = isSelf
         ? `${BASE_URL}/users/password`
-        : `${BASE_URL}/users/${user.id}`;
+        : `${BASE_URL}/admin/users/${user.id}/password`;
 
       const body = isSelf
         ? { current_password: form.current_password, new_password: form.new_password }
@@ -60,6 +69,9 @@ export default function ChangePassword({ user, onPasswordChanged, onClose }) {
         if (response.status === 401 && isSelf) {
           throw new Error('Current password is incorrect.');
         }
+        if (response.status === 403) {
+          throw new Error('You do not have permission to change this password.')
+        }
         throw new Error(`Password update failed (${response.status})`);
       }
 
@@ -73,14 +85,26 @@ export default function ChangePassword({ user, onPasswordChanged, onClose }) {
     }
   }
 
+  if (!canEdit) {
+    return (
+      <div className='create-event-form'>
+        <p className='text-error text-sm'>
+          You do not have permission to chane this password.
+        </p>
+        <div className='modal-actions flex justify-center gap-4 mt-4'>
+          <button type='button' className='btn' onClick={onClose}>Close</button>
+        </div>
+      </div>
+    )
+  }
+
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+    <form onSubmit={handleSubmit} className="create-event-form">
       {isSelf && (
         <>
-          <label htmlFor="current_password" className="label">
-            <span className="label-text text-sm text-secondary-content">Current Password</span>
-          </label>
-          <input
+
+          <FormField
+            label='Current Password'
             id="current_password"
             name="current_password"
             type="password"
@@ -90,14 +114,14 @@ export default function ChangePassword({ user, onPasswordChanged, onClose }) {
             className="input input-bordered w-full text-center"
             placeholder="Current password"
             required
+
           />
+
         </>
       )}
 
-      <label htmlFor="new_password" className="label">
-        <span className="label-text text-sm text-secondary-content">New Password</span>
-      </label>
-      <input
+      <FormField
+        label='New Password'
         id="new_password"
         name="new_password"
         type="password"
@@ -110,10 +134,8 @@ export default function ChangePassword({ user, onPasswordChanged, onClose }) {
         minLength={10}
       />
 
-      <label htmlFor="confirm_password" className="label">
-        <span className="label-text text-sm text-secondary-content">Confirm New Password</span>
-      </label>
-      <input
+      <FormField
+        label='Confirm New Password'
         id="confirm_password"
         name="confirm_password"
         type="password"
@@ -125,6 +147,8 @@ export default function ChangePassword({ user, onPasswordChanged, onClose }) {
         required
         minLength={8}
       />
+
+
 
       {error && <p className="text-error text-sm">{error}</p>}
 

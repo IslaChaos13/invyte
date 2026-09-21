@@ -63,7 +63,7 @@ export function EditUser({ user, onUserUpdated, onClose }) {
 
   return (
     
-    <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+    <form onSubmit={handleSubmit} className="create-event-form">
       {isAdmin && (
         <FormField
           id='role'
@@ -129,7 +129,7 @@ export function EditUser({ user, onUserUpdated, onClose }) {
         placeholder="Phone #"
       />
 
-      {error && <p className="text-error text-sm text-center">{error}</p>}
+      {error && <p className="field-error" style={{ textAlign: 'center'}}>{error}</p>}
 
       <div className="modal-actions flex justify-center gap-4 mt-4">
         <button type="button" className="btn" onClick={onClose}>

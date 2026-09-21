@@ -38,6 +38,13 @@ router.put(
 )
 
 router.get(
+  '/hosts',
+  auth,
+  allowRoles('host', 'admin'),
+  userController.searchHosts
+)
+
+router.get(
   '/:id',
   auth,
   userController.getUserById

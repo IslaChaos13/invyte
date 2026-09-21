@@ -9,21 +9,28 @@ export default function LoginForm() {
 	const [email, setEmail] = useState("");
 	const [password, setPassword] = useState("");
 	const [error, setError] = useState("");
+	const [submitting, setSubmitting] = useState(false);
 	const { login } = useAuth();
 	const navigate = useNavigate();
 
 	const [searchParams] = useSearchParams();
-	const redirectTo = searchParams.get('redirect' || '/dashboard')
+	const rawRedirect = searchParams.get('redirect');
+
+	const redirectTo =
+		rawRedirect && rawRedirect.startsWith('/') && !rawRedirect.startsWith('//')
+			? rawRedirect
+			: null;
 
 	const handleSubmit = async (e) => {
 		e.preventDefault();
 
 		setError("");
+		setSubmitting(true);
 		try {
 			const data = await login(email, password);
 
-			if(redirectTo){
-				navigate(redirectTo)
+			if (redirectTo) {
+				navigate(redirectTo);
 				return;
 			}
 
@@ -32,10 +39,12 @@ export default function LoginForm() {
 			} else if (data.user.role === "host") {
 				navigate("/host/dashboard");
 			} else {
-				navigate("/me");
+				navigate("/users/:id");
 			}
 		} catch (err) {
 			setError(err.message);
+		} finally {
+			setSubmitting(false);
 		}
 	};
 
@@ -69,8 +78,8 @@ export default function LoginForm() {
 
 			/>
 
-			<button className="btn btn-primary w-full " type="submit">
-				Sign In
+			<button className="btn btn-primary w-full" type="submit" disabled={submitting}>
+				{submitting ? "Signing in..." : "Sign In"}
 			</button>
 		</form>
 	);

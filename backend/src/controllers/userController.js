@@ -13,6 +13,18 @@ async function getAllUsers(req, res, next) {
   }
 }
 
+async function searchHosts(req, res, next) {
+  try {
+    const users = await userRepository.searchHosts(req.query.search)
+
+    res.status(200).json({
+      users
+    })
+  } catch (error) {
+    next(error)
+  }
+}
+
 async function getUserById(req, res, next) {
   try {
     const user = await userRepository.findById(req.params.id)
@@ -245,6 +257,7 @@ async function updateDutyTitle(req, res, next) {
 
 module.exports = {
   getAllUsers,
+  searchHosts,
   getUserById,
   updateUser,
   updateDutyTitle,

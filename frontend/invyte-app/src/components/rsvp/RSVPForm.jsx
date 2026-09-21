@@ -96,7 +96,7 @@ export default function RSVPForm() {
         name: name.trim(),
         email: email.trim(),
         status: STATUS_OPT[status],
-        meal_preference: mealPreference || undefined
+        meal_preference: event?.has_meals ? (mealPreference || undefined) : undefined
       });
 
       if (status === 'yes') {
@@ -107,7 +107,7 @@ export default function RSVPForm() {
             name: guest.name.trim(),
             email: email.trim(),
             status: STATUS_OPT[status],
-            meal_preference: guest.mealPreference || undefined
+            meal_preference: event?.has_meals ? (guest.mealPreference || undefined) : undefined
           });
         }
       }
@@ -128,9 +128,9 @@ export default function RSVPForm() {
           <Link className="back-link" to={`/users/${user.id}`}>
 					‹ Back to Dashboard
 				</Link>
-          <h1 className='text-primary font-bold text-2xl'>Registration confirmed</h1>
+          <h1 className='text-primary font-bold text-2xl'>RSVP confirmed</h1>
           <p className='text-secondary font-semibold'>Confirmation Number: {confirmationNumber}</p>
-          <p>Keep this number for your RSVP.</p>
+          <p>Keep this number for your records.</p>
                 <button type='button' className='btn btn-outline btn-primary' onClick={()=>exportToIcs(event, `${event?.name || 'event'}.ics`)}>Download Calendar</button>
         </div>
       </div>
@@ -180,12 +180,14 @@ export default function RSVPForm() {
 
           {status === 'yes' && (
             <div>
-              <FormField
-                type="text"
-                value={mealPreference}
-                onChange={(e) => setMealPreference(e.target.value)}
-                placeholder="Meal Preference (optional)"
-              />
+              {event?.has_meals && (
+                <FormField
+                  type="text"
+                  value={mealPreference}
+                  onChange={(e) => setMealPreference(e.target.value)}
+                  placeholder="Meal Preference (optional)"
+                />
+              )}
 <div className='form-field'>
               <p>Are you bringing any guests?</p>
               <select value={hasGuests} onChange={(e) => setHasGuests(e.target.value)}>
@@ -204,13 +206,15 @@ export default function RSVPForm() {
                         placeholder="Guest's Name"
                         className='flex-1'
                       />
-                      <FormField
-                        type="text"
-                        value={g.mealPreference}
-                        onChange={(e) => updateGuest(i, 'mealPreference', e.target.value)}
-                        placeholder="Meal Preference (optional)"
-                        className='flex-1'
-                      />
+                      {event?.has_meals && (
+                        <FormField
+                          type="text"
+                          value={g.mealPreference}
+                          onChange={(e) => updateGuest(i, 'mealPreference', e.target.value)}
+                          placeholder="Meal Preference (optional)"
+                          className='flex-1'
+                        />
+                      )}
                       {guests.length > 1 && (
                         <button type='button' onClick={() => removeGuest(i)} className='edit-link shrink-0'>- Remove</button>
                       )}

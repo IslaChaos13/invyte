@@ -35,8 +35,12 @@ export default function Eventlookup() {
 
   return (
     <>
-      <form onSubmit={eLookup} className='flex-1 w-full flex flex-col items-center px-6 py-4 h-full'>
-        <h2 className='text-lg font-medium text-center text-primary p-4'>Find an Event</h2>
+      <form onSubmit={eLookup} className='panel flex-1 w-full flex flex-col items-center h-full'>
+        <div className='panel-header w-full justify-center'>
+          <h2 className='text-lg font-medium text-center text-base-content'>Find an Event</h2>
+        </div>
+        <div className='panel-divider w-full' />
+
         <FormField
           label='Event ID'
           id='event_id'
@@ -44,13 +48,13 @@ export default function Eventlookup() {
           value={event_id}
           onChange={(e) => setEvent_id(e.target.value)}
           placeholder='Enter the event id.'
-          className='input input-bordered w-full text-center'
-          wrapperClassName='w-full flex flex-col items-center'
+          className='text-center'
+          wrapperClassName='form-field w-full'
           labelClassName='text-center'
         />
 
         <button className='btn btn-primary w-full mt-auto' type='submit' disabled={loading}>
-          {loading ? 'Lookin up event...' : 'Find my Event'}
+          {loading ? 'Looking up event...' : 'Find my Event'}
         </button>
         {error && <p className='text-error text-sm text-center'>{error}</p>}
       </form>
@@ -58,29 +62,25 @@ export default function Eventlookup() {
       <Modal isOpen={!!eventResult} onClose={() => setEventResult(null)} title="EVENT FOUND!">
         {eventResult && (
           <>
-            <div className="stat">
-              <div className="text-info text-primary">Event Name</div>
-              <div className="text-sm text-center text-secondary">{eventResult.name}</div>
+            <div className='invitation-field'>
+              <span className='invitation-field-label'>Event Name</span>
+              <span className='invitation-field-value'>{eventResult.name}</span>
             </div>
-
-            <div className="stat">
-              <div className="text-info text-primary">Date</div>
-              <div className="text-sm text-center text-secondary">{formatDate(eventResult.event_date)}</div>
+            <div className='invitation-field'>
+              <span className='invitation-field-label'>Date</span>
+              <span className='invitation-field-value'>{formatDate(eventResult.event_date)}</span>
             </div>
-
-            <div className="stat">
-              <div className="text-info text-primary">Time</div>
-              <div className="text-sm text-center text-secondary">{formatTime(eventResult.start_time)}</div>
+            <div className='invitation-field'>
+              <span className='invitation-field-label'>Time</span>
+              <span className='invitation-field-value'>{formatTime(eventResult.start_time)}</span>
             </div>
-
-            <div className="stat">
-              <div className="text-info text-primary">Location</div>
-              <div className="text-sm text-center text-secondary">{eventResult.location}</div>
+            <div className='invitation-field'>
+              <span className='invitation-field-label'>Location</span>
+              <span className='invitation-field-value'>{eventResult.location}</span>
             </div>
-
-            <div className="stat">
-              <div className="text-info text-primary">Description</div>
-              <div className="text-sm text-center text-secondary">{eventResult.description}</div>
+            <div className='invitation-field'>
+              <span className='invitation-field-label'>Description</span>
+              <span className='invitation-field-value'>{eventResult.description}</span>
             </div>
 
             <button

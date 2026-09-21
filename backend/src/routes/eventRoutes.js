@@ -20,6 +20,11 @@ router.get(
 )
 
 router.get(
+  '/share/:shareCode',
+  eventController.getEventByShareCode
+)
+
+router.get(
   '/:id/summary',
   auth,
   allowRoles('host', 'admin'),
@@ -71,6 +76,26 @@ router.put(
   auth,
   allowRoles('host', 'admin'),
   eventController.regenerateShareCode
+)
+
+router.post(
+  '/:id/cohosts',
+  auth,
+  allowRoles('host', 'admin'),
+  eventController.addCohost
+)
+
+router.get(
+  '/:id/cohosts',
+  auth,
+  eventController.getCohosts
+)
+
+router.delete(
+  '/:id/cohosts/:userId',
+  auth,
+  allowRoles('host', 'admin'),
+  eventController.removeCohost
 )
 
 module.exports = router
