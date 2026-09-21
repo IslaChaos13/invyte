@@ -170,6 +170,14 @@ async function regenerateShareCode(req, res, next) {
 
 async function createEvent(req, res, next) {
   try {
+    const { invitees = [] } = req.body
+
+    if (!Array.isArray(invitees)) {
+      return res.status(400).json({
+        message: 'Invitees must be an array'
+      })
+    }
+
     const shareCode = crypto.randomUUID()
 
     const eventData = {
@@ -188,15 +196,36 @@ async function createEvent(req, res, next) {
     const [event] =
       await eventRepository.createEvent(eventData)
 
-    await auditRepository.createLog({
-      user_id: req.user.user_id,
-      event_id: event.id,
-      action: 'EVENT_CREATED',
-      details: `Created event ${event.name}`
-    })
+    const inviteLink =
+      `${process.env.FRONTEND_URL}/invite/${event.share_code}`
+
+    const failedInvites = []
+
+    for (const email of invitees) {
+      try {
+        await emailService.sendInviteEmail({
+          to: email,
+          eventName: event.name,
+          inviteLink
+        })
+      } catch (error) {
+        console.error(
+          `Failed to send invitation to ${email}:`,
+          error.message
+        )
+
+        failedInvites.push(email)
+      }
+    }
 
     res.status(201).json({
-      event
+      message: 'Event created successfully',
+      event,
+      invitations: {
+        requested: invitees.length,
+        sent: invitees.length - failedInvites.length,
+        failed: failedInvites
+      }
     })
   } catch (error) {
     next(error)
