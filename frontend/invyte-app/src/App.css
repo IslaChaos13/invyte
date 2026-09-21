@@ -1093,9 +1093,7 @@ html, body {
 	}
 }
 
-/* ============================================================================
-   EVENT FORM WITH PREVIEW — split-screen layout
-   ============================================================================ */
+/* ---------------EVENT FORM WITH PREVIEW — split-screen layout-------- */
 
 .event-form-with-preview {
 	display: flex;
@@ -1118,7 +1116,7 @@ html, body {
 
 .custom-input-row {
   display: flex;
-  align-items: flex-end; /* aligns button with input baseline, since FormField has a label above the input */
+  align-items: flex-end; 
   gap: var(--space-3);
   margin-top: var(--space-4);
 }
@@ -1130,9 +1128,7 @@ html, body {
 .custom-input-row .btn {
   flex-shrink: 0;
 }
-/* ============================================================================
-   INVITATION PREVIEW — formal invitation styling
-   ============================================================================ */
+/* ------------INVITATION PREVIEW — formal invitation styling---------------- */
 
 .invitation-preview {
 	flex: 1;

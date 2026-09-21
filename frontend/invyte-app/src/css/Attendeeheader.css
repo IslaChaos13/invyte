@@ -1,8 +1,3 @@
-/* ============================================================================
-   EVENT ATTENDEE LIST — header grid (stats | invitation preview | actions)
-   Append this to your main stylesheet, near the INVITATION PREVIEW section.
-   ============================================================================ */
-
 .attendee-header-grid {
 	display: grid;
 	grid-template-columns: 1fr 1.6fr 1fr;
