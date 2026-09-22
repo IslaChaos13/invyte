@@ -41,7 +41,7 @@ export function useEventAttendeeList(eventId) {
   };
 
   const inviteLink = event?.share_code
-    ? `${window.location.origin}/rsvp/${event.share_code}`
+    ? `${window.location.origin}/invite/${event.share_code}`
     : '';
 
   const handleCopyLink = async () => {

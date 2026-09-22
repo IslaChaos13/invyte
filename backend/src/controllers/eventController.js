@@ -170,33 +170,71 @@ async function regenerateShareCode(req, res, next) {
 
 async function createEvent(req, res, next) {
   try {
+    const { invitees = [] } = req.body
+
+    if (!Array.isArray(invitees)) {
+      return res.status(400).json({
+        message: 'Invitees must be an array'
+      })
+    }
+
+
     const shareCode = crypto.randomUUID()
 
-    const eventData = {
-      host_id: req.user.user_id,
-      name: req.body.name,
-      description: req.body.description,
-      event_date: req.body.event_date,
-      start_time: req.body.start_time,
-      end_time: req.body.end_time,
-      location: req.body.location,
-      capacity: req.body.capacity,
-      theme: req.body.theme,
-      share_code: shareCode
-    }
+   const eventData = {
+  host_id: req.user.user_id,
+  name: req.body.name,
+  description: req.body.description,
+  event_date: req.body.event_date,
+  start_time: req.body.start_time,
+  end_time: req.body.end_time,
+  location: req.body.location,
+  capacity: req.body.capacity,
+  theme: req.body.theme,
+  type: req.body.type,
+  meals: req.body.meals,
+  share_code: shareCode
+}
 
     const [event] =
       await eventRepository.createEvent(eventData)
 
-    await auditRepository.createLog({
-      user_id: req.user.user_id,
-      event_id: event.id,
-      action: 'EVENT_CREATED',
-      details: `Created event ${event.name}`
-    })
+    // await auditRepository.createLog({
+    //   user_id: req.user.user_id,
+    //   event_id: event.id,
+    //   action: 'EVENT_CREATED',
+    //   details: `Created event ${event.name}`
+    // })
 
+    const inviteLink =
+      `${process.env.FRONTEND_URL}/invite/${event.share_code}`
+
+    const failedInvites = []
+
+    for (const email of invitees) {
+      try {
+        await emailService.sendInviteEmail({
+          to: email,
+          eventName: event.name,
+          inviteLink
+        })
+      } catch (error) {
+        console.error(
+          `Failed to send invitation to ${email}:`,
+          error.message
+        )
+
+        failedInvites.push(email)
+      }
+    }
     res.status(201).json({
-      event
+      message: 'Event created successfully',
+      event,
+      invitations: {
+        requested: invitees.length,
+        sent: invitees.length - failedInvites.length,
+        failed: failedInvites
+      }
     })
   } catch (error) {
     next(error)
@@ -224,17 +262,18 @@ async function updateEvent(req, res, next) {
       })
     }
 
-    const changes = {
-      name: req.body.name,
-      description: req.body.description,
-      event_date: req.body.event_date,
-      start_time: req.body.start_time,
-      end_time: req.body.end_time,
-      location: req.body.location,
-      capacity: req.body.capacity,
-      theme: req.body.theme
-    }
-
+const changes = {
+  name: req.body.name,
+  description: req.body.description,
+  event_date: req.body.event_date,
+  start_time: req.body.start_time,
+  end_time: req.body.end_time,
+  location: req.body.location,
+  capacity: req.body.capacity,
+  theme: req.body.theme,
+  type: req.body.type,
+  meals: req.body.meals
+}
     const [updatedEvent] =
       await eventRepository.updateEvent(
         req.params.id,
