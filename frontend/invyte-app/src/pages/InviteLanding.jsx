@@ -3,7 +3,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import { BASE_URL } from "../api/auth";
 import { useAuth } from "../context/AuthContext";
 import { formatFormalDate, formatTime } from "../utils/dateTimeFormatters";
-import { eventThemes, DEFAULT_THEME_KEY } from "../components/events/eventThemes";
+import { resolveEventTheme } from "../components/events/eventThemes";
 
 export default function InviteLanding() {
 	const { shareCode } = useParams();
@@ -32,7 +32,7 @@ export default function InviteLanding() {
 
 				const data = await res.json();
 				setEvent(data.event);
-			} catch (err) {
+			} catch {
 				setError("This invitation link is not valid.");
 			} finally {
 				setLoading(false);
@@ -72,12 +72,10 @@ export default function InviteLanding() {
 	}
 
 	/* ------------- Formalizing the Invyte Landing Page ------------*/
-	const key = event.type?.toLowerCase();
-	const theme = eventThemes[key] || eventThemes[DEFAULT_THEME_KEY];
-	const displayLabel =
-		key === "other" && event.customType 
-			? event.customType
-			: theme.label;
+	const { theme, label: displayLabel } = resolveEventTheme({
+		theme: event.theme,
+		type: event.type,
+	});
 	const formalDate = formatFormalDate(event.event_date);
 	const formalStartTime = formatTime(event.start_time);
 	const formalEndTime = formatTime(event.end_time);
@@ -123,7 +121,7 @@ export default function InviteLanding() {
 					</div>
 				)}
 
-				{event.comments && <p className="invitation-comments">{event.comments}</p>}
+				{event.description && <p className="invitation-comments">{event.description}</p>}
 
 				{event.capacity && (
 					<p className="invitation-rsvp">
@@ -137,4 +135,4 @@ export default function InviteLanding() {
 			</div>
 		</div>
 	);
-}
+} 

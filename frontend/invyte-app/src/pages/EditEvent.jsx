@@ -5,6 +5,8 @@ import CohostPicker from "../components/events/CohostPicker";
 import AppLayout from "../layouts/AppLayout";
 import MultiSelectWithCustom from '../components/common/MultipleSelectCustom'
 import FormField from "../components/common/FormField";
+import { eventTypes } from "../components/events/eventTypes";
+import { themeKeyForType } from "../components/events/eventThemes";
 
 export default function EditEvent() {
 
@@ -24,6 +26,8 @@ export default function EditEvent() {
 
 	const [form, setForm] = useState({
 		name: "",
+		type: eventTypes[0],
+		customType: "",
 		description: "",
 		event_date: "",
 		start_time: "",
@@ -33,6 +37,7 @@ export default function EditEvent() {
 		share_code: "",
 		hasMeals: 'no',
 		meals: [],
+		attire: "",
 	});
 	const [cohosts, setCohosts] = useState([]);
 	const [loading, setLoading] = useState(true);
@@ -49,8 +54,12 @@ export default function EditEvent() {
 				});
 				if (!res.ok) throw new Error("Failed to load event");
 				const data = await res.json();
+				const savedType = data.event.type || "";
+				const isCustomType = savedType && !eventTypes.includes(savedType);
 				setForm({
 					name: data.event.name || "",
+					type: isCustomType ? "Other" : savedType || eventTypes[0],
+					customType: isCustomType ? savedType : "",
 					description: data.event.description || "",
 					event_date: String(data.event.event_date).slice(0, 10),
 					start_time: String(data.event.start_time).slice(0, 5),
@@ -62,6 +71,7 @@ export default function EditEvent() {
 					share_code: data.event.share_code || "",
 					hasMeals: data.event.has_meals ? 'yes' : 'no',
 					meals: data.event.meals || [],
+					attire: data.event.attire || "",
 				});
 			} catch (err) {
 				setError(err.message);
@@ -99,7 +109,7 @@ export default function EditEvent() {
 			});
 			if (!res.ok) throw new Error();
 			setCohosts([...cohosts, user]);
-		} catch (err) {
+		} catch {
 			setCohostError("Could not add that co-host.");
 		}
 	}
@@ -113,7 +123,7 @@ export default function EditEvent() {
 			);
 			if (!res.ok) throw new Error();
 			setCohosts(cohosts.filter((c) => c.id !== userId));
-		} catch (err) {
+		} catch {
 			setCohostError("Could not remove that co-host.");
 		}
 	}
@@ -128,18 +138,28 @@ export default function EditEvent() {
 				headers: { "Content-Type": "application/json" },
 				credentials: "include",
 				body: JSON.stringify({
-					...form,
+					name: form.name,
+					description: form.description,
+					event_date: form.event_date,
+					start_time: form.start_time,
+					end_time: form.end_time,
+					location: form.location,
+					capacity: form.capacity,
+					type: form.type === "Other" ? form.customType : form.type,
+					theme: themeKeyForType(form.type),
+					attire: form.attire,
 					has_meals: form.hasMeals === "yes",
 					meals: form.hasMeals === "yes" ? form.meals : [],
 				}),
 			});
-			if (!res.ok) throw new Error("Failed to update event");
+			const data = await res.json().catch(() => ({}));
+			if (!res.ok) throw new Error(data.message || "Failed to update event");
 			setSaved(true);
+			navigate('/host/dashboard');
 		} catch (err) {
 			setError(err.message);
 		} finally {
 			setSaving(false);
-			navigate('/host/dashboard')
 		}
 	}
 
@@ -171,6 +191,29 @@ export default function EditEvent() {
 							onChange={handleChange}
 						/>
 					</label>
+
+					<label className="form-field">
+						<span>Event Type</span>
+						<select name="type" value={form.type} onChange={handleChange}>
+							{eventTypes.map((type) => (
+								<option key={type} value={type}>
+									{type}
+								</option>
+							))}
+						</select>
+					</label>
+
+					{form.type === "Other" && (
+						<FormField
+							id="customType"
+							name="customType"
+							label="Custom Event Type"
+							type="text"
+							hint="e.g. Fundraiser"
+							value={form.customType}
+							onChange={handleChange}
+						/>
+					)}
 
 					<label className="form-field">
 						<span>Description / Additional Comments</span>
@@ -252,6 +295,16 @@ export default function EditEvent() {
 							selected={form.meals || []}
 							onChange={(updatedMeals) => setForm({ ...form, meals: updatedMeals })} />
 					)}
+
+					<label className="form-field">
+						<span>Recommended Attire</span>
+						<input
+							name="attire"
+							type="text"
+							value={form.attire}
+							onChange={handleChange}
+						/>
+					</label>
 
 					<label className="form-field">
 						<span>Co-Hosts</span>

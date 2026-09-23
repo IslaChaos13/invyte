@@ -24,6 +24,64 @@ async function canManageEvent(event, user) {
   return !!cohost
 }
 
+// Empty strings from form inputs are stored as null; undefined passes
+// through so partial updates leave the column alone.
+function blankToNull(value) {
+  if (typeof value === 'string' && value.trim() === '') {
+    return null
+  }
+
+  return value
+}
+
+function trimIfString(value) {
+  return typeof value === 'string' ? value.trim() : value
+}
+
+const REQUIRED_EVENT_FIELDS = {
+  name: 'Event title',
+  event_date: 'Date',
+  start_time: 'Start time',
+  location: 'Location',
+  capacity: 'Capacity'
+}
+
+// Returns an error message, or null when the fields are valid. With
+// `partial`, only fields present in the body are checked (for updates).
+function validateEventFields(body, { partial = false } = {}) {
+  const missingFields = Object.keys(REQUIRED_EVENT_FIELDS)
+    .filter((field) => !partial || body[field] !== undefined)
+    .filter((field) => blankToNull(body[field]) == null)
+    .map((field) => REQUIRED_EVENT_FIELDS[field])
+
+  if (missingFields.length > 0) {
+    return `Missing required fields: ${missingFields.join(', ')}`
+  }
+
+  if (body.capacity !== undefined) {
+    const capacity = Number(body.capacity)
+
+    if (!Number.isInteger(capacity) || capacity < 1) {
+      return 'Capacity must be a whole number of at least 1'
+    }
+  }
+
+  return null
+}
+
+// event_date comes back from pg as a Date at local midnight. Events with no
+// end time are treated as ending at the end of their day.
+function getEventEnd(event) {
+  const end = new Date(event.event_date)
+  const [hours, minutes, seconds = 0] = (event.end_time || '23:59:59')
+    .split(':')
+    .map(Number)
+
+  end.setHours(hours, minutes, seconds, 0)
+
+  return end
+}
+
 async function getAllEvents(req, res, next) {
   try {
     const events = await eventRepository.findAll()
@@ -109,9 +167,7 @@ async function getEventByShareCode(req, res, next) {
       })
     }
 
-    const eventEnd = new Date(
-      `${event.event_date}T${event.end_time}`
-    )
+    const eventEnd = getEventEnd(event)
 
     const now = new Date()
 
@@ -179,32 +235,43 @@ async function createEvent(req, res, next) {
     }
 
 
+    const validationError = validateEventFields(req.body)
+
+    if (validationError) {
+      return res.status(400).json({
+        message: validationError
+      })
+    }
+
     const shareCode = crypto.randomUUID()
+    const hasMeals = req.body.has_meals === true
 
    const eventData = {
   host_id: req.user.user_id,
-  name: req.body.name,
-  description: req.body.description,
+  name: trimIfString(req.body.name),
+  description: blankToNull(req.body.description),
   event_date: req.body.event_date,
   start_time: req.body.start_time,
-  end_time: req.body.end_time,
-  location: req.body.location,
-  capacity: req.body.capacity,
-  theme: req.body.theme,
-  type: req.body.type,
-  meals: req.body.meals,
+  end_time: blankToNull(req.body.end_time),
+  location: trimIfString(req.body.location),
+  capacity: Number(req.body.capacity),
+  theme: blankToNull(req.body.theme),
+  type: blankToNull(req.body.type),
+  attire: blankToNull(req.body.attire),
+  has_meals: hasMeals,
+  meals: hasMeals && Array.isArray(req.body.meals) ? req.body.meals : [],
   share_code: shareCode
 }
 
     const [event] =
       await eventRepository.createEvent(eventData)
 
-    // await auditRepository.createLog({
-    //   user_id: req.user.user_id,
-    //   event_id: event.id,
-    //   action: 'EVENT_CREATED',
-    //   details: `Created event ${event.name}`
-    // })
+    await auditRepository.createLog({
+      user_id: req.user.user_id,
+      event_id: event.id,
+      action: 'EVENT_CREATED',
+      details: `Created event ${event.name}`
+    })
 
     const inviteLink =
       `${process.env.FRONTEND_URL}/invite/${event.share_code}`
@@ -237,6 +304,7 @@ async function createEvent(req, res, next) {
       }
     })
   } catch (error) {
+
     next(error)
   }
 }
@@ -262,17 +330,34 @@ async function updateEvent(req, res, next) {
       })
     }
 
+    const validationError = validateEventFields(req.body, { partial: true })
+
+    if (validationError) {
+      return res.status(400).json({
+        message: validationError
+      })
+    }
+
+    // Fields left out of the request stay undefined, which Knex skips,
+    // so they keep their current values.
+    const hasMeals =
+      typeof req.body.has_meals === 'boolean' ? req.body.has_meals : undefined
+
 const changes = {
-  name: req.body.name,
-  description: req.body.description,
+  name: trimIfString(req.body.name),
+  description: blankToNull(req.body.description),
   event_date: req.body.event_date,
   start_time: req.body.start_time,
-  end_time: req.body.end_time,
-  location: req.body.location,
-  capacity: req.body.capacity,
-  theme: req.body.theme,
-  type: req.body.type,
-  meals: req.body.meals
+  end_time: blankToNull(req.body.end_time),
+  location: trimIfString(req.body.location),
+  capacity: req.body.capacity === undefined ? undefined : Number(req.body.capacity),
+  theme: blankToNull(req.body.theme),
+  type: blankToNull(req.body.type),
+  attire: blankToNull(req.body.attire),
+  has_meals: hasMeals,
+  meals: hasMeals === false
+    ? []
+    : Array.isArray(req.body.meals) ? req.body.meals : undefined
 }
     const [updatedEvent] =
       await eventRepository.updateEvent(
