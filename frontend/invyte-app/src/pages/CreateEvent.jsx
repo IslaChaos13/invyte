@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { eventTypes } from "../components/events/eventTypes";
+import { themeKeyForType } from "../components/events/eventThemes";
 import FormField from "../components/common/FormField";
 import MultiSelectWithCustom from "../components/common/MultipleSelectCustom";
 import CohostPicker from "../components/events/CohostPicker";
@@ -37,6 +38,7 @@ export default function CreateEvent({ form, onChange }) {
 	const [cohostError, setCohostError] = useState("");
 	const [createdEvent, setCreatedEvent] = useState(null);
 	const [inviteResults, setInviteResults] = useState([]);
+	const [skippedEmails, setSkippedEmails] = useState([]);
 	const [copied, setCopied] = useState(false);
 
 	function handleChange(e) {
@@ -85,11 +87,12 @@ export default function CreateEvent({ form, onChange }) {
 					attire: form.attire,
 					has_meals: form.hasMeals === "yes",
 					meals: form.hasMeals === "yes" ? form.meals : [],
+					theme: themeKeyForType(form.type),
 				}),
 			});
 
-			if (!res.ok) throw new Error("Failed to create event");
-			const data = await res.json();
+			const data = await res.json().catch(() => ({}));
+			if (!res.ok) throw new Error(data.message || "Failed to create event");
 			setCreatedEvent(data.event);
 
 			for (const cohost of cohosts) {
@@ -104,15 +107,21 @@ export default function CreateEvent({ form, onChange }) {
 						},
 					);
 					if (!cohostRes.ok) throw new Error();
-				} catch (err) {
+				} catch {
 					setCohostError("Event was created, but adding a co-host failed.");
 				}
 			}
 
-			const emails = invitees
+			const enteredEmails = invitees
 				.split(",")
 				.map((email) => email.trim())
-				.filter((email) => email && validateEmail(email));
+				.filter((email) => email);
+
+			const emails = enteredEmails.filter((email) => !validateEmail(email));
+			const invalidEmails = enteredEmails.filter((email) =>
+				validateEmail(email),
+			);
+			setSkippedEmails(invalidEmails);
 
 			const results = [];
 			for (const email of emails) {
@@ -127,7 +136,7 @@ export default function CreateEvent({ form, onChange }) {
 						},
 					);
 					results.push({ email, ok: inviteRes.ok });
-				} catch (err) {
+				} catch {
 					results.push({ email, ok: false });
 				}
 			}
@@ -168,6 +177,13 @@ export default function CreateEvent({ form, onChange }) {
 							{result.ok ? "Invitation sent" : "Invitation failed"}
 						</p>
 					))}
+
+					{skippedEmails.length > 0 && (
+						<p className="submit-note">
+							Skipped invalid email{skippedEmails.length > 1 ? "s" : ""}:{" "}
+							{skippedEmails.join(", ")}
+						</p>
+					)}
 
 					<button className="submit-btn" type="button" onClick={copyLink}>
 						{copied ? "Link Copied" : "Copy Link"}

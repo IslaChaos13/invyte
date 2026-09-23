@@ -39,7 +39,7 @@ export default function LoginForm() {
 			} else if (data.user.role === "host") {
 				navigate("/host/dashboard");
 			} else {
-				navigate("/users/:id");
+				navigate(`/users/${data.user.id}`);
 			}
 		} catch (err) {
 			setError(err.message);
