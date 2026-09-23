@@ -238,6 +238,7 @@ export default function HostDashboard() {
 					onClose={closeCalendar}
 					hostedEvents={hostingEvents}
 					rsvpEvents={rsvpEvents}
+					userId={user?.id}
 				/>
 
 			</div>
