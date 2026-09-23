@@ -2,6 +2,7 @@ const rsvpRepository = require('../repositories/rsvpRepository')
 const eventRepository = require('../repositories/eventRepository')
 const auditRepository = require('../repositories/auditRepository')
 const emailService = require('../email/emailService')
+const calendarService = require('../calendar/calendarService')
 
 const ALLOWED_STATUSES = ['confirmed', 'maybe', 'declined'] /*TJF*/
 
@@ -113,9 +114,7 @@ async function createRsvp(req, res, next) {
       }
     }
 
-    /*TJF END */
-
-
+    /* TJF END */
 
     const confirmationNumber =
       `INVYTE-${Date.now()}`
@@ -132,6 +131,8 @@ async function createRsvp(req, res, next) {
 
     const [rsvp] = await rsvpRepository.createRsvp(rsvpData)
 
+    const icsContent = await calendarService.generateIcs(event)
+
     await emailService.sendRsvpConfirmationEmail({
       to: rsvp.email,
       guestName: rsvp.name,
@@ -139,7 +140,8 @@ async function createRsvp(req, res, next) {
       eventDate: event.event_date,
       eventTime: event.start_time,
       location: event.location,
-      confirmationNumber: rsvp.confirmation_number
+      confirmationNumber: rsvp.confirmation_number,
+      icsContent
     })
 
     await auditRepository.createLog({

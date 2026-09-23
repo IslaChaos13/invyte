@@ -36,7 +36,8 @@ async function sendRsvpConfirmationEmail({
   eventDate,
   eventTime,
   location,
-  confirmationNumber
+  confirmationNumber,
+  icsContent
 }) {
   return transporter.sendMail({
     from: process.env.EMAIL_USER,
@@ -59,7 +60,15 @@ Please keep your confirmation number for your records.
 
 Thank you,
 Invyte
-    `
+    `,
+
+    attachments: [
+      {
+        filename: 'event.ics',
+        content: icsContent,
+        contentType: 'text/calendar'
+      }
+    ]
   })
 }
 
