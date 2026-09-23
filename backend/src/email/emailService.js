@@ -1,4 +1,4 @@
-require('dotenv').config({path: 'backend/.env'})
+require('dotenv').config({ path: 'backend/.env' })
 
 const nodemailer = require('nodemailer')
 
@@ -14,20 +14,41 @@ const transporter = nodemailer.createTransport({
 async function sendInviteEmail({
   to,
   eventName,
-  inviteLink
+  eventDate,
+  eventTime,
+  location,
+  inviteLink,
+  hostRank,
+  hostFirstName,
+  hostLastName,
+  hostEmail
 }) {
   return transporter.sendMail({
     from: process.env.EMAIL_USER,
     to,
     subject: `You're invited to ${eventName}`,
     text: `
-You're invited to ${eventName}.
+Dear Guest,
+
+${hostRank} ${hostFirstName} ${hostLastName} cordially invites you to
+${eventName} on ${eventDate} at ${eventTime} at ${location}.
 
 View your invitation here:
+
 ${inviteLink}
+
+If you have any questions or concerns, please contact the
+host:
+
+${hostFirstName} ${hostLastName}, ${hostEmail}
+
+Very respectfully,
+
+The Invyte Team
     `
   })
 }
+
 
 async function sendRsvpConfirmationEmail({
   to,
@@ -72,6 +93,47 @@ Invyte
   })
 }
 
+
+async function sendRsvpCancellationEmail({
+  to,
+  eventName,
+  eventDate,
+  eventTime,
+  location,
+  confirmationNumber
+}) {
+  return transporter.sendMail({
+    from: process.env.EMAIL_USER,
+    to,
+    subject: `RSVP Cancelled - ${eventName}`,
+    text: `
+Greetings.
+
+Your RSVP for ${eventName} has been cancelled. We're sorry
+you won't be able to join us.
+
+If your plans change, please submit a new RSVP.
+
+Event: ${eventName}
+
+Date: ${eventDate}
+
+Time: ${eventTime || 'TBD'}
+
+Location: ${location || 'TBD'}
+
+Confirmation Number:
+
+${confirmationNumber}
+
+Thank you,
+
+Invyte
+    `
+  })
+}
+
+
 async function sendPasswordResetEmail({
   to,
   resetLink
@@ -81,6 +143,8 @@ async function sendPasswordResetEmail({
     to,
     subject: 'Reset your Invyte password',
     text: `
+Greetings,
+
 You requested a password reset for your Invyte account.
 
 Reset your password here:
@@ -89,13 +153,18 @@ ${resetLink}
 
 This link will expire in 30 minutes.
 
-If you did not request this reset, you can ignore this email.
+If you did not request this reset, you can ignore this
+email.
+
+The Invyte Team
     `
   })
 }
 
+
 module.exports = {
   sendInviteEmail,
   sendRsvpConfirmationEmail,
+  sendRsvpCancellationEmail,
   sendPasswordResetEmail
 }
