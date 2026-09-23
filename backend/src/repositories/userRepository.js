@@ -93,6 +93,31 @@ function updatePassword(id, passwordHash) {
     })
 }
 
+function setPasswordResetToken(id, token, expires) {
+  return db('users')
+    .where({ id })
+    .update({
+      password_reset_token: token,
+      password_reset_expires: expires
+    })
+}
+
+function findByPasswordResetToken(token) {
+  return db('users')
+    .where({ password_reset_token: token })
+    .where('password_reset_expires', '>', new Date())
+    .first()
+}
+
+function clearPasswordResetToken(id) {
+  return db('users')
+    .where({ id })
+    .update({
+      password_reset_token: null,
+      password_reset_expires: null
+    })
+}
+
 module.exports = {
   findAll,
   findById,
@@ -101,5 +126,8 @@ module.exports = {
   createUser,
   updateUser,
   updatePassword,
-  deleteUser
+  deleteUser,
+  setPasswordResetToken,
+  findByPasswordResetToken,
+  clearPasswordResetToken
 }

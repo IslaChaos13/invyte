@@ -63,7 +63,30 @@ Invyte
   })
 }
 
+async function sendPasswordResetEmail({
+  to,
+  resetLink
+}) {
+  return transporter.sendMail({
+    from: process.env.EMAIL_USER,
+    to,
+    subject: 'Reset your Invyte password',
+    text: `
+You requested a password reset for your Invyte account.
+
+Reset your password here:
+
+${resetLink}
+
+This link will expire in 30 minutes.
+
+If you did not request this reset, you can ignore this email.
+    `
+  })
+}
+
 module.exports = {
   sendInviteEmail,
-  sendRsvpConfirmationEmail
+  sendRsvpConfirmationEmail,
+  sendPasswordResetEmail
 }
