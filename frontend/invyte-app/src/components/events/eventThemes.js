@@ -37,3 +37,20 @@ export const eventThemes = {
 }
 
 export const DEFAULT_THEME_KEY = 'meeting';
+
+export function themeKeyForType(type) {
+  return type?.toLowerCase().replace(/ /g, '_')
+}
+
+// Picks the theme from the saved theme key, falling back to the event type for
+// events created before themes were stored. "Other" events show their custom type.
+export function resolveEventTheme({ theme: themeKey, type, customType } = {}) {
+  const key = themeKey || themeKeyForType(type)
+  const theme = eventThemes[key] || eventThemes[DEFAULT_THEME_KEY]
+  const customLabel = customType || (type !== eventThemes.other.label ? type : '')
+
+  return {
+    theme,
+    label: key === 'other' && customLabel ? customLabel : theme.label
+  }
+}

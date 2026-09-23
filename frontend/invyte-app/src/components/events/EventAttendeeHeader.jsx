@@ -1,11 +1,9 @@
 import { Link } from 'react-router-dom';
 import { formatDate, formatTime } from '../../utils/dateTimeFormatters';
-import ThemeToggle from '../../layouts/Theme';
-import {eventThemes, DEFAULT_THEME_KEY} from '../../components/events/eventThemes'
+import { resolveEventTheme } from '../../components/events/eventThemes'
 
 export default function EventAttendeeHeader({
   event,
-  eventId,
   stats,
   filteredRsvps,
   inviteLink,
@@ -14,8 +12,7 @@ export default function EventAttendeeHeader({
   onEmailAttendees,
   onExportCsv,
 }) {
-  const key = event?.type?.toLowerCase()
-  const theme = eventThemes[key] || eventThemes[DEFAULT_THEME_KEY]
+  const { theme } = resolveEventTheme(event ?? {})
 
   return (
     <div className='attendee-header-grid'>
@@ -73,6 +70,12 @@ export default function EventAttendeeHeader({
             <span className='invitation-field-value'>{event?.description}</span>
           </div>
         </div>
+        {event?.has_meals && (
+          <div className='invitation-field'>
+            <span className='invitation-field-label'>Meal Options</span>
+            <span className='invitation-field-value'>{event?.meals?.length ? event.meals.join(',') : 'Yes'}</span>
+          </div>
+        )}
 
         <Link
           to={`/events/${event.id}/edit`}

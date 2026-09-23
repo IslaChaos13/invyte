@@ -53,6 +53,13 @@ export default function RSVPForm() {
     }
   }, [user]);
 
+  if (authLoading || !user){
+    return (
+      <div className='flex items-center justify-center min-h-screen w-full bg-base-200 p-4'>
+        <span className='loading loading-spinner loading-lg'/>
+      </div>
+    )
+  }
 
   const updateGuest = (i, field, value) => {
     const next = [...guests];
