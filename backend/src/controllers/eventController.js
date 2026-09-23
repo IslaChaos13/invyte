@@ -270,15 +270,24 @@ async function createEvent(req, res, next) {
     const inviteLink =
       `${process.env.FRONTEND_URL}/invite/${event.share_code}`
 
+    const host = await userRepository.findById(req.user.user_id)
+
     const failedInvites = []
 
     for (const email of invitees) {
       try {
         await emailService.sendInviteEmail({
-          to: email,
-          eventName: event.name,
-          inviteLink
-        })
+        to: email,
+        eventName: event.name,
+        eventDate: event.event_date,
+        eventTime: event.start_time,
+        location: event.location,
+        inviteLink,
+        hostRank: host.rank,
+        hostFirstName: host.first_name,
+        hostLastName: host.last_name,
+        hostEmail: host.email
+})
       } catch (error) {
         console.error(
           `Failed to send invitation to ${email}:`,
