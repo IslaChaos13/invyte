@@ -34,6 +34,11 @@ export default function EventAttendeeList() {
     sendingInvites,
     inviteResults,
     submitInviteEmails,
+    pendingDeleteEvent,
+    setPendingDeleteEvent,
+    deleteCountdown,
+    startDeleteCountdown,
+    cancelDeleteCountdown,
   } = useEventAttendeeList(eventId);
 
   const {
@@ -63,6 +68,7 @@ export default function EventAttendeeList() {
             onCopyLink={handleCopyLink}
             onEmailAttendees={handleEmailAttendees}
             onExportCsv={exportToCsv}
+            onRequestDelete={() => setPendingDeleteEvent(true)}
           />
 
           <div className='divider'></div>
@@ -167,6 +173,24 @@ export default function EventAttendeeList() {
       </Modal>
 
       <Modal
+        isOpen={pendingDeleteEvent}
+        onClose={() => setPendingDeleteEvent(false)}
+        title="Delete Event?"
+      >
+        <p className="text-center mb-4">
+          This will permanently delete this event and its associated RSVP information.
+        </p>
+        <div className="flex justify-center gap-2">
+          <button className="btn" onClick={() => setPendingDeleteEvent(false)}>
+            Keep Event
+          </button>
+          <button className="btn btn-error" onClick={startDeleteCountdown}>
+            Delete Event
+          </button>
+        </div>
+      </Modal>
+
+      <Modal
         isOpen={!!errorMessage}
         onClose={() => setErrorMessage(null)}
         title="Something went wrong"
@@ -214,6 +238,15 @@ export default function EventAttendeeList() {
           </button>
         </div>
       </Modal>
+
+      {deleteCountdown !== null && (
+        <div className="delete-undo-toast">
+          <span>Event will be deleted in {deleteCountdown} seconds</span>
+          <button type="button" className="btn btn-sm" onClick={cancelDeleteCountdown}>
+            Undo
+          </button>
+        </div>
+      )}
     </>
   );
 }

@@ -1,16 +1,21 @@
-import { useEffect, useState, useMemo } from 'react';
+import { useEffect, useState, useMemo, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useEvent } from '../../context/EventContext';
 import { cancelRsvpRequest } from '../rsvp/hostTools';
 import { BASE_URL } from '../../api/auth';
 import { validateEmail } from '../../utils/validation';
 
 export function useEventAttendeeList(eventId) {
+  const navigate = useNavigate();
   const { event, fetchEvent, eventRsvps, eventRsvpsLoading, eventRsvpsError, fetchEventRsvps } = useEvent();
 
   const [pendingCancel, setPendingCancel] = useState(null);
   const [cancellingRSVP, setCancellingRSVP] = useState(null);
   const [errorMessage, setErrorMessage] = useState(null);
   const [linkCopied, setLinkCopied] = useState(false);
+  const [pendingDeleteEvent, setPendingDeleteEvent] = useState(false);
+  const [deleteCountdown, setDeleteCountdown] = useState(null);
+  const deletedRef = useRef(false);
 
   const [inviteModalOpen, setInviteModalOpen] = useState(false);
   const [inviteEmailsInput, setInviteEmailsInput] = useState('');
@@ -39,6 +44,44 @@ export function useEventAttendeeList(eventId) {
       setCancellingRSVP(null);
     }
   };
+
+  const startDeleteCountdown = () => {
+    if (deleteCountdown !== null) return;
+    setPendingDeleteEvent(false);
+    deletedRef.current = false;
+    setDeleteCountdown(15);
+  };
+
+  const cancelDeleteCountdown = () => {
+    setDeleteCountdown(null);
+  };
+
+  useEffect(() => {
+    if (deleteCountdown === null) return;
+
+    if (deleteCountdown === 0) {
+      if (deletedRef.current) return;
+      deletedRef.current = true;
+
+      (async () => {
+        try {
+          const res = await fetch(`${BASE_URL}/events/${eventId}`, {
+            method: 'DELETE',
+            credentials: 'include',
+          });
+          if (!res.ok) throw new Error();
+          navigate('/host/dashboard');
+        } catch (err) {
+          setErrorMessage('Could not delete this event. Please try again.');
+        }
+      })();
+
+      return;
+    }
+
+    const timer = setTimeout(() => setDeleteCountdown((c) => c - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [deleteCountdown, eventId, navigate]);
 
   const inviteLink = event?.share_code
     ? `${window.location.origin}/invite/${event.share_code}`
@@ -126,5 +169,7 @@ export function useEventAttendeeList(eventId) {
     inviteModalOpen, closeInviteModal,
     inviteEmailsInput, setInviteEmailsInput,
     sendingInvites, inviteResults, submitInviteEmails,
+    pendingDeleteEvent, setPendingDeleteEvent,
+    deleteCountdown, startDeleteCountdown, cancelDeleteCountdown,
   };
 }

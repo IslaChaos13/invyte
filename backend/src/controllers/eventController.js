@@ -234,7 +234,6 @@ async function createEvent(req, res, next) {
       })
     }
 
-
     const validationError = validateEventFields(req.body)
 
     if (validationError) {
@@ -246,22 +245,24 @@ async function createEvent(req, res, next) {
     const shareCode = crypto.randomUUID()
     const hasMeals = req.body.has_meals === true
 
-   const eventData = {
-  host_id: req.user.user_id,
-  name: trimIfString(req.body.name),
-  description: blankToNull(req.body.description),
-  event_date: req.body.event_date,
-  start_time: req.body.start_time,
-  end_time: blankToNull(req.body.end_time),
-  location: trimIfString(req.body.location),
-  capacity: Number(req.body.capacity),
-  theme: blankToNull(req.body.theme),
-  type: blankToNull(req.body.type),
-  attire: blankToNull(req.body.attire),
-  has_meals: hasMeals,
-  meals: hasMeals && Array.isArray(req.body.meals) ? req.body.meals : [],
-  share_code: shareCode
-}
+    const eventData = {
+      host_id: req.user.user_id,
+      name: trimIfString(req.body.name),
+      description: blankToNull(req.body.description),
+      event_date: req.body.event_date,
+      start_time: req.body.start_time,
+      end_time: blankToNull(req.body.end_time),
+      location: trimIfString(req.body.location),
+      capacity: Number(req.body.capacity),
+      theme: blankToNull(req.body.theme),
+      type: blankToNull(req.body.type),
+      attire: blankToNull(req.body.attire),
+      has_meals: hasMeals,
+      meals: hasMeals && Array.isArray(req.body.meals)
+        ? req.body.meals
+        : [],
+      share_code: shareCode
+    }
 
     const [event] =
       await eventRepository.createEvent(eventData)
@@ -269,15 +270,24 @@ async function createEvent(req, res, next) {
     const inviteLink =
       `${process.env.FRONTEND_URL}/invite/${event.share_code}`
 
+    const host = await userRepository.findById(req.user.user_id)
+
     const failedInvites = []
 
     for (const email of invitees) {
       try {
         await emailService.sendInviteEmail({
-          to: email,
-          eventName: event.name,
-          inviteLink
-        })
+        to: email,
+        eventName: event.name,
+        eventDate: event.event_date,
+        eventTime: event.start_time,
+        location: event.location,
+        inviteLink,
+        hostRank: host.rank,
+        hostFirstName: host.first_name,
+        hostLastName: host.last_name,
+        hostEmail: host.email
+})
       } catch (error) {
         console.error(
           `Failed to send invitation to ${email}:`,
@@ -298,7 +308,6 @@ async function createEvent(req, res, next) {
       }
     })
   } catch (error) {
-
     next(error)
   }
 }
