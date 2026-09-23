@@ -288,27 +288,6 @@ async function createEvent(req, res, next) {
       }
     }
 
-    const inviteLink =
-      `${process.env.FRONTEND_URL}/invite/${event.share_code}`
-
-    const failedInvites = []
-
-    for (const email of invitees) {
-      try {
-        await emailService.sendInviteEmail({
-          to: email,
-          eventName: event.name,
-          inviteLink
-        })
-      } catch (error) {
-        console.error(
-          `Failed to send invitation to ${email}:`,
-          error.message
-        )
-
-        failedInvites.push(email)
-      }
-    }
     res.status(201).json({
       message: 'Event created successfully',
       event,
