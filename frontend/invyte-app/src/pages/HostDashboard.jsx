@@ -6,6 +6,7 @@ import { formatDate, formatTime } from "../utils/dateTimeFormatters";
 import other from '../assets/other.png'
 import AppLayout from "../layouts/AppLayout";
 import EventCalendar from "../components/events/EventCalendar";
+import HostRsvpInbox from "../components/rsvp/HostRsvpInbox";
 
 function matchesSearch(event, search) {
 	const query = search.trim().toLowerCase();
@@ -138,8 +139,6 @@ export default function HostDashboard() {
 	const [hostingLoading, setHostingLoading] = useState(true);
 	const [hostingError, setHostingError] = useState("");
 	const [rsvpEvents, setRsvpEvents] = useState([]);
-	const [rsvpLoading, setRsvpLoading] = useState(true);
-	const [rsvpError, setRsvpError] = useState("");
 	const [calendarOpen, setCalendarOpen] = useState(false);
 
 	useEffect(() => {
@@ -170,9 +169,7 @@ export default function HostDashboard() {
 				const data = await res.json();
 				setRsvpEvents(data.rsvps);
 			} catch (err) {
-				setRsvpError(err.message);
-			} finally {
-				setRsvpLoading(false);
+				console.error(err);
 			}
 		}
 		loadRsvps();
@@ -190,9 +187,6 @@ export default function HostDashboard() {
 	}
 
 	const filteredHosting = hostingEvents.filter((event) =>
-		matchesSearch(event, search),
-	);
-	const filteredRsvp = rsvpEvents.filter((event) =>
 		matchesSearch(event, search),
 	);
 
@@ -223,14 +217,7 @@ export default function HostDashboard() {
 
 			
 
-				<EventRolodex
-					title="RSVP"
-					events={filteredRsvp}
-					emptyText="No matching RSVP events"
-					loading={rsvpLoading}
-					error={rsvpError}
-					kind="rsvp"
-				/>
+				<HostRsvpInbox />
 				</div>
 
 				<EventCalendar

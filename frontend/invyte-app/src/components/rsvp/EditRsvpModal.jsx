@@ -10,7 +10,7 @@ export default function EditRsvpModal({ rsvp, isOpen, onClose, onSubmit }) {
 
   useEffect(() => {
     if (!rsvp) return;
-    setMealPreference(rsvp.meal_preference);
+    setMealPreference(rsvp.meal_preference ?? "");
     setStatus(rsvp.status);
 
   }, [rsvp]);
@@ -47,7 +47,7 @@ export default function EditRsvpModal({ rsvp, isOpen, onClose, onSubmit }) {
             label='Status'
             value={status}
             onChange={(e) => setStatus(e.target.value)}>
-            <option value="yes">Going</option>
+            <option value="confirmed">Going</option>
             <option value="maybe">Maybe</option>
           </FormField>
         </fieldset>
