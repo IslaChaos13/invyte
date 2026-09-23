@@ -4,9 +4,9 @@ import InvytePortal from '../pages/InvytePortal'
 import Register from '../pages/Register'
 import UserProfile from '../pages/UserProfile'
 import ForgotPassword from '../pages/ForgotPassword'
+import ResetPassword from '../pages/ResetPassword'
 import UserDashboard from '../pages/UserDashboard'
 import HostDashboard from '../pages/HostDashboard'
-// import CreateEvent from '../pages/CreateEvent'
 import EditEvent from '../pages/EditEvent'
 import RSVPForm from '../components/rsvp/RSVPForm'
 import { EventProvider } from '../context/EventContext'
@@ -22,6 +22,7 @@ function AppRoutes() {
       <Route path='/login' element={<InvytePortal />} />
       <Route path='/register' element={<Register />} />
       <Route path='/forgot-password' element={<ForgotPassword />} />
+      <Route path='/reset-password' element={<ResetPassword />} />
       
 
       <Route path='users/:id' element={<ProtectedRoute><UserProfile /></ProtectedRoute>} />

@@ -15,6 +15,8 @@ export default function UserDashboard() {
   const [showCreateAccount, setShowCreateAccount] = useState(false);
 
   const {
+    searchTerm,
+    setSearchTerm,
     selectedRole,
     setSelectedRole,
     roles,
@@ -85,7 +87,11 @@ export default function UserDashboard() {
         </div>
 
         <div className='divider'></div>
-        <UserListTable users={filteredUsers} onUserUpdate={handleUserUpdate} onUserDelete={handleUserDelete} />
+        <UserListTable
+          users={filteredUsers}
+          searchTerm={searchTerm}
+          onSearchChange={setSearchTerm}
+          onUserUpdate={handleUserUpdate} onUserDelete={handleUserDelete} />
 
       </div>
 

@@ -181,6 +181,7 @@ async function forgotPassword(req, res, next) {
       message: 'If an account exists, a password reset email has been sent'
     })
   } catch (error) {
+    console.error('[forgotPassword] failed:', error)
     next(error)
   }
 }
