@@ -1,5 +1,5 @@
 
-import { create, home, calendar, envelope, toolbox, admin } from '../assets/assetindex'
+import { create, home, calendar, admin } from '../assets/assetindex'
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
@@ -17,8 +17,6 @@ export default function SideBar({ role }) {
     { icon: home, label: 'Host HUB', path: '/host/dashboard', role: ['admin', 'host'] },
     { icon: create, label: 'Create', path: '/events/create-event' , role: ['admin','host'] },
     { icon: calendar, label: 'Calendar', path: '/host/dashboard?calendar=open', role: ['admin', 'host'] },
-    { icon: envelope, label: 'Envelope', role: ['admin', 'host'] },
-    { icon: toolbox, label: 'Toolbox', role: ['admin', 'host'] },
     { icon: admin, label: 'Admin', path: '/admin/users', role: ['admin'] }
   ]
 

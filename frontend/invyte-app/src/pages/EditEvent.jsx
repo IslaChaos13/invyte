@@ -4,6 +4,16 @@ import { BASE_URL } from "../api/auth";
 import CohostPicker from "../components/events/CohostPicker";
 import AppLayout from "../layouts/AppLayout";
 
+const timeOptions = Array.from({ length: 96 }, (_, i) => {
+	const hours24 = Math.floor(i / 4);
+	const minutes = (i % 4) * 15;
+	const value = `${String(hours24).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`;
+	const hours12 = hours24 % 12 === 0 ? 12 : hours24 % 12;
+	const ampm = hours24 < 12 ? "AM" : "PM";
+	const label = `${hours12}:${String(minutes).padStart(2, "0")} ${ampm}`;
+	return { value, label };
+});
+
 export default function EditEvent() {
 	const { eventId } = useParams();
 	const navigate = useNavigate();
@@ -172,22 +182,32 @@ export default function EditEvent() {
 
 					<label className="form-field">
 						<span>Time</span>
-						<input
+						<select
 							name="start_time"
-							type="time"
 							value={form.start_time}
 							onChange={handleChange}
-						/>
+						>
+							{timeOptions.map((opt) => (
+								<option key={opt.value} value={opt.value}>
+									{opt.label}
+								</option>
+							))}
+						</select>
 					</label>
 
 					<label className="form-field">
 						<span>End Time</span>
-						<input
+						<select
 							name="end_time"
-							type="time"
 							value={form.end_time}
 							onChange={handleChange}
-						/>
+						>
+							{timeOptions.map((opt) => (
+								<option key={opt.value} value={opt.value}>
+									{opt.label}
+								</option>
+							))}
+						</select>
 					</label>
 				</div>
 

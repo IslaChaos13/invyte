@@ -13,6 +13,7 @@ export default function EventAttendeeHeader({
   onCopyLink,
   onEmailAttendees,
   onExportCsv,
+  onRequestDelete,
 }) {
   const key = event?.type?.toLowerCase()
   const theme = eventThemes[key] || eventThemes[DEFAULT_THEME_KEY]
@@ -80,6 +81,13 @@ export default function EventAttendeeHeader({
         >
           Edit Event
         </Link>
+        <button
+          type='button'
+          onClick={onRequestDelete}
+          className='btn btn-error btn-sm invitation-edit-btn'
+        >
+          Delete Event
+        </button>
       </div>
 
       <div className='attendee-actions'>

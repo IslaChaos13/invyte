@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import Modal from "../common/Modal";
 
 function mergeEvents(hostedEvents, rsvpEvents) {
@@ -54,9 +55,18 @@ function sameDay(a, b) {
 	);
 }
 
-export default function EventCalendar({ isOpen, onClose, hostedEvents, rsvpEvents }) {
+function getInitials(name) {
+	return name
+		.split(" ")
+		.filter(Boolean)
+		.map((word) => word[0])
+		.join("")
+		.toUpperCase();
+}
+
+export default function EventCalendar({ isOpen, onClose, hostedEvents, rsvpEvents, userId }) {
+	const navigate = useNavigate();
 	const [monthDate, setMonthDate] = useState(new Date());
-	const [selectedEvent, setSelectedEvent] = useState(null);
 
 	const events = mergeEvents(hostedEvents, rsvpEvents);
 	const days = getMonthDays(monthDate);
@@ -72,6 +82,14 @@ export default function EventCalendar({ isOpen, onClose, hostedEvents, rsvpEvent
 
 	function nextMonth() {
 		setMonthDate(new Date(monthDate.getFullYear(), monthDate.getMonth() + 1, 1));
+	}
+
+	function openEvent(event) {
+		if (event.kind === "Hosted") {
+			navigate(`/events/${event.id}/attendees`);
+		} else {
+			navigate(`/users/${userId}`);
+		}
 	}
 
 	const monthLabel = monthDate.toLocaleDateString("en-US", {
@@ -103,14 +121,37 @@ export default function EventCalendar({ isOpen, onClose, hostedEvents, rsvpEvent
 								{day}
 							</div>
 						))}
-						{days.map((day, i) => (
-							<div
-								className={`calendar-day${day && eventsOnDay(day).length ? " calendar-day-has-event" : ""}`}
-								key={i}
-							>
-								{day && day.getDate()}
-							</div>
-						))}
+						{days.map((day, i) => {
+							if (!day) return <div className="calendar-day" key={i} />;
+
+							const dayEvents = eventsOnDay(day);
+							const visibleEvents = dayEvents.slice(0, 2);
+							const overflowCount = dayEvents.length - visibleEvents.length;
+
+							return (
+								<div
+									className={`calendar-day${dayEvents.length ? " calendar-day-has-event" : ""}`}
+									key={i}
+								>
+									<span className="calendar-day-number">{day.getDate()}</span>
+									{dayEvents.length > 0 && <span className="calendar-day-dot"></span>}
+									<div className="calendar-day-initials">
+										{visibleEvents.map((event) => (
+											<span
+												className="calendar-day-chip"
+												key={`${event.kind}-${event.id}`}
+												title={event.name}
+											>
+												{getInitials(event.name)}
+											</span>
+										))}
+										{overflowCount > 0 && (
+											<span className="calendar-day-chip">+{overflowCount}</span>
+										)}
+									</div>
+								</div>
+							);
+						})}
 					</div>
 				</div>
 
@@ -124,22 +165,12 @@ export default function EventCalendar({ isOpen, onClose, hostedEvents, rsvpEvent
 							type="button"
 							className="calendar-event-item"
 							key={`${event.kind}-${event.id}`}
-							onClick={() => setSelectedEvent(event)}
+							onClick={() => openEvent(event)}
 						>
 							<span className="calendar-event-label">{event.kind}</span>
 							<span>{event.name}</span>
 						</button>
 					))}
-
-					{selectedEvent && (
-						<div className="calendar-event-details">
-							<h3>{selectedEvent.name}</h3>
-							<p>{selectedEvent.date}</p>
-							<p>{selectedEvent.time}</p>
-							<p>{selectedEvent.location}</p>
-							<p>{selectedEvent.kind}</p>
-						</div>
-					)}
 				</div>
 			</div>
 		</Modal>
