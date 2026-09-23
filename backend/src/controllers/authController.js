@@ -141,7 +141,6 @@ function logout(req, res) {
 async function forgotPassword(req, res, next) {
   try {
     const { email } = req.body
-    console.log('[forgotPassword] request received for:', email)
 
     if (!email) {
       return res.status(400).json({
@@ -150,7 +149,6 @@ async function forgotPassword(req, res, next) {
     }
 
     const user = await userRepository.findByEmail(email)
-    console.log('[forgotPassword] user found:', !!user)
 
     // Don't reveal whether an account exists
     if (!user) {
@@ -174,11 +172,10 @@ async function forgotPassword(req, res, next) {
     const resetLink =
       `${process.env.FRONTEND_URL}/reset-password?token=${resetToken}`
 
-    const info = await emailService.sendPasswordResetEmail({
+    await emailService.sendPasswordResetEmail({
       to: user.email,
       resetLink
     })
-    console.log('[forgotPassword] email sent to:', user.email, 'response:', info.response)
 
     res.status(200).json({
       message: 'If an account exists, a password reset email has been sent'
