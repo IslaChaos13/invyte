@@ -4,6 +4,7 @@ import FormField from '../common/FormField'
 import Modal from '../common/Modal'
 import { other } from '../../assets/assetindex'
 import { useEvent } from '../../context/EventContext'
+import { statusLabel } from './rsvpStatus'
 
 
 export default function RSVPlookup() {
@@ -87,7 +88,7 @@ export default function RSVPlookup() {
           </div>
           <div className="invitation-field">
             <span className="invitation-field-label">Status </span>
-            <span className="invitation-field-value capitalize-first">{rsvp.status}</span>
+            <span className="invitation-field-value">{statusLabel(rsvp.status)}</span>
           </div>
           <div className="invitation-field">
             <span className="invitation-field-label">Event ID </span>

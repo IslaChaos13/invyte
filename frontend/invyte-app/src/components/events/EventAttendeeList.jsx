@@ -1,8 +1,10 @@
+import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { useEventAttendeeList } from './useEventAttendeeList';
 import { useFilteredRSVPStatus } from './useFilteredRSVPStatus';
 import { exportToCsv } from '../../utils/exportToCsv';
-import { formatDate } from '../../utils/dateTimeFormatters';
+import { formatDateTime } from '../../utils/dateTimeFormatters';
+import { statusLabel } from '../rsvp/rsvpStatus';
 import Modal from '../common/Modal';
 import EventAttendeeHeader from '../events/EventAttendeeHeader';
 import '../../css/Attendeeheader.css';
@@ -50,8 +52,33 @@ export default function EventAttendeeList() {
     filteredRsvps,
   } = useFilteredRSVPStatus(eventRsvps);
 
+  const [selectedIds, setSelectedIds] = useState(() => new Set());
+
   if (eventRsvpsLoading || !event) return <p>Loading attendees...</p>;
   if (eventRsvpsError) return <p>{eventRsvpsError}</p>;
+
+  const selectedRsvps = eventRsvps.filter((r) => selectedIds.has(r.id));
+  const allVisibleSelected =
+    filteredRsvps.length > 0 && filteredRsvps.every((r) => selectedIds.has(r.id));
+  const someVisibleSelected = filteredRsvps.some((r) => selectedIds.has(r.id));
+
+  const toggleRow = (id) => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const toggleAllVisible = () => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (allVisibleSelected) filteredRsvps.forEach((r) => next.delete(r.id));
+      else filteredRsvps.forEach((r) => next.add(r.id));
+      return next;
+    });
+  };
 
 
  return (
@@ -87,13 +114,33 @@ export default function EventAttendeeList() {
               value={selectedStatus}
               onChange={(e) => setSelectedStatus(e.target.value)}
             >
-              <option value='All'>All statuses</option>
+              <option value='All'>All statuses ({eventRsvps.length})</option>
               {STATUS_OPT.map((status) => (
                 <option key={status} value={status}>
-                  {status.charAt(0).toUpperCase() + status.slice(1)}
+                  {statusLabel(status)} ({stats[status]})
                 </option>
               ))}
             </select>
+
+            <button
+              type='button'
+              className='btn btn-outline btn-primary'
+              disabled={selectedRsvps.length === 0}
+              onClick={() =>
+                exportToCsv(selectedRsvps, `${event.name || 'event'}-selected-attendees.csv`)
+              }
+            >
+              Export selected ({selectedRsvps.length})
+            </button>
+            {selectedRsvps.length > 0 && (
+              <button
+                type='button'
+                className='btn btn-ghost'
+                onClick={() => setSelectedIds(new Set())}
+              >
+                Clear selection
+              </button>
+            )}
           </div>
 
           {!eventRsvps.length ? (
@@ -102,10 +149,24 @@ export default function EventAttendeeList() {
             <table className='table table-zebra'>
               <thead>
                 <tr>
+                  <th>
+                    <input
+                      type='checkbox'
+                      className='checkbox checkbox-sm'
+                      aria-label='Select all shown attendees'
+                      checked={allVisibleSelected}
+                      ref={(el) => {
+                        if (el) el.indeterminate = someVisibleSelected && !allVisibleSelected;
+                      }}
+                      onChange={toggleAllVisible}
+                      disabled={filteredRsvps.length === 0}
+                    />
+                  </th>
                   <th>Name</th>
                   <th>Email</th>
                   <th>Meal Preference</th>
                   <th>Status</th>
+                  <th>Response Date</th>
                   <th>Last Updated</th>
                   <th>Actions</th>
                 </tr>
@@ -113,18 +174,28 @@ export default function EventAttendeeList() {
               <tbody>
                 {filteredRsvps.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className='text-center text-base-content/60'>
+                    <td colSpan={8} className='text-center text-base-content/60'>
                       No matching RSVPs.
                     </td>
                   </tr>
                 ) : (
                   filteredRsvps.map((rsvp) => (
                     <tr key={rsvp.id}>
+                      <td>
+                        <input
+                          type='checkbox'
+                          className='checkbox checkbox-sm'
+                          aria-label={`Select ${rsvp.user_name ?? rsvp.name ?? rsvp.email}`}
+                          checked={selectedIds.has(rsvp.id)}
+                          onChange={() => toggleRow(rsvp.id)}
+                        />
+                      </td>
                       <td>{rsvp.user_name ?? rsvp.name ?? `User ${rsvp.user_id}`}</td>
                       <td>{rsvp.email}</td>
-                      <td>{rsvp.meal_preference ?? '-'}</td>
-                      <td className='capitalize-first'>{rsvp.status}</td>
-                      <td>{formatDate(rsvp.updated_at)}</td>
+                      <td>{rsvp.meal_preference ?? (event.has_meals ? 'Not selected' : '-')}</td>
+                      <td>{statusLabel(rsvp.status)}</td>
+                      <td>{formatDateTime(rsvp.created_at)}</td>
+                      <td>{formatDateTime(rsvp.updated_at)}</td>
                       <td>
                         <div className="dropdown dropdown-hover">
                           <div tabIndex={0} role="button" className="btn m-1">⋮</div>

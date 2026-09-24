@@ -4,7 +4,7 @@ import { formatDate, formatTime } from "../../utils/dateTimeFormatters";
 import EditRsvpModal from "./EditRsvpModal";
 import Modal from "../common/Modal";
 import { findConflicts } from "./rsvpConflicts";
-import { statusStyle } from "./rsvpStatus";
+import { statusLabel, statusStyle } from "./rsvpStatus";
 
 function matchesSearch(rsvp, search) {
 	const query = search.trim().toLowerCase();
@@ -146,7 +146,7 @@ export default function MyRsvps({ onRsvpsLoaded, selectedDate, onClearDateFilter
 											<p className="text-sm truncate">{rsvp.name}</p>
 										</div>
 										<span className={`text-xs rounded-full px-2 py-0.5 capitalize shrink-0 ${style.chip}`}>
-											{style.icon} {rsvp.status}
+											{style.icon} {statusLabel(rsvp.status)}
 										</span>
 									</div>
 									<p className="event-detail">
