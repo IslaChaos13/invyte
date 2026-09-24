@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import Modal from '../common/Modal';
 import FormField from '../common/FormField';
-import { STATUS_FILTERS } from './rsvpStatus';
+import { STATUS_FILTERS, statusLabel } from './rsvpStatus';
 
 export default function HostEditRsvpModal({ rsvp, isOpen, onClose, onSubmit }) {
   const [status, setStatus] = useState('confirmed');
@@ -35,9 +35,9 @@ export default function HostEditRsvpModal({ rsvp, isOpen, onClose, onSubmit }) {
     <Modal isOpen={isOpen} onClose={onClose} title={`Edit RSVP — ${rsvp.name}`}>
       <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
         <FormField id="host-rsvp-status" as="select" label="Status" value={status} onChange={(e) => setStatus(e.target.value)}>
-          <option value="confirmed">Confirmed</option>
-          <option value="maybe">Maybe</option>
-          <option value="declined">Declined</option>
+          {STATUS_FILTERS.map((s) => (
+            <option key={s} value={s}>{statusLabel(s)}</option>
+          ))}
         </FormField>
         <FormField id="host-rsvp-meal" label="Meal Preference" value={mealPreference} onChange={(e) => setMealPreference(e.target.value)} />
         {error && <p className="text-error text-sm">{error}</p>}

@@ -1,6 +1,18 @@
 // Statuses match the backend: confirmed, maybe, declined (plus cancelled, set by the cancel endpoint).
 export const STATUS_FILTERS = ['confirmed', 'maybe', 'declined'];
 
+// Display labels for the stored status values. Use statusLabel() everywhere a status is shown.
+export const STATUS_LABELS = {
+  confirmed: 'Going',
+  maybe: 'Maybe',
+  declined: "Can't go",
+  cancelled: 'Cancelled',
+};
+
+export function statusLabel(status) {
+  return STATUS_LABELS[status] ?? status;
+}
+
 export const STATUS_STYLES = {
   confirmed: { icon: '✓', chip: 'bg-success/20 text-success border border-success' },
   maybe: { icon: '?', chip: 'bg-warning/10 text-warning border border-dashed border-warning italic' },

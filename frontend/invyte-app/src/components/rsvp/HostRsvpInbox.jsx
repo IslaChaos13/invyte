@@ -3,7 +3,7 @@ import { formatDate, formatTime } from '../../utils/dateTimeFormatters';
 import Modal from '../common/Modal';
 import HostEditRsvpModal from './HostEditRsvpModal';
 import useHostRsvps from './useHostRsvps';
-import { STATUS_FILTERS, dayKey, parseLocalDate, statusStyle } from './rsvpStatus';
+import { STATUS_FILTERS, dayKey, parseLocalDate, statusLabel, statusStyle } from './rsvpStatus';
 
 function startsAt(rsvp) {
   const d = parseLocalDate(rsvp.event_date);
@@ -120,7 +120,7 @@ export default function HostRsvpInbox() {
               className={`btn btn-xs capitalize ${statusFilter === s ? 'btn-primary' : 'btn-ghost'}`}
               onClick={() => setStatusFilter(s)}
             >
-              {s}
+              {s === 'all' ? s : statusLabel(s)}
             </button>
           ))}
           <label className="flex items-center gap-1 text-xs ml-auto cursor-pointer">
@@ -154,7 +154,7 @@ export default function HostRsvpInbox() {
                       <p className="text-sm truncate">{rsvp.name}</p>
                     </div>
                     <span className={`text-xs rounded-full px-2 py-0.5 capitalize shrink-0 ${style.chip}`}>
-                      {style.icon} {rsvp.status}
+                      {style.icon} {statusLabel(rsvp.status)}
                     </span>
                   </div>
                   <p className="event-detail">

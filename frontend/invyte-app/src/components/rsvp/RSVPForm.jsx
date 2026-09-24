@@ -9,9 +9,9 @@ import { exportToIcs } from '../../utils/exportToIcs';
 
 
 const STATUS_OPT = {
-  yes: 'going',
+  yes: 'confirmed',
   maybe: 'maybe',
-  no: "can't go"
+  no: 'declined'
 };
 
 export default function RSVPForm() {

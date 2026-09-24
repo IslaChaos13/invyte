@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react';
 import { formatTime } from '../../utils/dateTimeFormatters';
 import Modal from '../common/Modal';
-import { statusStyle } from './rsvpStatus';
+import { statusLabel, statusStyle } from './rsvpStatus';
 
 const MONTH_NAMES = [
   'January', 'February', 'March', 'April', 'May', 'June',
@@ -243,7 +243,7 @@ export default function RsvpCalendar({ events = [], onSelectDate, selectedDate }
             {detailEvent.status && (
               <p className="event-detail">
                 <span className={`text-xs rounded-full px-2 py-0.5 capitalize ${statusStyle(detailEvent.status).chip}`}>
-                  {statusStyle(detailEvent.status).icon} {detailEvent.status}
+                  {statusStyle(detailEvent.status).icon} {statusLabel(detailEvent.status)}
                 </span>
               </p>
             )}

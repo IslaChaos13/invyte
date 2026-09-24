@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { formatDate, formatTime } from '../../utils/dateTimeFormatters';
+import { statusLabel } from '../rsvp/rsvpStatus';
 import { resolveEventTheme } from '../../components/events/eventThemes'
 
 export default function EventAttendeeHeader({
@@ -25,15 +26,15 @@ export default function EventAttendeeHeader({
           <span className='stat-value'>{stats.total}</span>
         </div>
         <div className='stat-card stat-card-confirmed'>
-          <span className='stat-label'>Confirmed</span>
+          <span className='stat-label'>{statusLabel('confirmed')}</span>
           <span className='stat-value'>{stats.confirmed}</span>
         </div>
         <div className='stat-card stat-card-maybe'>
-          <span className='stat-label'>Maybe</span>
+          <span className='stat-label'>{statusLabel('maybe')}</span>
           <span className='stat-value'>{stats.maybe}</span>
         </div>
         <div className='stat-card stat-card-declined'>
-          <span className='stat-label'>Not Going</span>
+          <span className='stat-label'>{statusLabel('declined')}</span>
           <span className='stat-value'>{stats.declined}</span>
         </div>
       </div>

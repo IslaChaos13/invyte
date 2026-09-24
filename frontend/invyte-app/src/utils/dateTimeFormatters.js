@@ -36,4 +36,15 @@ function getOrdinalSuffix(day) {
 }
 
 
-export { formatDate, formatTime, formatFormalDate}
+const formatDateTime = (isoString) =>
+  isoString
+    ? new Date(isoString).toLocaleString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit',
+      })
+    : '';
+
+export { formatDate, formatTime, formatFormalDate, formatDateTime }
