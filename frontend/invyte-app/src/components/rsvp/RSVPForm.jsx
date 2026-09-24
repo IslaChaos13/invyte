@@ -4,7 +4,6 @@ import FormField from '../common/FormField'
 import { useAuth } from '../../context/AuthContext'
 import { useEvent } from '../../context/EventContext'
 import { formatDate, formatTime } from '../../utils/dateTimeFormatters'
-import leftArrow from '../../assets/left-arrow.png';
 import { BASE_URL } from '../../api/auth';
 import { exportToIcs } from '../../utils/exportToIcs';
 
@@ -90,7 +89,7 @@ export default function RSVPForm() {
   const submit = async (e) => {
     e.preventDefault();
     setError('');
- console.log('user at submit time:', user);
+ 
     if (!name.trim() || !email.trim()) {
       setError('Name and email are required.');
       return;

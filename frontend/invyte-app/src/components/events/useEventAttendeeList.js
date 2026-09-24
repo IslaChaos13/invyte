@@ -113,7 +113,7 @@ export function useEventAttendeeList(eventId) {
     const emails = inviteEmailsInput
       .split(',')
       .map((email) => email.trim())
-      .filter((email) => email && validateEmail(email));
+      .filter((email) => email && !validateEmail(email));
 
     if (!emails.length) {
       setErrorMessage('Enter at least one valid email address.');
