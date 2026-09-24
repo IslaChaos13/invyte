@@ -85,8 +85,8 @@ export default function MyRsvps({ onRsvpsLoaded, selectedDate, onClearDateFilter
 		.filter((rsvp) => matchesSearch(rsvp, search))
 		.filter((rsvp) => matchesSelectedDate(rsvp, selectedDate));
 
-	const handleModalSubmit = (updates) => {
-		updateRsvp(editRsvp.id, updates);
+	const handleModalSubmit = async (updates) => {
+		await updateRsvp(editRsvp.id, updates);
 		setEditRsvp(null)
 	};
 

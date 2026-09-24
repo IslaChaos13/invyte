@@ -32,6 +32,8 @@ export default function useHostRsvps() {
             event_date: event.event_date,
             start_time: event.start_time,
             location: event.location,
+            has_meals: event.has_meals,
+            meals: event.meals,
           }));
         })
       );

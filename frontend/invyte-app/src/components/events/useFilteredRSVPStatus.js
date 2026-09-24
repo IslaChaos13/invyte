@@ -17,7 +17,10 @@ export function useFilteredRSVPStatus(rsvps) {
         fullName.includes(term) ||
         rsvp.email?.toLowerCase().includes(term);
 
-      const matchesStatus = selectedStatus === 'All' || rsvp.status === selectedStatus;
+      const matchesStatus = selectedStatus === 'All'
+        || rsvp.status === selectedStatus
+        // "Can't go" also covers cancelled RSVPs.
+        || (selectedStatus === 'declined' && rsvp.status === 'cancelled');
 
       return matchesSearch && matchesStatus;
     });
