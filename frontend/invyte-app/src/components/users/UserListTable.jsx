@@ -78,7 +78,7 @@ export default function UserListTable({ users, searchTerm, onSearchChange, onUse
                           type='button'
                           className='btn btn-sm btn-error'
                           disabled={deletingId === user.id}
-                          onClick={() => { console.log(user); requestDelete(user) }}
+                          onClick={() => { requestDelete(user) }}
                         >
                           {deletingId === user.id ? 'Deleting…' : 'Delete'}
                         </button>
