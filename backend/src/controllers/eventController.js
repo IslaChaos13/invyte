@@ -489,10 +489,19 @@ async function sendInvite(req, res, next) {
     const inviteLink =
       `${process.env.FRONTEND_URL}/invite/${event.share_code}`
 
+    const host = await userRepository.findById(event.host_id)
+
     await emailService.sendInviteEmail({
       to: email,
       eventName: event.name,
-      inviteLink
+      eventDate: event.event_date,
+      eventTime: event.start_time,
+      location: event.location,
+      inviteLink,
+      hostRank: host.rank,
+      hostFirstName: host.first_name,
+      hostLastName: host.last_name,
+      hostEmail: host.email
     })
 
     res.status(200).json({
