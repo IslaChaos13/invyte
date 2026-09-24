@@ -3,7 +3,7 @@ import {
 	NO_CAPACITY_LIMIT,
 	isUnlimitedCapacity,
 	validateCapacity,
-} from "./capacity";
+} from "../utils/capacity";
 
 describe("validateCapacity", () => {
 	it.each(["1", "25", " 40 "])("accepts %j", (value) => {
