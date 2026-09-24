@@ -875,6 +875,48 @@ html, body {
 	flex: 1;
 }
 
+/* Capacity limit: labels on line one, Yes / No and the number input on line two. */
+.form-field.capacity-row {
+	display: grid;
+	grid-template-columns: max-content max-content;
+	justify-content: start;
+	align-items: center;
+	gap: var(--space-2) var(--space-5);
+}
+
+.capacity-options {
+	display: flex;
+	align-items: center;
+	gap: var(--space-5);
+	height: 44px;
+}
+
+.capacity-options label {
+	display: flex;
+	align-items: center;
+	gap: var(--space-2);
+	font-weight: var(--font-weight-regular);
+}
+
+.capacity-options input[type="radio"] {
+	min-height: 0;
+	padding: 0;
+	margin: 0;
+	accent-color: var(--color-secondary);
+}
+
+.capacity-row input[type="number"] {
+	box-sizing: border-box;
+	height: 44px;
+	width: 160px;
+}
+
+@media (max-width: 480px) {
+	.form-field.capacity-row {
+		grid-template-columns: 1fr;
+	}
+}
+
 .form-field {
 	display: flex;
 	flex-direction: column;

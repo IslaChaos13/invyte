@@ -14,6 +14,7 @@ export default function EventFormWithPreview() {
 		start_time: "",
 		endTime: "",
 		location: "",
+		hasCapacity: "no",
 		capacity: "",
 		hasMeals: "",
 		meals: [],
