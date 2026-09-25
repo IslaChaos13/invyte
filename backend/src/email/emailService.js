@@ -49,6 +49,37 @@ The Invyte Team
   })
 }
 
+function formatEventDate(eventDate) {
+  if (!eventDate) return 'TBD'
+
+  const dateString =
+    typeof eventDate === 'string'
+      ? eventDate.slice(0, 10)
+      : eventDate.toISOString().slice(0, 10)
+
+  const [year, month, day] = dateString.split('-').map(Number)
+
+  const months = [
+    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+  ]
+
+  const weekdays = [
+    'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'
+  ]
+
+  const weekday = weekdays[
+    new Date(Date.UTC(year, month - 1, day)).getUTCDay()
+  ]
+
+  return `${weekday} ${months[month - 1]} ${day} ${year}`
+}
+
+function formatEventTime(eventTime) {
+  if (!eventTime) return 'TBD'
+
+  return eventTime.slice(0, 5)
+}
 
 async function sendRsvpConfirmationEmail({
   to,
@@ -70,8 +101,8 @@ Hello ${guestName},
 Your RSVP for ${eventName} has been confirmed.
 
 Event: ${eventName}
-Date: ${eventDate}
-Time: ${eventTime || 'TBD'}
+Date: ${formatEventDate(eventDate)}
+Time: ${formatEventTime(eventTime)}
 Location: ${location || 'TBD'}
 
 Confirmation Number:
@@ -116,9 +147,8 @@ If your plans change, please submit a new RSVP.
 
 Event: ${eventName}
 
-Date: ${eventDate}
-
-Time: ${eventTime || 'TBD'}
+Date: ${formatEventDate(eventDate)}
+Time: ${formatEventTime(eventTime) || 'TBD'}
 
 Location: ${location || 'TBD'}
 

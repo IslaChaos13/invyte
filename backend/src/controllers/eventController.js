@@ -138,16 +138,33 @@ async function getEventById(req, res, next) {
 
 async function getMyEvents(req, res, next) {
   try {
-    const events = await eventRepository.findByHostId(
-      req.user.user_id
+    const hostedEvents =
+      await eventRepository.findByHostId(req.user.user_id)
+
+    const cohostedEvents =
+      await eventRepository.findByCohostId(req.user.user_id)
+
+    const hostedWithHostInfo = await Promise.all(
+      hostedEvents.map(async (event) => ({
+        ...(await attachHostInfo(event)),
+        is_cohost: false
+      }))
     )
 
-    const enrichedEvents = await Promise.all(
-      events.map((event) => attachHostInfo(event))
+    const cohostedWithHostInfo = await Promise.all(
+      cohostedEvents.map(async (event) => ({
+        ...(await attachHostInfo(event)),
+        is_cohost: true
+      }))
     )
+
+    const events = [
+      ...hostedWithHostInfo,
+      ...cohostedWithHostInfo
+    ]
 
     res.status(200).json({
-      events: enrichedEvents
+      events
     })
   } catch (error) {
     next(error)

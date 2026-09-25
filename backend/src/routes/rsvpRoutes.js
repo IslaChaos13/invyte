@@ -15,7 +15,6 @@ router.get(
 router.get(
   '/event/:eventId',
   auth,
-  allowRoles('host', 'admin'),
   rsvpController.getRsvpsByEvent
 )
 
