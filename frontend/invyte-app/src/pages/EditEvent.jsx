@@ -188,7 +188,7 @@ export default function EditEvent() {
 			const data = await res.json().catch(() => ({}));
 			if (!res.ok) throw new Error(data.message || "Failed to update event");
 			setSaved(true);
-			navigate('/host/dashboard');
+			navigate(`/events/${eventId}/attendees`);
 		} catch (err) {
 			setError(err.message);
 		} finally {
