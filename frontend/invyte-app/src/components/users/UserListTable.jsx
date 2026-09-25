@@ -2,18 +2,16 @@ import { useState } from 'react';
 import FormField from '../common/FormField';
 import { EditUser } from './EditUser';
 import { useAuth } from '../../context/AuthContext';
-import { useFilteredUsers } from './useFilteredUsers';
 import { useDeleteUser } from './useDeleteUser';
 import ChangePassword from '../auth/ChangePassword';
 import Modal from '../common/Modal';
 
-export default function UserListTable({ users, onUserUpdate, onUserDelete }) {
+export default function UserListTable({ users, searchTerm, onSearchChange, onUserUpdate, onUserDelete }) {
   const { user: currentUser, updateUser } = useAuth();
   const isAdmin = currentUser?.role === 'admin';
 
   const [editingUser, setEditingUser] = useState(null);
   const [userPassword, setUserPassword] = useState(null);
-  const { searchTerm, setSearchTerm, filteredUsers } = useFilteredUsers(users);
   const { deletingId, deleteError, pendingDelete, requestDelete, cancelDelete, confirmDelete } = useDeleteUser(onUserDelete);
 
   return (
@@ -24,7 +22,7 @@ export default function UserListTable({ users, onUserUpdate, onUserDelete }) {
         type='text'
         value={searchTerm}
         placeholder='Search by name or email'
-        onChange={(e) => setSearchTerm(e.target.value)}
+        onChange={(e) => onSearchChange(e.target.value)}
       />
 
       {deleteError && <p className='text-error text-sm mt-2'>{deleteError}</p>}
@@ -42,14 +40,14 @@ export default function UserListTable({ users, onUserUpdate, onUserDelete }) {
             </tr>
           </thead>
           <tbody>
-            {filteredUsers.length === 0 ? (
+            {users.length === 0 ? (
               <tr>
                 <td colSpan={isAdmin ? 6 : 5} className='text-center text-base-content/60'>
                   No users found.
                 </td>
               </tr>
             ) : (
-              filteredUsers.map((user) => (
+              users.map((user) => (
                 <tr key={user.id}>
                   <td>{user.rank}</td>
                   <td>{user.first_name} {user.last_name}</td>
@@ -80,7 +78,7 @@ export default function UserListTable({ users, onUserUpdate, onUserDelete }) {
                           type='button'
                           className='btn btn-sm btn-error'
                           disabled={deletingId === user.id}
-                          onClick={() => { console.log(user); requestDelete(user) }}
+                          onClick={() => { requestDelete(user) }}
                         >
                           {deletingId === user.id ? 'Deleting…' : 'Delete'}
                         </button>

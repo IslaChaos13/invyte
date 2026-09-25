@@ -113,7 +113,7 @@ export function useEventAttendeeList(eventId) {
     const emails = inviteEmailsInput
       .split(',')
       .map((email) => email.trim())
-      .filter((email) => email && validateEmail(email));
+      .filter((email) => email && !validateEmail(email));
 
     if (!emails.length) {
       setErrorMessage('Enter at least one valid email address.');
@@ -148,14 +148,7 @@ export function useEventAttendeeList(eventId) {
   const stats = useMemo(() => {
     const counts = { confirmed: 0, maybe: 0, declined: 0 };
     eventRsvps.forEach((r) => {
-      const status = (r.status || '').toLowerCase();
-      if (status === 'confirmed' || status === 'going' || status === 'accepted') {
-        counts.confirmed++;
-      } else if (status === 'maybe' || status === 'tentative') {
-        counts.maybe++;
-      } else if (status === 'declined' || status === 'not going' || status === 'cancelled') {
-        counts.declined++;
-      }
+      if (r.status in counts) counts[r.status]++;
     });
     return { ...counts, total: eventRsvps.length };
   }, [eventRsvps]);

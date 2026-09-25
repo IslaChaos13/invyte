@@ -419,25 +419,6 @@ html, body {
 	color: var(--brand-ink);
 }
 
-.topbar-avatar {
-	width: 34px;
-	height: 34px;
-	border-radius: 50%;
-	background: var(--color-accent);
-	color: var(--color-accent-content);
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	font-size: var(--text-xs);
-	font-weight: var(--font-weight-semibold);
-	flex-shrink: 0;
-}
-
-.topbar-username {
-	font-size: var(--text-sm);
-	font-weight: var(--font-weight-semibold);
-	color: var(--brand-ink);
-}
 
 /* ---- Content area (offset for fixed sidebar/topbar) ---- */
 
@@ -892,6 +873,48 @@ html, body {
 
 .form-row .form-field {
 	flex: 1;
+}
+
+/* Capacity limit: labels on line one, Yes / No and the number input on line two. */
+.form-field.capacity-row {
+	display: grid;
+	grid-template-columns: max-content max-content;
+	justify-content: start;
+	align-items: center;
+	gap: var(--space-2) var(--space-5);
+}
+
+.capacity-options {
+	display: flex;
+	align-items: center;
+	gap: var(--space-5);
+	height: 44px;
+}
+
+.capacity-options label {
+	display: flex;
+	align-items: center;
+	gap: var(--space-2);
+	font-weight: var(--font-weight-regular);
+}
+
+.capacity-options input[type="radio"] {
+	min-height: 0;
+	padding: 0;
+	margin: 0;
+	accent-color: var(--color-secondary);
+}
+
+.capacity-row input[type="number"] {
+	box-sizing: border-box;
+	height: 44px;
+	width: 160px;
+}
+
+@media (max-width: 480px) {
+	.form-field.capacity-row {
+		grid-template-columns: 1fr;
+	}
 }
 
 .form-field {

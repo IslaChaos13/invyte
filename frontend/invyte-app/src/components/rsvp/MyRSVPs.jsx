@@ -1,15 +1,16 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useEvent } from "../../context/EventContext";
-import { formatDate } from "../../utils/dateTimeFormatters";
+import { formatDate, formatTime } from "../../utils/dateTimeFormatters";
 import EditRsvpModal from "./EditRsvpModal";
 import Modal from "../common/Modal";
+import { findConflicts } from "./rsvpConflicts";
+import { statusLabel, statusStyle } from "./rsvpStatus";
 
 function matchesSearch(rsvp, search) {
 	const query = search.trim().toLowerCase();
 	if (!query) return true;
-	return (
-		rsvp.event_name.toLowerCase().includes(query) ||
-		rsvp.location.toLowerCase().includes(query)
+	return [rsvp.event_name, rsvp.location, rsvp.name].some((field) =>
+		(field || "").toLowerCase().includes(query)
 	);
 }
 
@@ -52,6 +53,8 @@ export default function MyRsvps({ onRsvpsLoaded, selectedDate, onClearDateFilter
 		fetchRsvps()
 	}, [fetchRsvps]);
 
+	const conflicts = useMemo(() => findConflicts(rsvps), [rsvps]);
+
 	useEffect(() => {
 		if (!onRsvpsLoaded) return;
 		onRsvpsLoaded(
@@ -64,14 +67,19 @@ export default function MyRsvps({ onRsvpsLoaded, selectedDate, onClearDateFilter
 					}
 					return {
 						id: rsvp.id,
-						date: combined.toISOString(),
+						date: rsvp.event_date,
 						time: rsvp.start_time,
+						endTime: rsvp.end_time,
 						title: rsvp.event_name,
+						location: rsvp.location,
+						status: rsvp.status,
+						confirmationNumber: rsvp.confirmation_number,
+						conflictsWith: conflicts[rsvp.id] ?? [],
 					};
 				})
 				.filter(Boolean)
 		);
-	}, [rsvps, onRsvpsLoaded]);
+	}, [rsvps, conflicts, onRsvpsLoaded]);
 
 	const filteredRsvps = rsvps
 		.filter((rsvp) => matchesSearch(rsvp, search))
@@ -127,29 +135,38 @@ export default function MyRsvps({ onRsvpsLoaded, selectedDate, onClearDateFilter
 				{!rsvpsLoading && !rsvpsError && filteredRsvps.length === 0 ? (
 					<p className="empty-message">No RSVPs yet</p>
 				) : (
-					<div className="event-row">
-						{filteredRsvps.map((rsvp) => (
-							<div className="event-card" key={rsvp.id}>
-								<div className="event-image"></div>
-								<div className="event-info">
-									<h3>{rsvp.name}</h3>
-									<h1 className="event-name">{rsvp.event_name}</h1>
-									<p className="event-cohost">{rsvp.confirmation_number}</p>
-									<p className='event-detail'>Co-Host: {rsvp.cohost || 'No Cohost'}</p>
-									<p className="event-detail">{formatDate(rsvp.event_date)}</p>
+					<div className="h-[480px] overflow-y-auto flex flex-col gap-2 pr-1">
+						{filteredRsvps.map((rsvp) => {
+							const style = statusStyle(rsvp.status);
+							return (
+								<div key={rsvp.id} className="rounded-lg border border-base-300 p-3">
+									<div className="flex items-start justify-between gap-2">
+										<div className="min-w-0">
+											<p className="font-semibold truncate">{rsvp.event_name}</p>
+											<p className="text-sm truncate">{rsvp.name}</p>
+										</div>
+										<span className={`text-xs rounded-full px-2 py-0.5 capitalize shrink-0 ${style.chip}`}>
+											{style.icon} {statusLabel(rsvp.status)}
+										</span>
+									</div>
+									<p className="event-detail">
+										{formatDate(rsvp.event_date)}{rsvp.start_time ? ` · ${formatTime(rsvp.start_time)}` : ""}
+									</p>
 									<p className="event-detail">{rsvp.location}</p>
-									<p className="event-detail">Meal: {rsvp.meal_preference}</p>
-									<span className="status-pill capitalize-first">{rsvp.status}</span>
-									<div className='event-actions flex gap-2 mt-2'>
-									<button className='btn btn-sm' onClick={() => {
-										
-										setEditRsvp(rsvp);
-									}}>Edit RSVP</button>
-									<button className='btn btn-sm' onClick={() => setCancelTarget(rsvp)}>Cancel RSVP</button>
+									<p className="event-detail">Meal: {rsvp.meal_preference || "—"}</p>
+									<p className="event-detail">Confirmation #: {rsvp.confirmation_number}</p>
+									{conflicts[rsvp.id] && (
+										<p className="event-detail text-error">
+											⚠️ Conflicts with {conflicts[rsvp.id].map((c) => c.title).join(", ")}
+										</p>
+									)}
+									<div className="flex gap-2 mt-2">
+										<button className="btn btn-sm" onClick={() => setEditRsvp(rsvp)}>Edit RSVP</button>
+										<button className="btn btn-sm" onClick={() => setCancelTarget(rsvp)}>Cancel RSVP</button>
+									</div>
 								</div>
-								</div>
-							</div>
-						))}
+							);
+						})}
 					</div>
 				)}
 			</section>

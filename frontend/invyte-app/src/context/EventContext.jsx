@@ -66,6 +66,7 @@ export function EventProvider({ children }) {
           event_name: event?.name ?? 'Unknown event',
           event_date: event?.event_date ?? '',
           start_time: event?.start_time ?? '',
+          end_time: event?.end_time ?? '',
           location: event?.location ?? '',
 
 

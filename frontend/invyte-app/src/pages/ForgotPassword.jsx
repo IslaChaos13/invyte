@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { forgot, hero } from '../assets/assetindex'
 import FormField from '../components/common/FormField'
+import { BASE_URL } from '../api/auth'
 
 export default function ForgotPassword() {
   const [email, setEmail] = useState('');
@@ -22,7 +23,7 @@ export default function ForgotPassword() {
     setError('');
 
     try {
-      const response = await fetch('/api/auth/forgot-password', {
+      const response = await fetch(`${BASE_URL}/auth/forgot-password`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: email.trim() }),
@@ -35,7 +36,7 @@ export default function ForgotPassword() {
       setStatus('sent');
       nav('/', {
         state: {
-          message: `If an account exists for ${email}, we've sent a link to reset your password. It expires in 10 minutes. Don't forget to check your junk or spam folder.`,
+          message: `If an account exists for ${email}, we've sent a link to reset your password. It expires in 30 minutes. Don't forget to check your junk or spam folder.`,
         },
       });
     } catch (err) {

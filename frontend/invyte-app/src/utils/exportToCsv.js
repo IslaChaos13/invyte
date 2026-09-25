@@ -1,11 +1,14 @@
+import { statusLabel } from '../components/rsvp/rsvpStatus';
+
 export function exportToCsv(data, fileName = 'export.csv') {
-  const headers = ['Name', 'Email', 'Meal Preference', 'Status', 'Last Updated'];
+  const headers = ['Name', 'Email', 'Meal Preference', 'Status', 'Response Date', 'Last Updated'];
 
   const rows = data.map((rsvp) => [
     rsvp.user_name ?? rsvp.name ?? `User ${rsvp.user_id}`,
     rsvp.email,
     rsvp.meal_preference ?? '-',
-    rsvp.status,
+    statusLabel(rsvp.status),
+    rsvp.created_at,
     rsvp.updated_at,
   ]);
 

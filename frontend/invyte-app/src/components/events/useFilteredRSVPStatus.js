@@ -1,10 +1,11 @@
 import { useState, useMemo } from 'react';
+import { STATUS_FILTERS } from '../rsvp/rsvpStatus';
 
 export function useFilteredRSVPStatus(rsvps) {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedStatus, setSelectedStatus] = useState('All');
 
-  const STATUS_OPT = ['going', 'maybe', "can't go"];
+  const STATUS_OPT = STATUS_FILTERS;
 
   const filteredRsvps = useMemo(() => {
     const term = searchTerm.toLowerCase();
