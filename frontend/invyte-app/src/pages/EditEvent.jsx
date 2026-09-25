@@ -7,6 +7,11 @@ import MultiSelectWithCustom from '../components/common/MultipleSelectCustom'
 import FormField from "../components/common/FormField";
 import { eventTypes } from "../components/events/eventTypes";
 import { themeKeyForType } from "../components/events/eventThemes";
+import {
+	NO_CAPACITY_LIMIT,
+	isUnlimitedCapacity,
+	validateCapacity,
+} from "../utils/capacity";
 
 const timeOptions = Array.from({ length: 96 }, (_, i) => {
 	const hours24 = Math.floor(i / 4);
@@ -43,6 +48,7 @@ export default function EditEvent() {
 		start_time: "",
 		end_time: "",
 		location: "",
+		hasCapacity: "no",
 		capacity: "",
 		share_code: "",
 		hasMeals: 'no',
@@ -55,6 +61,8 @@ export default function EditEvent() {
 	const [saving, setSaving] = useState(false);
 	const [saved, setSaved] = useState(false);
 	const [cohostError, setCohostError] = useState("");
+	const [capacityError, setCapacityError] = useState("");
+	const hasCapacity = form.hasCapacity === "yes";
 
 	useEffect(() => {
 		async function loadEvent() {
@@ -77,7 +85,14 @@ export default function EditEvent() {
 						? String(data.event.end_time).slice(0, 5)
 						: "",
 					location: data.event.location || "",
-					capacity: data.event.capacity || "",
+					hasCapacity:
+						data.event.capacity && !isUnlimitedCapacity(data.event.capacity)
+							? "yes"
+							: "no",
+					capacity:
+						data.event.capacity && !isUnlimitedCapacity(data.event.capacity)
+							? String(data.event.capacity)
+							: "",
 					share_code: data.event.share_code || "",
 					hasMeals: data.event.has_meals ? 'yes' : 'no',
 					meals: data.event.meals || [],
@@ -106,6 +121,16 @@ export default function EditEvent() {
 
 	function handleChange(e) {
 		setForm({ ...form, [e.target.name]: e.target.value });
+	}
+
+	function handleCapacityChange(e) {
+		setCapacityError("");
+		setForm({ ...form, capacity: e.target.value });
+	}
+
+	function handleHasCapacityChange(e) {
+		setCapacityError("");
+		setForm({ ...form, hasCapacity: e.target.value, capacity: "" });
 	}
 
 	async function addCohost(user) {
@@ -140,6 +165,13 @@ export default function EditEvent() {
 
 	async function handleSubmit(e) {
 		e.preventDefault();
+		if (hasCapacity) {
+			const capacityMessage = validateCapacity(form.capacity);
+			if (capacityMessage) {
+				setCapacityError(capacityMessage);
+				return;
+			}
+		}
 		setSaving(true);
 		setError("");
 		try {
@@ -154,7 +186,7 @@ export default function EditEvent() {
 					start_time: form.start_time,
 					end_time: form.end_time,
 					location: form.location,
-					capacity: form.capacity,
+					capacity: hasCapacity ? Number(form.capacity) : NO_CAPACITY_LIMIT,
 					type: form.type === "Other" ? form.customType : form.type,
 					theme: themeKeyForType(form.type),
 					attire: form.attire,
@@ -191,7 +223,7 @@ export default function EditEvent() {
 					<h1>Edit Event</h1>
 				</header>
 
-				<form className="create-event-form" onSubmit={handleSubmit}>
+				<form className="create-event-form" onSubmit={handleSubmit} noValidate>
 					<label className="form-field">
 						<span>Event Title</span>
 						<input
@@ -286,16 +318,54 @@ export default function EditEvent() {
 						/>
 					</label>
 
-					<label className="form-field">
-						<span>Capacity</span>
-						<input
-							name="capacity"
-							type="number"
-							min="1"
-							value={form.capacity}
-							onChange={handleChange}
-						/>
-					</label>
+					<div className="form-field capacity-row">
+						<span id="capacity-question">Does this event have a capacity limit?</span>
+						{hasCapacity && <label htmlFor="capacity-input">Maximum capacity</label>}
+						<div
+							className="capacity-options"
+							role="radiogroup"
+							aria-labelledby="capacity-question"
+						>
+							<label>
+								<input
+									type="radio"
+									name="hasCapacity"
+									value="yes"
+									checked={hasCapacity}
+									onChange={handleHasCapacityChange}
+								/>{" "}
+								Yes
+							</label>
+							<label>
+								<input
+									type="radio"
+									name="hasCapacity"
+									value="no"
+									checked={!hasCapacity}
+									onChange={handleHasCapacityChange}
+								/>{" "}
+								No
+							</label>
+						</div>
+						{hasCapacity && (
+							<input
+								id="capacity-input"
+								name="capacity"
+								type="number"
+								min="1"
+								step="1"
+								value={form.capacity}
+								onChange={handleCapacityChange}
+								aria-invalid={capacityError ? "true" : undefined}
+							/>
+						)}
+					</div>
+
+					{capacityError && (
+						<p className="submit-note" role="alert">
+							{capacityError}
+						</p>
+					)}
 
 					<FormField
 						label='Are there meal options for this event?'

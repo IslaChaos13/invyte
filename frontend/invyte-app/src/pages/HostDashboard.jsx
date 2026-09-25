@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { BASE_URL } from "../api/auth";
 import { useAuth } from '../context/AuthContext'
 import { formatDate, formatTime } from "../utils/dateTimeFormatters";
+import { isUnlimitedCapacity } from "../utils/capacity";
 import other from '../assets/other.png'
 import AppLayout from "../layouts/AppLayout";
 import EventCalendar from "../components/events/EventCalendar";
@@ -81,7 +82,9 @@ function EventRolodex({ title, events, emptyText, loading, error, kind }) {
 											{formatDate(event.event_date)} · {formatTime(event.start_time)}
 										</p>
 										<p className="event-detail">{event.location}</p>
-										<p className="event-detail">Capacity: {event.capacity}</p>
+										{!isUnlimitedCapacity(event.capacity) && (
+											<p className="event-detail">Capacity: {event.capacity}</p>
+										)}
 										{/* <Link className="edit-link" to={`/events/${event.id}/edit`}>
 											Edit
 										</Link> */}

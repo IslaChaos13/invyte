@@ -7,6 +7,7 @@ import MultiSelectWithCustom from "../components/common/MultipleSelectCustom";
 import CohostPicker from "../components/events/CohostPicker";
 import { BASE_URL } from "../api/auth";
 import { validateEmail } from "../utils/validation";
+import { NO_CAPACITY_LIMIT, validateCapacity } from "../utils/capacity";
 import AppLayout from '../layouts/AppLayout'
 
 const mealOptions = [
@@ -40,9 +41,21 @@ export default function CreateEvent({ form, onChange }) {
 	const [inviteResults, setInviteResults] = useState([]);
 	const [skippedEmails, setSkippedEmails] = useState([]);
 	const [copied, setCopied] = useState(false);
+	const [capacityError, setCapacityError] = useState("");
+	const hasCapacity = form.hasCapacity === "yes";
 
 	function handleChange(e) {
 		onChange({ ...form, [e.target.name]: e.target.value });
+	}
+
+	function handleCapacityChange(e) {
+		setCapacityError("");
+		onChange({ ...form, capacity: e.target.value });
+	}
+
+	function handleHasCapacityChange(e) {
+		setCapacityError("");
+		onChange({ ...form, hasCapacity: e.target.value, capacity: "" });
 	}
 
 	function addCohost(user) {
@@ -66,6 +79,13 @@ export default function CreateEvent({ form, onChange }) {
 
 	async function handleSubmit(e) {
 		e.preventDefault();
+		if (hasCapacity) {
+			const capacityMessage = validateCapacity(form.capacity);
+			if (capacityMessage) {
+				setCapacityError(capacityMessage);
+				return;
+			}
+		}
 		setSubmitting(true);
 		setError("");
 		setCohostError("");
@@ -82,7 +102,7 @@ export default function CreateEvent({ form, onChange }) {
 					start_time: form.start_time,
 					end_time: form.endTime,
 					location: form.location,
-					capacity: form.capacity,
+					capacity: hasCapacity ? Number(form.capacity) : NO_CAPACITY_LIMIT,
 					type: form.type === "Other" ? form.customType : form.type,
 					attire: form.attire,
 					has_meals: form.hasMeals === "yes",
@@ -205,7 +225,7 @@ export default function CreateEvent({ form, onChange }) {
 						<h1>Create Event</h1>
 					</header>
 
-					<form className="create-event-form" onSubmit={handleSubmit}>
+					<form className="create-event-form" onSubmit={handleSubmit} noValidate>
 						<label className="form-field">
 							<span>Event Title</span>
 							<input
@@ -291,16 +311,54 @@ export default function CreateEvent({ form, onChange }) {
 							/>
 						</label>
 
-						<label className="form-field">
-							<span>Capacity</span>
-							<input
-								name="capacity"
-								type="number"
-								min="1"
-								value={form.capacity}
-								onChange={handleChange}
-							/>
-						</label>
+						<div className="form-field capacity-row">
+							<span id="capacity-question">Does this event have a capacity limit?</span>
+							{hasCapacity && <label htmlFor="capacity-input">Maximum capacity</label>}
+							<div
+								className="capacity-options"
+								role="radiogroup"
+								aria-labelledby="capacity-question"
+							>
+								<label>
+									<input
+										type="radio"
+										name="hasCapacity"
+										value="yes"
+										checked={hasCapacity}
+										onChange={handleHasCapacityChange}
+									/>{" "}
+									Yes
+								</label>
+								<label>
+									<input
+										type="radio"
+										name="hasCapacity"
+										value="no"
+										checked={!hasCapacity}
+										onChange={handleHasCapacityChange}
+									/>{" "}
+									No
+								</label>
+							</div>
+							{hasCapacity && (
+								<input
+									id="capacity-input"
+									name="capacity"
+									type="number"
+									min="1"
+									step="1"
+									value={form.capacity}
+									onChange={handleCapacityChange}
+									aria-invalid={capacityError ? "true" : undefined}
+								/>
+							)}
+						</div>
+
+						{capacityError && (
+							<p className="submit-note" role="alert">
+								{capacityError}
+							</p>
+						)}
 
 						<FormField
 							label="Are there meal options for this event?"

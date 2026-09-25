@@ -57,7 +57,7 @@ export default function EventPreview({ form, host }) {
 					<p className="invitation-comments">{form.comments}</p>
 				)}
 
-				{form.capacity && (
+				{form.hasCapacity !== "no" && form.capacity && (
 					<p className="invitation-rsvp">
 						Kindly RSVP — {form.capacity} seats available
 					</p>
