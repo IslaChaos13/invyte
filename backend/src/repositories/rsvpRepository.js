@@ -59,7 +59,10 @@ function createRsvp(rsvpData) {
 function updateRsvp(id, changes) {
   return db('rsvps')
     .where({ id })
-    .update(changes)
+    .update({
+      ...changes,
+      updated_at: db.fn.now()
+    })
     .returning('*')
 }
 

@@ -3,6 +3,7 @@ const eventRepository = require('../repositories/eventRepository')
 const auditRepository = require('../repositories/auditRepository')
 const emailService = require('../email/emailService')
 const calendarService = require('../calendar/calendarService')
+const { canManageEvent } = require('./eventController')
 
 const ALLOWED_STATUSES = ['confirmed', 'maybe', 'declined'] /*TJF*/
 
@@ -23,7 +24,8 @@ async function getMyRsvps(req, res, next) {
 
 async function getRsvpsByEvent(req, res, next) {
   try {
-    const event = await eventRepository.findById(req.params.eventId)
+    const event =
+      await eventRepository.findById(req.params.eventId)
 
     if (!event) {
       return res.status(404).json({
@@ -31,18 +33,17 @@ async function getRsvpsByEvent(req, res, next) {
       })
     }
 
-    if (
-      event.host_id !== req.user.user_id &&
-      req.user.role !== 'admin'
-    ) {
+    const canManage =
+      await canManageEvent(event, req.user)
+
+    if (!canManage) {
       return res.status(403).json({
         message: 'You do not have permission to view these RSVPs'
       })
     }
 
-    const rsvps = await rsvpRepository.findByEventId(
-      req.params.eventId
-    )
+    const rsvps =
+      await rsvpRepository.findByEventId(req.params.eventId)
 
     res.status(200).json({
       rsvps
@@ -169,6 +170,20 @@ async function updateRsvp(req, res, next) {
       })
     }
 
+    const event = await eventRepository.findById(existingRsvp.event_id)
+
+    const isOwner =
+      existingRsvp.user_id === req.user.user_id
+
+    const canManage =
+      await canManageEvent(event, req.user)
+
+    if (!isOwner && !canManage) {
+      return res.status(403).json({
+        message: 'You do not have permission to change this RSVP'
+      })
+    }
+
     const changes = {
       name: req.body.name,
       email: req.body.email,
@@ -206,6 +221,20 @@ async function cancelRsvp(req, res, next) {
       })
     }
 
+    const event = await eventRepository.findById(existingRsvp.event_id)
+
+    const isOwner =
+      existingRsvp.user_id === req.user.user_id
+
+    const canManage =
+      await canManageEvent(event, req.user)
+
+    if (!isOwner && !canManage) {
+      return res.status(403).json({
+        message: 'You do not have permission to change this RSVP'
+      })
+    }
+
     const [rsvp] = await rsvpRepository.updateRsvp(
       req.params.id,
       {
@@ -234,5 +263,6 @@ module.exports = {
   getRsvpByConfirmation,
   createRsvp,
   updateRsvp,
-  cancelRsvp
+  cancelRsvp,
+  canManageEvent
 }

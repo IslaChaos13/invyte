@@ -42,6 +42,13 @@ function deleteEvent(id) {
     .del()
 }
 
+function findByCohostId(userId) {
+  return db('events')
+    .join('event_cohosts', 'events.id', 'event_cohosts.event_id')
+    .where('event_cohosts.user_id', userId)
+    .select('events.*')
+}
+
 module.exports = {
   findAll,
   findById,
@@ -49,5 +56,6 @@ module.exports = {
   findByShareCode,
   createEvent,
   updateEvent,
-  deleteEvent
+  deleteEvent,
+  findByCohostId
 }
