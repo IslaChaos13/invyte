@@ -4,6 +4,7 @@ import { eventTypes } from "../components/events/eventTypes";
 import { themeKeyForType } from "../components/events/eventThemes";
 import FormField from "../components/common/FormField";
 import MultiSelectWithCustom from "../components/common/MultipleSelectCustom";
+import TimeSelect from "../components/common/TimeSelect";
 import CohostPicker from "../components/events/CohostPicker";
 import { BASE_URL } from "../api/auth";
 import { validateEmail } from "../utils/validation";
@@ -20,16 +21,6 @@ const mealOptions = [
 	"Snacks",
 	"Continental Breakfast",
 ];
-
-const timeOptions = Array.from({ length: 96 }, (_, i) => {
-	const hours24 = Math.floor(i / 4);
-	const minutes = (i % 4) * 15;
-	const value = `${String(hours24).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`;
-	const hours12 = hours24 % 12 === 0 ? 12 : hours24 % 12;
-	const ampm = hours24 < 12 ? "AM" : "PM";
-	const label = `${hours12}:${String(minutes).padStart(2, "0")} ${ampm}`;
-	return { value, label };
-});
 
 export default function CreateEvent({ form, onChange }) {
 	const [invitees, setInvitees] = useState("");
@@ -272,32 +263,20 @@ export default function CreateEvent({ form, onChange }) {
 
 							<label className="form-field">
 								<span>Start Time</span>
-								<select
+								<TimeSelect
 									name="start_time"
 									value={form.start_time}
 									onChange={handleChange}
-								>
-									{timeOptions.map((opt) => (
-										<option key={opt.value} value={opt.value}>
-											{opt.label}
-										</option>
-									))}
-								</select>
+								/>
 							</label>
 
 							<label className="form-field">
 								<span>End Time</span>
-								<select
+								<TimeSelect
 									name="endTime"
 									value={form.endTime}
 									onChange={handleChange}
-								>
-									{timeOptions.map((opt) => (
-										<option key={opt.value} value={opt.value}>
-											{opt.label}
-										</option>
-									))}
-								</select>
+								/>
 							</label>
 						</div>
 

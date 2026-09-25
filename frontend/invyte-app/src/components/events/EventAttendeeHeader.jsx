@@ -79,19 +79,21 @@ export default function EventAttendeeHeader({
           </div>
         )}
 
-        <Link
-          to={`/events/${event.id}/edit`}
-          className='btn btn-primary btn-sm invitation-edit-btn'
-        >
-          Edit Event
-        </Link>
-        <button
-          type='button'
-          onClick={onRequestDelete}
-          className='btn btn-error btn-sm invitation-edit-btn'
-        >
-          Delete Event
-        </button>
+        <div className='invitation-action-row'>
+          <Link
+            to={`/events/${event.id}/edit`}
+            className='btn btn-primary btn-sm invitation-edit-btn'
+          >
+            Edit Event
+          </Link>
+          <button
+            type='button'
+            onClick={onRequestDelete}
+            className='btn btn-error btn-sm invitation-edit-btn'
+          >
+            Delete Event
+          </button>
+        </div>
       </div>
 
       <div className='attendee-actions'>
