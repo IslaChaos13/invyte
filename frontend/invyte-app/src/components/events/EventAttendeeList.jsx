@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, Link } from 'react-router-dom';
 import { useEventAttendeeList } from './useEventAttendeeList';
 import { useFilteredRSVPStatus } from './useFilteredRSVPStatus';
 import { exportToCsv } from '../../utils/exportToCsv';
@@ -89,6 +89,11 @@ export default function EventAttendeeList() {
     <>
       <AppLayout showSidebar={true}>
         <div className='container mx-auto px-6'>
+          <div className='attendee-back'>
+            <Link className='back-link' to='/host/dashboard'>
+              ‹ Back to Dashboard
+            </Link>
+          </div>
           <EventAttendeeHeader
             event={event}
             eventId={eventId}
