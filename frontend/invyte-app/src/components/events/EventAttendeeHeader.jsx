@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { formatDate, formatTime } from '../../utils/dateTimeFormatters';
 import { statusLabel } from '../rsvp/rsvpStatus';
 import { resolveEventTheme } from '../../components/events/eventThemes'
+import { useAuth } from '../../context/AuthContext';
 
 export default function EventAttendeeHeader({
   event,
@@ -15,6 +16,9 @@ export default function EventAttendeeHeader({
   onRequestDelete,
 }) {
   const { theme } = resolveEventTheme(event ?? {})
+  const { user } = useAuth();
+  // Cohosts can manage the event but only the primary host or an admin can delete it.
+  const canDelete = user?.role === 'admin' || (user && event?.host_id === user.id);
 
   return (
     <div className='attendee-header-grid'>
@@ -86,13 +90,15 @@ export default function EventAttendeeHeader({
           >
             Edit Event
           </Link>
-          <button
-            type='button'
-            onClick={onRequestDelete}
-            className='btn btn-error btn-sm invitation-edit-btn'
-          >
-            Delete Event
-          </button>
+          {canDelete && (
+            <button
+              type='button'
+              onClick={onRequestDelete}
+              className='btn btn-error btn-sm invitation-edit-btn'
+            >
+              Delete Event
+            </button>
+          )}
         </div>
       </div>
 
