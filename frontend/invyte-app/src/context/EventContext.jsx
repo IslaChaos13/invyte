@@ -68,7 +68,8 @@ export function EventProvider({ children }) {
           start_time: event?.start_time ?? '',
           end_time: event?.end_time ?? '',
           location: event?.location ?? '',
-
+          has_meals: event?.has_meals ?? false,
+          meals: event?.meals ?? [],
 
         };
       });
@@ -117,6 +118,8 @@ export function EventProvider({ children }) {
 
       setRsvps((prev) => prev.map((rsvp) => (rsvp.id === id ? { ...rsvp, ...data.rsvp } : rsvp))
       );
+      // Keep the host's attendee list (and its meal counts) current without a reload.
+      setEventRsvps((prev) => prev.map((rsvp) => (rsvp.id === id ? { ...rsvp, ...data.rsvp } : rsvp)));
 
       return data.rsvp
     } catch (err) {
