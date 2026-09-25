@@ -4,10 +4,11 @@ import { useEvent } from '../../context/EventContext';
 import { cancelRsvpRequest } from '../rsvp/hostTools';
 import { BASE_URL } from '../../api/auth';
 import { validateEmail } from '../../utils/validation';
+import { countMeals, getMealOptions } from '../../utils/mealOptions';
 
 export function useEventAttendeeList(eventId) {
   const navigate = useNavigate();
-  const { event, fetchEvent, eventRsvps, eventRsvpsLoading, eventRsvpsError, fetchEventRsvps } = useEvent();
+  const { event, fetchEvent, eventRsvps, eventRsvpsLoading, eventRsvpsError, fetchEventRsvps, updateRsvp } = useEvent();
 
   const [pendingCancel, setPendingCancel] = useState(null);
   const [cancellingRSVP, setCancellingRSVP] = useState(null);
@@ -148,12 +149,25 @@ export function useEventAttendeeList(eventId) {
   const stats = useMemo(() => {
     const counts = { confirmed: 0, maybe: 0, declined: 0 };
     eventRsvps.forEach((r) => {
-      if (r.status in counts) counts[r.status]++;
+      // Cancelled RSVPs count toward "Can't go".
+      const key = r.status === 'cancelled' ? 'declined' : r.status;
+      if (key in counts) counts[key]++;
     });
     return { ...counts, total: eventRsvps.length };
   }, [eventRsvps]);
 
+  const mealOptions = useMemo(
+    () => (event?.has_meals ? getMealOptions(event.meals) : []),
+    [event]
+  );
+
+  const mealSummary = useMemo(
+    () => (mealOptions.length ? countMeals(eventRsvps, mealOptions) : []),
+    [eventRsvps, mealOptions]
+  );
+
   return {
+    updateRsvp, mealSummary,
     event, eventRsvps, eventRsvpsLoading, eventRsvpsError, stats,
     pendingCancel, setPendingCancel,
     cancellingRSVP, errorMessage, setErrorMessage,

@@ -6,6 +6,8 @@ import { useEvent } from '../../context/EventContext'
 import { formatDate, formatTime } from '../../utils/dateTimeFormatters'
 import { BASE_URL } from '../../api/auth';
 import { exportToIcs } from '../../utils/exportToIcs';
+import { getMealOptions, isValidMeal } from '../../utils/mealOptions';
+import MealField from './MealField';
 
 
 const STATUS_OPT = {
@@ -60,6 +62,8 @@ export default function RSVPForm() {
     )
   }
 
+  const mealOptions = event?.has_meals ? getMealOptions(event.meals) : [];
+
   const updateGuest = (i, field, value) => {
     const next = [...guests];
     next[i] = { ...next[i], [field]: value };
@@ -95,6 +99,21 @@ export default function RSVPForm() {
       return;
     }
 
+    // Going requires a meal, Maybe makes it optional, and Can't go hides it.
+    if (mealOptions.length && status !== 'no') {
+      const mealOk = (meal) => isValidMeal(meal, mealOptions);
+      const needsMeal = status === 'yes';
+      if ((needsMeal || mealPreference) && !mealOk(mealPreference)) {
+        setError('Please select a meal.');
+        return;
+      }
+      if (needsMeal && hasGuests === 'yes' &&
+          guests.some((g) => g.name.trim() && !mealOk(g.mealPreference))) {
+        setError("Please select a meal for each guest.");
+        return;
+      }
+    }
+
     setSaving(true);
     try {
       const result = await postRsvp({
@@ -102,7 +121,7 @@ export default function RSVPForm() {
         name: name.trim(),
         email: email.trim(),
         status: STATUS_OPT[status],
-        meal_preference: event?.has_meals ? (mealPreference || undefined) : undefined
+        meal_preference: mealOptions.length && status !== 'no' ? (mealPreference || undefined) : undefined
       });
 
       if (status === 'yes') {
@@ -113,7 +132,7 @@ export default function RSVPForm() {
             name: guest.name.trim(),
             email: email.trim(),
             status: STATUS_OPT[status],
-            meal_preference: event?.has_meals ? (guest.mealPreference || undefined) : undefined
+            meal_preference: mealOptions.length ? (guest.mealPreference || undefined) : undefined
           });
         }
       }
@@ -184,16 +203,18 @@ export default function RSVPForm() {
             </select>
           </div>
 
+          {status !== 'no' && (
+            <MealField
+              id='rsvp-meal'
+              options={mealOptions}
+              value={mealPreference}
+              onChange={setMealPreference}
+              required={status === 'yes'}
+            />
+          )}
+
           {status === 'yes' && (
             <div>
-              {event?.has_meals && (
-                <FormField
-                  type="text"
-                  value={mealPreference}
-                  onChange={(e) => setMealPreference(e.target.value)}
-                  placeholder="Meal Preference (optional)"
-                />
-              )}
 <div className='form-field'>
               <p>Are you bringing any guests?</p>
               <select value={hasGuests} onChange={(e) => setHasGuests(e.target.value)}>
@@ -212,15 +233,15 @@ export default function RSVPForm() {
                         placeholder="Guest's Name"
                         className='flex-1'
                       />
-                      {event?.has_meals && (
-                        <FormField
-                          type="text"
-                          value={g.mealPreference}
-                          onChange={(e) => updateGuest(i, 'mealPreference', e.target.value)}
-                          placeholder="Meal Preference (optional)"
-                          className='flex-1'
-                        />
-                      )}
+                      <MealField
+                        id={`rsvp-guest-meal-${i}`}
+                        label="Guest's meal preference"
+                        options={mealOptions}
+                        value={g.mealPreference}
+                        onChange={(value) => updateGuest(i, 'mealPreference', value)}
+                        required
+                        className='flex-1'
+                      />
                       {guests.length > 1 && (
                         <button type='button' onClick={() => removeGuest(i)} className='edit-link shrink-0'>- Remove</button>
                       )}
