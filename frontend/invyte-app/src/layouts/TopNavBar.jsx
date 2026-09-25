@@ -4,16 +4,43 @@ import { useNavigate, Link } from 'react-router-dom';
 import ThemeToggle from './Theme';
 import { envelope } from '../assets/assetindex'
 
+const GREETINGS = [
+  'Create magic, {name} ✨',
+  'Who are we inviting today, {name}?',
+  'Host like a pro, {name}.',
+  'Your next event awaits, {name}.',
+  'Make it happen, {name}.',
+];
+const GREETING_KEY = 'invyte_greeting_index';
+
+// Picked once per login: stored for the session, cleared on logout.
+function getGreetingIndex() {
+  try {
+    const saved = sessionStorage.getItem(GREETING_KEY);
+    if (saved !== null && GREETINGS[Number(saved)]) return Number(saved);
+    const index = Math.floor(Math.random() * GREETINGS.length);
+    sessionStorage.setItem(GREETING_KEY, String(index));
+    return index;
+  } catch {
+    return Math.floor(Math.random() * GREETINGS.length);
+  }
+}
+
 export default function TopNavBar({ role }) {
   const { logout, user } = useAuth()
   const nav = useNavigate();
   const [error, setError] = useState('');
+  const [greetingIndex] = useState(getGreetingIndex);
+  const greeting = user?.first_name
+    ? GREETINGS[greetingIndex].replace('{name}', user.first_name)
+    : '';
 
   const handleLogout = async (e) => {
     e.preventDefault();
     setError('');
     try {
       await logout();
+      try { sessionStorage.removeItem(GREETING_KEY); } catch { /* ignore */ }
       nav('/');
     } catch (err) {
       setError(err.message);
@@ -39,6 +66,7 @@ export default function TopNavBar({ role }) {
       </div>
 
       <div className="topbar-bar">
+        {greeting && <div className="topbar-greeting">{greeting}</div>}
         <div className='topbar-actions'>
           <ThemeToggle />
           {visibleItems_right.map(item => (
