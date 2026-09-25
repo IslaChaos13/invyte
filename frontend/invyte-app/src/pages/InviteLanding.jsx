@@ -3,6 +3,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import { BASE_URL } from "../api/auth";
 import { useAuth } from "../context/AuthContext";
 import { formatFormalDate, formatTime } from "../utils/dateTimeFormatters";
+import { isUnlimitedCapacity } from "../utils/capacity";
 import { resolveEventTheme } from "../components/events/eventThemes";
 
 export default function InviteLanding() {
@@ -123,7 +124,7 @@ export default function InviteLanding() {
 
 				{event.description && <p className="invitation-comments">{event.description}</p>}
 
-				{event.capacity && (
+				{event.capacity && !isUnlimitedCapacity(event.capacity) && (
 					<p className="invitation-rsvp">
 						Kindly RSVP — {event.capacity} seats available
 					</p>
