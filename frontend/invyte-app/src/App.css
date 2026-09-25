@@ -970,6 +970,85 @@ html, body {
 	color: var(--color-error);
 }
 
+.time-select {
+	position: relative;
+}
+
+.time-select-button {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	width: 100%;
+	font-family: inherit;
+	font-size: var(--text-base);
+	font-weight: var(--font-weight-regular);
+	line-height: var(--leading-normal);
+	color: var(--color-base-content);
+	border: 1px solid var(--color-base-300);
+	border-radius: var(--radius-sm);
+	padding: 10px var(--space-3);
+	min-height: 44px;
+	background: var(--color-base-200);
+	cursor: pointer;
+	transition: border-color var(--transition-fast), box-shadow var(--transition-fast), background-color var(--transition-fast);
+}
+
+.time-select-button::after {
+	content: '▾';
+}
+
+.time-select-button:hover {
+	border-color: var(--color-secondary);
+}
+
+.time-select-button:focus-visible {
+	outline: none;
+	border-color: var(--color-accent);
+	background: var(--color-base-100);
+	box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 18%, transparent);
+}
+
+.time-select-menu {
+	position: absolute;
+	top: 100%;
+	left: 0;
+	right: 0;
+	z-index: 10;
+	max-height: 200px;
+	overflow-y: auto;
+	scrollbar-width: thin;
+	margin-top: var(--space-1);
+	background: var(--color-base-100);
+	border: 1px solid var(--color-base-300);
+	border-radius: var(--radius-sm);
+	box-shadow: var(--shadow-md);
+}
+
+.time-select-option {
+	display: block;
+	width: 100%;
+	padding: 2px var(--space-3);
+	font-family: inherit;
+	font-size: var(--text-sm);
+	line-height: var(--leading-tight);
+	text-align: left;
+	color: var(--color-base-content);
+	background: transparent;
+	border: none;
+	cursor: pointer;
+}
+
+.time-select-option:hover,
+.time-select-option:focus-visible {
+	outline: none;
+	background: var(--color-base-200);
+}
+
+.time-select-option[aria-selected='true'] {
+	color: var(--color-accent);
+	font-weight: var(--font-weight-semibold);
+}
+
 .submit-btn {
 	align-self: flex-start;
 	background: var(--color-accent);

@@ -11,7 +11,7 @@ export default function ProtectedRoute({ children, requiredRole }) {
   }
 
   if (!user) {
-    const redirectTo = encodedURIComponent(location.pathname)
+    const redirectTo = encodeURIComponent(location.pathname)
     return <Navigate to={`/?redirect=${redirectTo}`} replace />;
   }
 

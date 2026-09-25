@@ -69,8 +69,28 @@
 	font-size: var(--text-xl);
 }
 
-.invitation-edit-btn {
+.invitation-action-row {
+	display: flex;
+	justify-content: center;
+	gap: var(--space-3);
+	width: 100%;
+	max-width: 320px;
 	margin-top: var(--space-5);
+}
+
+.invitation-edit-btn {
+	flex: 1;
+	min-width: 0;
+	white-space: nowrap;
+}
+
+.attendee-back {
+	margin-bottom: var(--space-4);
+}
+
+.attendee-back .back-link {
+	position: static;
+	transform: none;
 }
 
 /* --- Right: action stack --- */

@@ -5,18 +5,9 @@ import CohostPicker from "../components/events/CohostPicker";
 import AppLayout from "../layouts/AppLayout";
 import MultiSelectWithCustom from '../components/common/MultipleSelectCustom'
 import FormField from "../components/common/FormField";
+import TimeSelect from "../components/common/TimeSelect";
 import { eventTypes } from "../components/events/eventTypes";
 import { themeKeyForType } from "../components/events/eventThemes";
-
-const timeOptions = Array.from({ length: 96 }, (_, i) => {
-	const hours24 = Math.floor(i / 4);
-	const minutes = (i % 4) * 15;
-	const value = `${String(hours24).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`;
-	const hours12 = hours24 % 12 === 0 ? 12 : hours24 % 12;
-	const ampm = hours24 < 12 ? "AM" : "PM";
-	const label = `${hours12}:${String(minutes).padStart(2, "0")} ${ampm}`;
-	return { value, label };
-});
 
 export default function EditEvent() {
 
@@ -185,8 +176,8 @@ export default function EditEvent() {
 		<AppLayout showSidebar={true}>
 			<div className="create-event">
 				<header className="create-event-header">
-					<Link className="back-link" to="/host/dashboard">
-						‹ Back to Dashboard
+					<Link className="back-link" to={`/events/${eventId}/attendees`}>
+						‹ Back to Manage Event
 					</Link>
 					<h1>Edit Event</h1>
 				</header>
@@ -247,32 +238,20 @@ export default function EditEvent() {
 
 						<label className="form-field">
 							<span>Time</span>
-							<select
+							<TimeSelect
 								name="start_time"
 								value={form.start_time}
 								onChange={handleChange}
-							>
-								{timeOptions.map((opt) => (
-									<option key={opt.value} value={opt.value}>
-										{opt.label}
-									</option>
-								))}
-							</select>
+							/>
 						</label>
 
 						<label className="form-field">
 							<span>End Time</span>
-							<select
+							<TimeSelect
 								name="end_time"
 								value={form.end_time}
 								onChange={handleChange}
-							>
-								{timeOptions.map((opt) => (
-									<option key={opt.value} value={opt.value}>
-										{opt.label}
-									</option>
-								))}
-							</select>
+							/>
 						</label>
 					</div>
 
