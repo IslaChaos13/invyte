@@ -6,6 +6,7 @@ import { exportToCsv } from '../../utils/exportToCsv';
 import { formatDateTime } from '../../utils/dateTimeFormatters';
 import { statusLabel } from '../rsvp/rsvpStatus';
 import Modal from '../common/Modal';
+import HostEditRsvpModal from '../rsvp/HostEditRsvpModal';
 import EventAttendeeHeader from '../events/EventAttendeeHeader';
 import '../../css/Attendeeheader.css';
 import AppLayout from '../../layouts/AppLayout';
@@ -19,6 +20,8 @@ export default function EventAttendeeList() {
     eventRsvpsLoading,
     eventRsvpsError,
     stats,
+    updateRsvp,
+    mealSummary,
     pendingCancel,
     setPendingCancel,
     cancellingRSVP,
@@ -53,6 +56,7 @@ export default function EventAttendeeList() {
   } = useFilteredRSVPStatus(eventRsvps);
 
   const [selectedIds, setSelectedIds] = useState(() => new Set());
+  const [editRsvp, setEditRsvp] = useState(null);
 
   if (eventRsvpsLoading || !event) return <p>Loading attendees...</p>;
   if (eventRsvpsError) return <p>{eventRsvpsError}</p>;
@@ -99,6 +103,20 @@ export default function EventAttendeeList() {
           />
 
           <div className='divider'></div>
+
+          {mealSummary.length > 0 && (
+            <div className='mb-4' aria-label='Meal counts'>
+              <h3 className='font-semibold mb-2'>Meal counts <span className='italic font-normal'>— includes only guests who selected "Going."</span></h3>
+             
+              <ul className='flex flex-wrap gap-2'>
+                {mealSummary.map(({ label, count }) => (
+                  <li key={label} className='badge badge-outline badge-lg'>
+                    {label}: {count}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
 
           <div className='flex flex-wrap gap-4 items-center mb-4'>
             <input
@@ -192,7 +210,7 @@ export default function EventAttendeeList() {
                       </td>
                       <td>{rsvp.user_name ?? rsvp.name ?? `User ${rsvp.user_id}`}</td>
                       <td>{rsvp.email}</td>
-                      <td>{rsvp.meal_preference ?? (event.has_meals ? 'Not selected' : '-')}</td>
+                      <td>{rsvp.meal_preference ?? (event.has_meals && rsvp.status !== 'declined' ? 'Not selected' : '-')}</td>
                       <td>{statusLabel(rsvp.status)}</td>
                       <td>{formatDateTime(rsvp.created_at)}</td>
                       <td>{formatDateTime(rsvp.updated_at)}</td>
@@ -200,7 +218,7 @@ export default function EventAttendeeList() {
                         <div className="dropdown dropdown-hover">
                           <div tabIndex={0} role="button" className="btn m-1">⋮</div>
                           <ul tabIndex={-1} className="dropdown-content menu bg-base-100 rounded-box z-1 w-52 p-2 shadow-sm">
-                            <li><button>Edit</button></li>
+                            <li><button onClick={() => setEditRsvp({ ...rsvp, has_meals: event.has_meals, meals: event.meals })}>Edit</button></li>
                             <li>
                               <button
                                 disabled={rsvp.status === 'cancelled' || cancellingRSVP === rsvp.id}
@@ -220,6 +238,16 @@ export default function EventAttendeeList() {
           )}
         </div>
       </AppLayout>
+
+      <HostEditRsvpModal
+        rsvp={editRsvp}
+        isOpen={!!editRsvp}
+        onClose={() => setEditRsvp(null)}
+        onSubmit={async (changes) => {
+          await updateRsvp(editRsvp.id, changes);
+          setEditRsvp(null);
+        }}
+      />
 
        <Modal
         isOpen={!!pendingCancel}
