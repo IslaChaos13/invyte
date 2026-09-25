@@ -3,29 +3,8 @@ import { formatDate, formatTime } from '../../utils/dateTimeFormatters';
 import Modal from '../common/Modal';
 import HostEditRsvpModal from './HostEditRsvpModal';
 import useHostRsvps from './useHostRsvps';
-import { STATUS_FILTERS, dayKey, parseLocalDate, statusLabel, statusStyle } from './rsvpStatus';
-
-function startsAt(rsvp) {
-  const d = parseLocalDate(rsvp.event_date);
-  if (isNaN(d)) return NaN;
-  if (rsvp.start_time) {
-    const [h, m] = rsvp.start_time.split(':');
-    d.setHours(Number(h), Number(m), 0, 0);
-  }
-  return d.getTime();
-}
-
-// Upcoming events first (soonest to latest), then past events (most recent first).
-function sortUpcomingFirst(list) {
-  const now = Date.now();
-  const time = (r) => startsAt(r);
-  return [...list].sort((a, b) => {
-    const aUp = time(a) >= now;
-    const bUp = time(b) >= now;
-    if (aUp !== bUp) return aUp ? -1 : 1;
-    return aUp ? time(a) - time(b) : time(b) - time(a);
-  });
-}
+import { STATUS_FILTERS, dayKey, statusLabel, statusStyle } from './rsvpStatus';
+import { sortUpcomingFirst } from '../../utils/sortEvents';
 
 function matchesSearch(rsvp, query) {
   const q = query.trim().toLowerCase();
@@ -92,7 +71,7 @@ export default function HostRsvpInbox() {
 
   return (
     <div className="grid grid-cols-1 gap-5">
-      <section className="panel flex flex-col">
+      <section className="panel panel-rsvps flex flex-col">
         <div className="panel-header">
           <span className="panel-badge">✉</span>
           <h2>RSVPs Received</h2>

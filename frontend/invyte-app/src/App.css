@@ -617,6 +617,35 @@ html, body {
 	font-size: var(--text-sm);
 }
 
+/* Section accents on the host dashboard: hosting, co-hosting, RSVPs received */
+.panel-hosting,
+.panel-cohosting,
+.panel-rsvps {
+	border-top-width: 4px;
+}
+
+.panel-hosting {
+	border-top-color: var(--color-primary);
+}
+
+.panel-hosting .panel-badge {
+	background: var(--color-primary);
+	color: var(--color-primary-content);
+}
+
+.panel-cohosting {
+	border-top-color: var(--color-secondary);
+}
+
+.panel-cohosting .panel-badge {
+	background: var(--color-secondary);
+	color: var(--color-secondary-content);
+}
+
+.panel-rsvps {
+	border-top-color: var(--color-accent);
+}
+
 .panel-divider {
 	height: 1px;
 	background: var(--color-base-300);
