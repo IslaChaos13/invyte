@@ -320,7 +320,7 @@ html, body {
 .topbar-logo {
 	position: absolute;
 	left: 50%;
-	bottom: 2px;
+	bottom: -72px;
 	transform: translateX(-50%);
 	width: 104px;
 	height: 104px;
@@ -989,6 +989,18 @@ html, body {
 	font-size: var(--text-sm);
 	color: var(--color-base-content);
 	font-weight: var(--font-weight-semibold);
+}
+
+/* Anchors the absolutely positioned .back-link at the top-left of the RSVP card. */
+.rsvp-back {
+	position: relative;
+	height: 24px;
+	align-self: stretch;
+}
+
+.rsvp-back .back-link {
+	top: 0;
+	transform: none;
 }
 
 .meal-radio-group legend {

@@ -59,10 +59,9 @@ export default function TopNavBar({ role }) {
     <>
      <div className="app-topbar">
 
-      <div className="topbar-hump">
-        <div className="topbar-logo">
-          <img src={envelope} alt='Invyte' />
-        </div>
+      <div className="topbar-hump" />
+      <div className="topbar-logo">
+        <img src={envelope} alt='Invyte' />
       </div>
 
       <div className="topbar-bar">
