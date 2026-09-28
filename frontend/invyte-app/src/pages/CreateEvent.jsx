@@ -206,7 +206,7 @@ export default function CreateEvent({ form, onChange }) {
 
 	return (
 
-		<AppLayout showSidebar={true}>
+		<AppLayout>
 			
 				<div className="create-event">
 					<header className="create-event-header">

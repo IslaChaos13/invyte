@@ -3,7 +3,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
-import CreateEvent from "./CreateEvent";
+import CreateEvent from "../pages/CreateEvent";
 import { NO_CAPACITY_LIMIT } from "../utils/capacity";
 
 vi.mock("../layouts/AppLayout", () => ({

@@ -150,9 +150,11 @@ export default function RSVPForm() {
       <div className='flex items-center justify-center min-h-screen w-full bg-base-300 p-4'>
           	
         <div className='card w-full max-w-3xl bg-base-200 shadow-xl p-6 flex flex-col items-center text-center gap-2'>
-          <Link className="back-link" to={`/users/${user.id}`}>
-					‹ Back to Dashboard
-				</Link>
+          <div className='rsvp-back'>
+            <Link className="back-link" to={`/users/${user.id}`}>
+              ‹ Back to Dashboard
+            </Link>
+          </div>
           <h1 className='text-primary font-bold text-2xl'>RSVP confirmed</h1>
           <p className='text-secondary font-semibold'>Confirmation Number: {confirmationNumber}</p>
           <p>Keep this number for your records.</p>
@@ -168,9 +170,11 @@ export default function RSVPForm() {
       <div className='flex items-center justify-center min-h-screen w-full bg-base-200 p-4'>
         <form className='card w-full max-w-3xl bg-base-300 shadow-xl p-6 flex flex-col space-y-3' onSubmit={submit}>
 
-          <Link className="back-link" to={`/users/${user.id}`}>
-  ‹ Back to Dashboard
-</Link>
+          <div className='rsvp-back'>
+            <Link className="back-link" to={`/users/${user.id}`}>
+              ‹ Back to Dashboard
+            </Link>
+          </div>
           <div className='bg-base-100 rounded-box shadow p-6 flex flex-col items-center text-center gap-2'>
             <h1 className='text-center text-primary font-bold text-2xl'>{event?.name}</h1>
             <p className='text-center text-secondary font-semibold'>Date: {formatDate(event?.event_date)} </p>
@@ -194,13 +198,25 @@ export default function RSVPForm() {
             onChange={(e) => setEmail(e.target.value)}
             placeholder="Your Email"
           />
-          <div className='form-field'>
-            <p>Are you going? </p>
-            <select value={status} onChange={(e) => setStatus(e.target.value)}>
-              <option value="yes">Going</option>
-              <option value="maybe">Maybe</option>
-              <option value="no">Can't go</option>
-            </select>
+          <div className='meal-radio-group'>
+            <fieldset>
+              <legend>Are you going?</legend>
+              <div className='meal-radio-options'>
+                {[['yes', 'Going'], ['maybe', 'Maybe'], ['no', "Can't go"]].map(([value, label]) => (
+                  <label key={value}>
+                    <input
+                      type='radio'
+                      name='rsvp-status'
+                      className='radio radio-sm'
+                      value={value}
+                      checked={status === value}
+                      onChange={() => setStatus(value)}
+                    />
+                    {label}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
           </div>
 
           {status !== 'no' && (
@@ -215,12 +231,26 @@ export default function RSVPForm() {
 
           {status === 'yes' && (
             <div>
-<div className='form-field'>
-              <p>Are you bringing any guests?</p>
-              <select value={hasGuests} onChange={(e) => setHasGuests(e.target.value)}>
-                <option value='no'>No</option>
-                <option value='yes'>Yes</option>
-              </select></div>
+<div className='meal-radio-group'>
+                <fieldset>
+                  <legend>Are you bringing any guests?</legend>
+                  <div className='meal-radio-options'>
+                    {[['no', 'No'], ['yes', 'Yes']].map(([value, label]) => (
+                      <label key={value}>
+                        <input
+                          type='radio'
+                          name='rsvp-has-guests'
+                          className='radio radio-sm'
+                          value={value}
+                          checked={hasGuests === value}
+                          onChange={() => setHasGuests(value)}
+                        />
+                        {label}
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+              </div>
 
               {hasGuests === 'yes' && (
                 <>
