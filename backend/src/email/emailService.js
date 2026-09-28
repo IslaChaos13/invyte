@@ -31,7 +31,7 @@ async function sendInviteEmail({
 Dear Guest,
 
 ${hostRank} ${hostFirstName} ${hostLastName} cordially invites you to
-${eventName} on ${eventDate} at ${eventTime} at ${location}.
+${eventName} on ${formatEventDate(eventDate)} at ${formatEventTime(eventTime)} at ${location}.
 
 View your invitation here:
 
