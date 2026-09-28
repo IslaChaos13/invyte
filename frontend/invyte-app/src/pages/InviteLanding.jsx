@@ -94,7 +94,9 @@ export default function InviteLanding() {
 				</span>
 				<p className="invitation-eyebrow">You're invited to a {displayLabel}</p>
 
-				<h2 className="invitation-title">{event.name || "Untitled Event"}</h2>
+				<h2 className={`invitation-title ${!event.name ? 'invitation-title-placeholder' : ''}`}>
+					{event.name || "Untitled Event"}
+				</h2>
 
 				<div
 					className="invitation-divider"
@@ -103,21 +105,31 @@ export default function InviteLanding() {
 
 				{event.coHost && <p className="invitation-hosted-by">Hosted by {event.coHost}</p>}
 
-				<p className="invitation-date">{formalDate || "Date to be announced"}</p>
+				<p className="invitation-date">
+					<span className="invitation-icon" aria-hidden="true">📅</span>
+					{formalDate || "Date to be announced"}
+				</p>
 
 				{(formalTime || event.location) && (
-					<p className="invitation-time-location">
-						{formalTime}
-						{formalTime && event.location ? " · " : ""}
-						{event.location}
-					</p>
+					<div className="invitation-time-location">
+						{formalTime && (
+							<p><span className="invitation-icon" aria-hidden="true">🕐</span>{formalTime}</p>
+						)}
+						{event.location && (
+							<p><span className="invitation-icon" aria-hidden="true">📍</span>{event.location}</p>
+						)}
+					</div>
 				)}
 
 				{(event.attire || event.meals) && (
 					<div className="invitation-notes">
 						{event.attire && <p>Attire: {event.attire}</p>}
 						{event.meals?.length > 0 && (
-							<p>Meal options: {event.meals.join(", ")}</p>
+							<div className="invitation-meal-chips">
+								{event.meals.map((meal) => (
+									<span key={meal} className="invitation-meal-chip">{meal}</span>
+								))}
+							</div>
 						)}
 					</div>
 				)}
