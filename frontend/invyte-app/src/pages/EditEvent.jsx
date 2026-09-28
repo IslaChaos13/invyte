@@ -205,7 +205,7 @@ export default function EditEvent() {
 	}
 
 	return (
-		<AppLayout showSidebar={true}>
+		<AppLayout>
 			<div className="create-event">
 				<header className="create-event-header">
 					<Link className="back-link" to={`/events/${eventId}/attendees`}>

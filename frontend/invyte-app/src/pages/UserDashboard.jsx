@@ -63,12 +63,12 @@ export default function UserDashboard() {
     setShowCreateAccount(false);
   };
 
-  if (loading) return <AppLayout showSidebar><p>Loading users…</p></AppLayout>;
-  if (error) return <AppLayout showSidebar><p>Error: {error}</p></AppLayout>;
+  if (loading) return <AppLayout><p>Loading users…</p></AppLayout>;
+  if (error) return <AppLayout><p>Error: {error}</p></AppLayout>;
 
   return (
 
-    <AppLayout showSidebar>
+    <AppLayout>
 
       <div className='container mx-auto pl-8'>
 

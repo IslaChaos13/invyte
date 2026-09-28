@@ -199,7 +199,7 @@ export default function HostDashboard() {
 	const hasCohostEvents = hostingEvents.some((e) => e.is_cohost);
 
 	return (
-		<AppLayout showSidebar>
+		<AppLayout>
 			<div className="host-dashboard">
 
 				<div className='dashboard-content'>
