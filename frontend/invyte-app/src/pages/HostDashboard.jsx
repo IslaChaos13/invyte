@@ -8,6 +8,7 @@ import other from '../assets/other.png'
 import AppLayout from "../layouts/AppLayout";
 import EventCalendar from "../components/events/EventCalendar";
 import HostRsvpInbox from "../components/rsvp/HostRsvpInbox";
+import { sortUpcomingFirst } from "../utils/sortEvents";
 
 function matchesSearch(event, search) {
 	const query = search.trim().toLowerCase();
@@ -24,7 +25,7 @@ function matchesSearch(event, search) {
 	return fields.some((field) => field && field.toLowerCase().includes(query));
 }
 
-function EventRolodex({ title, events, emptyText, loading, error, kind }) {
+function EventRolodex({ title, events, emptyText, loading, error, kind, variant = "hosting", badge = "★" }) {
 	const [start, setStart] = useState(0);
 	const visibleCount = Math.min(3, events.length);
 
@@ -120,9 +121,9 @@ function EventRolodex({ title, events, emptyText, loading, error, kind }) {
 	}
 
 	return (
-		<section className="panel">
+		<section className={`panel panel-${variant}`}>
 			<div className="panel-header">
-				<span className="panel-badge">★</span>
+				<span className="panel-badge">{badge}</span>
 				<h2>{title}</h2>
 				<span className="panel-count">{events.length} events</span>
 			</div>
@@ -189,9 +190,13 @@ export default function HostDashboard() {
 		navigate("/host/dashboard", { replace: true });
 	}
 
-	const filteredHosting = hostingEvents.filter((event) =>
+	const filteredEvents = hostingEvents.filter((event) =>
 		matchesSearch(event, search),
 	);
+	const primaryEvents = sortUpcomingFirst(filteredEvents.filter((e) => !e.is_cohost));
+	const cohostEvents = sortUpcomingFirst(filteredEvents.filter((e) => e.is_cohost));
+	// Hide the co-host section unless the user co-hosts at least one event (search doesn't hide it).
+	const hasCohostEvents = hostingEvents.some((e) => e.is_cohost);
 
 	return (
 		<AppLayout showSidebar>
@@ -211,14 +216,26 @@ export default function HostDashboard() {
 				<EventRolodex
 
 					title="Hosting"
-					events={filteredHosting}
+					events={primaryEvents}
 					emptyText="No matching hosted events"
 					loading={hostingLoading}
 					error={hostingError}
 					kind="hosting"
+					variant="hosting"
 				/>
 
-			
+				{hasCohostEvents && (
+					<EventRolodex
+						title="Co-Hosting"
+						events={cohostEvents}
+						emptyText="No matching co-hosted events"
+						loading={hostingLoading}
+						error={hostingError}
+						kind="hosting"
+						variant="cohosting"
+						badge="⚑"
+					/>
+				)}
 
 				<HostRsvpInbox />
 				</div>
