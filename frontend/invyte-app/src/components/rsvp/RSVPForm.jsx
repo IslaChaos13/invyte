@@ -155,7 +155,7 @@ export default function RSVPForm() {
               ‹ Back to Dashboard
             </Link>
           </div>
-          <h1 className='text-primary font-bold text-2xl'>RSVP confirmed</h1>
+          <h1 className='text-primary font-bold text-2xl'>RSVP Confirmed</h1>
           <p className='text-secondary font-semibold'>Confirmation Number: {confirmationNumber}</p>
           <p>Keep this number for your records.</p>
                 <button type='button' className='btn btn-outline btn-primary' onClick={()=>exportToIcs(event, `${event?.name || 'event'}.ics`)}>Download Calendar</button>
