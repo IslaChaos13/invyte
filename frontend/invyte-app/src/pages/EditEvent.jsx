@@ -385,6 +385,7 @@ export default function EditEvent() {
 					)}
 
 					<FormField
+						id='hasMeals'
 						label='Are there meal options for this event?'
 						as='select'
 						name='hasMeals'

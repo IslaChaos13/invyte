@@ -185,6 +185,7 @@ export default function RSVPForm() {
 
 
           <FormField
+            id='rsvp-name'
             label='Name'
             type="text"
             value={name}
@@ -192,6 +193,7 @@ export default function RSVPForm() {
             placeholder="Your Name"
           />
           <FormField
+            id='rsvp-email'
             label='Email'
             type="email"
             value={email}
@@ -257,6 +259,7 @@ export default function RSVPForm() {
                   {guests.map((g, i) => (
                     <div key={i} className='flex items-center gap-2'>
                       <FormField
+                        id={`rsvp-guest-name-${i}`}
                         type="text"
                         value={g.name}
                         onChange={(e) => updateGuest(i, 'name', e.target.value)}
