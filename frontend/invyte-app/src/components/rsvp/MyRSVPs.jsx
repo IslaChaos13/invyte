@@ -5,6 +5,7 @@ import EditRsvpModal from "./EditRsvpModal";
 import Modal from "../common/Modal";
 import { findConflicts } from "./rsvpConflicts";
 import { statusLabel, statusStyle } from "./rsvpStatus";
+import { exportToIcs } from '../../utils/exportToIcs';
 
 function matchesSearch(rsvp, search) {
 	const query = search.trim().toLowerCase();
@@ -48,6 +49,7 @@ export default function MyRsvps({ onRsvpsLoaded, selectedDate, onClearDateFilter
 	const [editRsvp, setEditRsvp] = useState(null)
 	const [cancelTarget, setCancelTarget] = useState(null);
 	const [cancelMessage, setCancelMessage] = useState("");
+	const [exportError, setExportError] = useState("");
 
 	useEffect(() => {
 		fetchRsvps()
@@ -128,6 +130,7 @@ export default function MyRsvps({ onRsvpsLoaded, selectedDate, onClearDateFilter
 				)}
 
 				{cancelMessage && <p className="empty-message">{cancelMessage}</p>}
+				{exportError && <p className="empty-message text-error">{exportError}</p>}
 
 				{rsvpsLoading && <p className="empty-message">Loading RSVPs…</p>}
 				{rsvpsError && <p className="empty-message">{rsvpsError}</p>}
@@ -160,9 +163,36 @@ export default function MyRsvps({ onRsvpsLoaded, selectedDate, onClearDateFilter
 											⚠️ Conflicts with {conflicts[rsvp.id].map((c) => c.title).join(", ")}
 										</p>
 									)}
-									<div className="flex gap-2 mt-2">
-										<button className="btn btn-sm" onClick={() => setEditRsvp(rsvp)}>Edit RSVP</button>
-										<button className="btn btn-sm" onClick={() => setCancelTarget(rsvp)}>Cancel RSVP</button>
+									<div className="flex items-center justify-between gap-2 mt-2">
+										<div className="flex gap-2">
+											<button className="btn btn-sm" onClick={() => setEditRsvp(rsvp)}>Edit RSVP</button>
+											<button className="btn btn-sm" onClick={() => setCancelTarget(rsvp)}>Cancel RSVP</button>
+										</div>
+										<button
+											type='button'
+											className='btn btn-sm'
+											onClick={() => {
+												try {
+													exportToIcs(
+														{
+															id: rsvp.event_id,
+															name: rsvp.event_name,
+															event_date: rsvp.event_date,
+															start_time: rsvp.start_time,
+															end_time: rsvp.end_time,
+															location: rsvp.location,
+															description: rsvp.description,
+														},
+														`${rsvp.event_name || 'event'}.ics`
+													);
+												} catch (err) {
+													console.error('Failed to generate calendar file:', err);
+													setExportError('Could not generate a calendar file for this event.');
+												}
+											}}
+										>
+											Add to Calendar
+										</button>
 									</div>
 								</div>
 							);

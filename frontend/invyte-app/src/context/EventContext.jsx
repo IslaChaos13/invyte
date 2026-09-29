@@ -68,6 +68,7 @@ export function EventProvider({ children }) {
           start_time: event?.start_time ?? '',
           end_time: event?.end_time ?? '',
           location: event?.location ?? '',
+          description: event?.description ?? rsvp.description ?? '',
           has_meals: event?.has_meals ?? false,
           meals: event?.meals ?? [],
 

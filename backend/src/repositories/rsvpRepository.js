@@ -38,7 +38,8 @@ function findByUserIdWithEventDetails(userId) {
       'events.name as event_name',
       'events.event_date',
       'events.start_time',
-      'events.location'
+      'events.location',
+      'events.description'
     )
     .orderBy('events.event_date', 'asc')
 }
