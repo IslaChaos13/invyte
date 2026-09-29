@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { BASE_URL } from "../api/auth";
 import { useAuth } from "../context/AuthContext";
-import { formatFormalDate, formatTime } from "../utils/dateTimeFormatters";
+import { getFormalDateParts, formatTime, getTimezoneAbbreviation } from "../utils/dateTimeFormatters";
 import { isUnlimitedCapacity } from "../utils/capacity";
 import { resolveEventTheme } from "../components/events/eventThemes";
 
@@ -77,13 +77,18 @@ export default function InviteLanding() {
 		theme: event.theme,
 		type: event.type,
 	});
-	const formalDate = formatFormalDate(event.event_date);
+	const formalDate = getFormalDateParts(event.event_date, event.end_date);
 	const formalStartTime = formatTime(event.start_time);
 	const formalEndTime = formatTime(event.end_time);
-	const formalTime =
+	const tzAbbreviation = getTimezoneAbbreviation(event.event_date, event.timezone);
+	const formalTimeRange =
 		formalStartTime && formalEndTime
 			? `${formalStartTime} - ${formalEndTime}`
 			: formalStartTime || formalEndTime || "";
+	const formalTime =
+		formalTimeRange && tzAbbreviation
+			? `${formalTimeRange} ${tzAbbreviation}`
+			: formalTimeRange;
 
 
 	return (
@@ -105,10 +110,25 @@ export default function InviteLanding() {
 
 				{event.coHost && <p className="invitation-hosted-by">Hosted by {event.coHost}</p>}
 
-				<p className="invitation-date">
-					<span className="invitation-icon" aria-hidden="true">📅</span>
-					{formalDate || "Date to be announced"}
-				</p>
+				{formalDate.isRange ? (
+							<>
+						<p className="invitation-date">
+							
+							{formalDate.start}
+						</p>
+						<span>to</span>
+						<p className="invitation-date">
+				
+							{formalDate.end}
+						</p>
+					</>
+		
+				) : (
+					<p className="invitation-date">
+						<span className="invitation-icon" aria-hidden="true">📅</span>
+						{formalDate.start || "Date to be announced"}
+					</p>
+				)}
 
 				{(formalTime || event.location) && (
 					<div className="invitation-time-location">

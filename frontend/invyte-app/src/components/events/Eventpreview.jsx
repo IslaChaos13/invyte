@@ -1,5 +1,5 @@
 import { resolveEventTheme } from "./eventThemes";
-import { formatTime, formatFormalDate } from '../../utils/dateTimeFormatters'
+import { formatTime, getFormalDateParts, getTimezoneAbbreviation } from '../../utils/dateTimeFormatters'
 
 
 export default function EventPreview({ form, host }) {
@@ -10,11 +10,13 @@ export default function EventPreview({ form, host }) {
 	});
 
 
-	const formalDate = formatFormalDate(form.date);
+	const formalDate = getFormalDateParts(form.date, form.endDate);
 	const formalStartTime = formatTime(form.start_time);
 	const formalEndTime = formatTime(form.endTime);
+	const tzAbbreviation = getTimezoneAbbreviation(form.date, form.timezone);
 
-	const formalTime = formalStartTime && formalEndTime ? `${formalStartTime} - ${formalEndTime}` : formalStartTime || formalEndTime || "";
+	const formalTimeRange = formalStartTime && formalEndTime ? `${formalStartTime} - ${formalEndTime}` : formalStartTime || formalEndTime || "";
+	const formalTime = formalTimeRange && tzAbbreviation ? `${formalTimeRange} ${tzAbbreviation}` : formalTimeRange;
 
 
 	return (
@@ -36,10 +38,24 @@ export default function EventPreview({ form, host }) {
 					<p className="invitation-hosted-by">Co-Hosted by {form.coHost}</p>
 				)}
 
-				<p className="invitation-date">
-					<span className="invitation-icon" aria-hidden="true">📅</span>
-					{formalDate || "Date to be announced"}
-				</p>
+				{formalDate.isRange ? (
+					<>
+						<p className="invitation-date">
+							
+							{formalDate.start}
+						</p>
+						<span>to</span>
+						<p className="invitation-date">
+				
+							{formalDate.end}
+						</p>
+					</>
+				) : (
+					<p className="invitation-date">
+						<span className="invitation-icon" aria-hidden="true">📅</span>
+						{formalDate.start || "Date to be announced"}
+					</p>
+				)}
 
 				{(formalTime || form.location) && (
 					<div className="invitation-time-location">

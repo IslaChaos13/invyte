@@ -13,6 +13,9 @@ import {
 	isUnlimitedCapacity,
 	validateCapacity,
 } from "../utils/capacity";
+import { getSupportedTimezones, getBrowserTimezone } from "../utils/timezones";
+
+const timezoneOptions = getSupportedTimezones();
 
 export default function EditEvent() {
 
@@ -38,6 +41,8 @@ export default function EditEvent() {
 		event_date: "",
 		start_time: "",
 		end_time: "",
+		end_date: "",
+		timezone: "",
 		location: "",
 		hasCapacity: "no",
 		capacity: "",
@@ -75,6 +80,13 @@ export default function EditEvent() {
 					end_time: data.event.end_time
 						? String(data.event.end_time).slice(0, 5)
 						: "",
+					end_date:
+						data.event.end_date &&
+						String(data.event.end_date).slice(0, 10) !==
+							String(data.event.event_date).slice(0, 10)
+							? String(data.event.end_date).slice(0, 10)
+							: "",
+					timezone: data.event.timezone || getBrowserTimezone(),
 					location: data.event.location || "",
 					hasCapacity:
 						data.event.capacity && !isUnlimitedCapacity(data.event.capacity)
@@ -176,6 +188,8 @@ export default function EditEvent() {
 					event_date: form.event_date,
 					start_time: form.start_time,
 					end_time: form.end_time,
+					end_date: form.end_date || form.event_date,
+					timezone: form.timezone,
 					location: form.location,
 					capacity: hasCapacity ? Number(form.capacity) : NO_CAPACITY_LIMIT,
 					type: form.type === "Other" ? form.customType : form.type,
@@ -284,6 +298,30 @@ export default function EditEvent() {
 								value={form.end_time}
 								onChange={handleChange}
 							/>
+						</label>
+					</div>
+
+					<div className="form-row">
+						<label className="form-field">
+							<span>End Date</span>
+							<input
+								name="end_date"
+								type="date"
+								min={form.event_date || undefined}
+								value={form.end_date}
+								onChange={handleChange}
+							/>
+						</label>
+
+						<label className="form-field">
+							<span>Time Zone</span>
+							<select name="timezone" value={form.timezone} onChange={handleChange}>
+								{timezoneOptions.map((tz) => (
+									<option key={tz} value={tz}>
+										{tz}
+									</option>
+								))}
+							</select>
 						</label>
 					</div>
 

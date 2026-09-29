@@ -9,7 +9,10 @@ import CohostPicker from "../components/events/CohostPicker";
 import { BASE_URL } from "../api/auth";
 import { validateEmail } from "../utils/validation";
 import { NO_CAPACITY_LIMIT, validateCapacity } from "../utils/capacity";
+import { getSupportedTimezones } from "../utils/timezones";
 import AppLayout from '../layouts/AppLayout'
+
+const timezoneOptions = getSupportedTimezones();
 
 const mealOptions = [
 	"Chicken",
@@ -92,6 +95,8 @@ export default function CreateEvent({ form, onChange }) {
 					event_date: form.date,
 					start_time: form.start_time,
 					end_time: form.endTime,
+					end_date: form.endDate || form.date,
+					timezone: form.timezone,
 					location: form.location,
 					capacity: hasCapacity ? Number(form.capacity) : NO_CAPACITY_LIMIT,
 					type: form.type === "Other" ? form.customType : form.type,
@@ -292,6 +297,30 @@ export default function CreateEvent({ form, onChange }) {
 										value={form.endTime}
 										onChange={handleChange}
 									/>
+								</label>
+							</div>
+
+							<div className="form-row">
+								<label className="form-field">
+									<span>End Date</span>
+									<input
+										name="endDate"
+										type="date"
+										min={form.date || undefined}
+										value={form.endDate}
+										onChange={handleChange}
+									/>
+								</label>
+
+								<label className="form-field">
+									<span>Time Zone<span className="required-mark" aria-hidden="true">*</span></span>
+									<select name="timezone" value={form.timezone} onChange={handleChange}>
+										{timezoneOptions.map((tz) => (
+											<option key={tz} value={tz}>
+												{tz}
+											</option>
+										))}
+									</select>
 								</label>
 							</div>
 						</section>
