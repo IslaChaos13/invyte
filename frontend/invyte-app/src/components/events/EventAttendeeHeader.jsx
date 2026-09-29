@@ -59,6 +59,22 @@ export default function EventAttendeeHeader({
         <div className='invitation-divider' style={{ background: 'var(--brand-accent)' }}></div>
 
         <div style={{ width: '100%' }}>
+              <div className='invitation-field'>
+            <span className='invitation-field-label'>Host</span>
+            <span className='invitation-field-value'>
+              {event?.host && `${event.host.rank ? `${event.host.rank} ` : ''}${event.host.first_name} ${event.host.last_name}`}
+            </span>
+          </div>
+          {event?.cohosts?.length > 0 && (
+            <div className='invitation-field'>
+              <span className='invitation-field-label'>Co-Host{event.cohosts.length > 1 ? 's' : ''}</span>
+              <span className='invitation-field-value'>
+                {event.cohosts
+                  .map((cohost) => `${cohost.rank ? `${cohost.rank} ` : ''}${cohost.first_name} ${cohost.last_name}`)
+                  .join(', ')}
+              </span>
+            </div>
+          )}
           <div className='invitation-field'>
             <span className='invitation-field-label'>Date</span>
             <span className='invitation-field-value'>{formatDate(event?.event_date)}</span>
