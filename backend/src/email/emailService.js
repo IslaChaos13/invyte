@@ -31,7 +31,7 @@ async function sendInviteEmail({
 Dear Guest,
 
 ${hostRank} ${hostFirstName} ${hostLastName} cordially invites you to
-${eventName} on ${eventDate} at ${eventTime} at ${location}.
+${eventName} on ${formatEventDate(eventDate)} at ${formatEventTime(eventTime)} at ${location}.
 
 View your invitation here:
 
@@ -191,10 +191,43 @@ The Invyte Team
   })
 }
 
+async function sendEventCancellationEmail({
+  to,
+  guestName,
+  eventName,
+  eventDate,
+  eventTime,
+  location
+}) {
+  return transporter.sendMail({
+    from: process.env.EMAIL_USER,
+    to,
+    subject: `Event Cancelled - ${eventName}`,
+    text: `
+Hello ${guestName},
+
+We regret to inform you that ${eventName} has been cancelled.
+
+Event: ${eventName}
+Date: ${formatEventDate(eventDate)}
+Time: ${formatEventTime(eventTime)}
+Location: ${location || 'TBD'}
+
+No further action is required.
+
+
+Thank you,
+
+Invyte
+    `
+  })
+}
+
 
 module.exports = {
   sendInviteEmail,
   sendRsvpConfirmationEmail,
   sendRsvpCancellationEmail,
-  sendPasswordResetEmail
+  sendPasswordResetEmail,
+  sendEventCancellationEmail
 }

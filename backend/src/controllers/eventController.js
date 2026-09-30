@@ -24,6 +24,24 @@ async function canManageEvent(event, user) {
   return !!cohost
 }
 
+function isValidTimeZone(timezone) {
+  try {
+    Intl.DateTimeFormat('en-US', {
+      timeZone: timezone
+    })
+
+    return true
+  } catch {
+    return false
+  }
+}
+
+function isValidDateRange(startDate, endDate) {
+  if (!endDate) return true
+
+  return endDate >= startDate
+}
+
 // Empty strings from form inputs are stored as null; undefined passes
 // through so partial updates leave the column alone.
 function blankToNull(value) {
@@ -251,13 +269,30 @@ async function createEvent(req, res, next) {
       })
     }
 
-    const validationError = validateEventFields(req.body)
+const validationError = validateEventFields(req.body)
 
     if (validationError) {
       return res.status(400).json({
         message: validationError
-      })
-    }
+    })
+  }
+
+    if (!isValidDateRange(
+      req.body.event_date,
+      req.body.end_date
+)) 
+
+{
+  return res.status(400).json({
+    message: 'End date cannot be before start date'
+  })
+}
+
+if (!req.body.timezone || !isValidTimeZone(req.body.timezone)) {
+  return res.status(400).json({
+    message: 'A valid timezone is required'
+  })
+}
 
     const shareCode = crypto.randomUUID()
     const hasMeals = req.body.has_meals === true
@@ -267,8 +302,10 @@ async function createEvent(req, res, next) {
       name: trimIfString(req.body.name),
       description: blankToNull(req.body.description),
       event_date: req.body.event_date,
+      end_date: blankToNull(req.body.end_date),
       start_time: req.body.start_time,
       end_time: blankToNull(req.body.end_time),
+      timezone: req.body.timezone,
       location: trimIfString(req.body.location),
       capacity: Number(req.body.capacity),
       theme: blankToNull(req.body.theme),
