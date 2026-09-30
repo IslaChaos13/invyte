@@ -125,20 +125,25 @@ export function useEventAttendeeList(eventId) {
     setInviteResults([]);
 
     try {
-      const res = await fetch(`${BASE_URL}/events/${eventId}/invite`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-        body: JSON.stringify({ emails }),
-      });
+      const settled = await Promise.allSettled(
+        emails.map(async (email) => {
+          const res = await fetch(`${BASE_URL}/events/${eventId}/invite`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
+            body: JSON.stringify({ email }),
+          });
+          return { email, ok: res.ok };
+        })
+      );
 
-      const data = await res.json();
-
-      if (!res.ok && !data.results) {
-        throw new Error(data.message || 'Failed to send invitations');
-      }
-
-      setInviteResults(data.results || []);
+      setInviteResults(
+        settled.map((result, index) =>
+          result.status === 'fulfilled'
+            ? result.value
+            : { email: emails[index], ok: false }
+        )
+      );
     } catch (err) {
       setErrorMessage(err.message || 'Could not send invitations. Please try again.');
     } finally {
