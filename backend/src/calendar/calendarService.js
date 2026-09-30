@@ -1,4 +1,5 @@
 const { createEvent } = require('ics')
+const { DateTime } = require('luxon')
 
 function generateIcs(event) {
   return new Promise((resolve, reject) => {
@@ -6,31 +7,40 @@ function generateIcs(event) {
       .toISOString()
       .split('T')[0]
 
-    const [year, month, day] =
-      eventDate.split('-').map(Number)
+    const startDateTime = DateTime.fromISO(
+      `${eventDate}T${event.start_time}`,
+      {
+        zone: event.timezone
+      }
+    ).toUTC()
 
-    const [startHour, startMinute] =
-      event.start_time.split(':').map(Number)
-
-    const [endHour, endMinute] =
-      event.end_time.split(':').map(Number)
+    const endDateTime = DateTime.fromISO(
+      `${eventDate}T${event.end_time}`,
+      {
+        zone: event.timezone
+      }
+    ).toUTC()
 
     const calendarEvent = {
       start: [
-        year,
-        month,
-        day,
-        startHour,
-        startMinute
+        startDateTime.year,
+        startDateTime.month,
+        startDateTime.day,
+        startDateTime.hour,
+        startDateTime.minute
       ],
 
+      startInputType: 'utc',
+
       end: [
-        year,
-        month,
-        day,
-        endHour,
-        endMinute
+        endDateTime.year,
+        endDateTime.month,
+        endDateTime.day,
+        endDateTime.hour,
+        endDateTime.minute
       ],
+
+      endInputType: 'utc',
 
       title: event.name,
 
