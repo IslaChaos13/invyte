@@ -2,9 +2,13 @@ import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { BASE_URL } from "../api/auth";
 import { useAuth } from "../context/AuthContext";
-import { getFormalDateParts, formatTime, getTimezoneAbbreviation } from "../utils/dateTimeFormatters";
+import { getFormalDateParts, formatTime } from "../utils/dateTimeFormatters";
 import { isUnlimitedCapacity } from "../utils/capacity";
 import { resolveEventTheme } from "../components/events/eventThemes";
+import InvitationEnvelope from "../components/events/InvitationEnvelope";
+
+// Matches the envelope-opening CSS animation duration in App.css.
+const ENVELOPE_ANIMATION_MS = 700;
 
 export default function InviteLanding() {
 	const { shareCode } = useParams();
@@ -13,6 +17,8 @@ export default function InviteLanding() {
 	const [event, setEvent] = useState(null);
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState("");
+	const [envelopeOpen, setEnvelopeOpen] = useState(false);
+	const [envelopeOpening, setEnvelopeOpening] = useState(false);
 
 	useEffect(() => {
 		async function loadEvent() {
@@ -41,6 +47,16 @@ export default function InviteLanding() {
 		}
 		loadEvent();
 	}, [shareCode]);
+
+	function handleEnvelopeOpen() {
+		const prefersReducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+		if (prefersReducedMotion) {
+			setEnvelopeOpen(true);
+			return;
+		}
+		setEnvelopeOpening(true);
+		setTimeout(() => setEnvelopeOpen(true), ENVELOPE_ANIMATION_MS);
+	}
 
 	function handleRsvpClick() {
 		const rsvpPath = `/events/${event.id}/rsvp`;
@@ -80,23 +96,35 @@ export default function InviteLanding() {
 	const formalDate = getFormalDateParts(event.event_date, event.end_date);
 	const formalStartTime = formatTime(event.start_time);
 	const formalEndTime = formatTime(event.end_time);
-	const tzAbbreviation = getTimezoneAbbreviation(event.event_date, event.timezone);
 	const formalTimeRange =
 		formalStartTime && formalEndTime
 			? `${formalStartTime} - ${formalEndTime}`
 			: formalStartTime || formalEndTime || "";
-	const formalTime =
-		formalTimeRange && tzAbbreviation
-			? `${formalTimeRange} ${tzAbbreviation}`
-			: formalTimeRange;
+	const formalTime = formalTimeRange ? `at ${formalTimeRange}` : "";
 
+
+	const hostAtBottom = theme.hostPosition === 'bottom';
+	const hostBlock = event.coHost && <p className="invitation-hosted-by">Hosted by {event.coHost}</p>;
+
+	if (!envelopeOpen) {
+		return (
+			<div className="invitation-preview">
+				<InvitationEnvelope theme={theme} onOpen={handleEnvelopeOpen} opening={envelopeOpening} />
+			</div>
+		);
+	}
 
 	return (
 		<div className="invitation-preview">
-			<div className="invitation-card" style={{ borderTopColor: theme.accentColor }}>
-				<span className="invitation-ornament" style={{ color: theme.accentColor }}>
-					{theme.ornament}
-				</span>
+			<div
+				className={`invitation-card invitation-card-revealed ${theme.variant ? `invitation-card--${theme.variant}` : ''}`}
+				style={{ borderTopColor: theme.accentColor }}
+			>
+				{theme.showEmoji !== false && (
+					<span className="invitation-ornament" style={{ color: theme.accentColor }}>
+						{theme.ornament}
+					</span>
+				)}
 				<p className="invitation-eyebrow">You're invited to a {displayLabel}</p>
 
 				<h2 className={`invitation-title ${!event.name ? 'invitation-title-placeholder' : ''}`}>
@@ -108,7 +136,7 @@ export default function InviteLanding() {
 					style={{ backgroundColor: theme.accentColor }}
 				></div>
 
-				{event.coHost && <p className="invitation-hosted-by">Hosted by {event.coHost}</p>}
+				{!hostAtBottom && hostBlock}
 
 				{formalDate.isRange ? (
 							<>
@@ -133,10 +161,10 @@ export default function InviteLanding() {
 				{(formalTime || event.location) && (
 					<div className="invitation-time-location">
 						{formalTime && (
-							<p><span className="invitation-icon" aria-hidden="true">🕐</span>{formalTime}</p>
+							<p><span className="invitation-text">{formalTime}</span></p>
 						)}
 						{event.location && (
-							<p><span className="invitation-icon" aria-hidden="true">📍</span>{event.location}</p>
+							<p><span className="invitation-icon" aria-hidden="true">📍</span><span className="invitation-text">{event.location}</span></p>
 						)}
 					</div>
 				)}
@@ -161,6 +189,8 @@ export default function InviteLanding() {
 						Kindly RSVP — {event.capacity} seats available
 					</p>
 				)}
+
+				{hostAtBottom && hostBlock && <div className="invitation-host-bottom">{hostBlock}</div>}
 
 				<button className="submit-btn" style={{alignSelf: 'center', marginTop: 'var(--space-6)'}} type="button" onClick={handleRsvpClick}>
 					RSVP to this Event

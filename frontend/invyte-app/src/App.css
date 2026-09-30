@@ -1552,6 +1552,7 @@ html, body {
 	color: var(--color-base-content);
 	line-height: var(--leading-tight);
 	margin: var(--space-2) 0 0;
+	width: 100%;
 	word-break: break-word;
 }
 
@@ -1598,7 +1599,9 @@ html, body {
 .invitation-time-location p {
 	display: flex;
 	align-items: center;
+	justify-content: center;
 	gap: var(--space-2);
+	width: 100%;
 	margin: 0;
 }
 
@@ -1606,6 +1609,14 @@ html, body {
 	font-size: 1rem;
 	line-height: 1;
 	opacity: 0.85;
+	flex-shrink: 0;
+}
+
+.invitation-text {
+	min-width: 0;
+	text-align: center;
+	overflow-wrap: break-word;
+	word-break: break-word;
 }
 
 .invitation-meal-chips {
@@ -1613,7 +1624,7 @@ html, body {
 	flex-wrap: wrap;
 	justify-content: center;
 	gap: var(--space-2);
-	margin-top: var(--space-1);
+	margin-top: var(--space-4);
 }
 
 .invitation-meal-chip {
@@ -1679,6 +1690,280 @@ html, body {
 	color: var(--color-base-content);
 	text-align: right;
 	word-break: break-word;
+}
+
+.invitation-host-bottom {
+	margin-top: var(--space-6);
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-1);
+}
+
+/* ------------------- DINNER THEME — formal gold-on-navy card --------------
+   Applied via .invitation-card--dinner (see eventThemes.js "dinner" entry's
+   `variant` field). Only overrides; the base .invitation-card rules above
+   remain the default for every other/unthemed event type. */
+
+.invitation-card--dinner {
+	position: relative;
+	background: linear-gradient(180deg, #0f1c2e 0%, #070d16 100%);
+	border: 2px solid #C9A24B;
+	outline: 1px solid #C9A24B;
+	outline-offset: -8px;
+	color: #f1e9d8;
+	font-family: var(--font-serif);
+}
+
+.invitation-card--dinner::before,
+.invitation-card--dinner::after {
+	content: '';
+	position: absolute;
+	width: 14px;
+	height: 14px;
+	border: 2px solid #C9A24B;
+	pointer-events: none;
+}
+
+.invitation-card--dinner::before {
+	top: 16px;
+	left: 16px;
+	border-right: none;
+	border-bottom: none;
+}
+
+.invitation-card--dinner::after {
+	bottom: 16px;
+	right: 16px;
+	border-left: none;
+	border-top: none;
+}
+
+.invitation-card--dinner .invitation-eyebrow {
+	font-family: var(--font-serif);
+	color: #cbb98a;
+	opacity: 0.9;
+}
+
+.invitation-card--dinner .invitation-title {
+	font-style: normal;
+	font-weight: var(--font-weight-bold);
+	letter-spacing: 0.02em;
+	background: linear-gradient(180deg, #E6C878 0%, #C9A24B 100%);
+	background-clip: text;
+	-webkit-background-clip: text;
+	-webkit-text-fill-color: transparent;
+}
+
+.invitation-card--dinner .invitation-title-placeholder {
+	background: none;
+	-webkit-text-fill-color: unset;
+	color: #cbb98a;
+	opacity: 0.7;
+}
+
+.invitation-card--dinner .invitation-date,
+.invitation-card--dinner .invitation-time-location,
+.invitation-card--dinner .invitation-notes,
+.invitation-card--dinner .invitation-comments {
+	color: #f1e9d8;
+}
+
+.invitation-card--dinner .invitation-time-location,
+.invitation-card--dinner .invitation-notes {
+	opacity: 0.9;
+}
+
+.invitation-card--dinner .invitation-hosted-by {
+	color: #cbb98a;
+}
+
+.invitation-card--dinner .invitation-rsvp {
+	color: #E6C878;
+}
+
+.invitation-card--dinner .invitation-icon {
+	display: none;
+}
+
+.invitation-card--dinner .invitation-meal-chip {
+	background: rgba(201, 162, 75, 0.16);
+	color: #E6C878;
+}
+
+.invitation-card--dinner .submit-btn {
+	background: transparent;
+	border: 2px solid #C9A24B;
+	color: #E6C878;
+}
+
+.invitation-card--dinner .submit-btn:hover {
+	background: rgba(201, 162, 75, 0.14);
+}
+
+@media (max-width: 480px) {
+	.invitation-card--dinner {
+		padding: var(--space-7) var(--space-5);
+	}
+
+	.invitation-card--dinner::before,
+	.invitation-card--dinner::after {
+		width: 10px;
+		height: 10px;
+	}
+}
+
+/* ------------- Invitation envelope (InviteLanding) ------------- */
+
+.envelope-wrapper {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: var(--space-4);
+	width: 100%;
+	max-width: 640px;
+	background: none;
+	border: none;
+	padding: var(--space-10) 0;
+	cursor: pointer;
+	perspective: 800px;
+}
+
+.envelope {
+	position: relative;
+	width: 100%;
+	aspect-ratio: 16 / 7.5;
+}
+
+.envelope-body {
+	position: absolute;
+	inset: 0;
+	background: var(--color-base-100);
+	border: 1px solid var(--color-base-300);
+	border-radius: var(--radius-md);
+	box-shadow: var(--shadow-lg);
+	overflow: hidden;
+}
+
+.envelope-body::before,
+.envelope-body::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background: color-mix(in srgb, var(--envelope-accent) 12%, var(--color-base-100));
+}
+
+.envelope-body::before {
+	clip-path: polygon(0% 0%, 50% 58%, 0% 100%);
+}
+
+.envelope-body::after {
+	clip-path: polygon(100% 0%, 50% 58%, 100% 100%);
+}
+
+.envelope-flap {
+	position: absolute;
+	inset: 0;
+	border-radius: var(--radius-md) var(--radius-md) 0 0;
+	clip-path: polygon(0% 0%, 100% 0%, 50% 58%);
+	background: var(--envelope-accent);
+	transform-origin: top center;
+	transition: transform 0.7s ease-in, opacity 0.3s ease-in 0.4s;
+	filter: brightness(0.92);
+}
+
+.envelope-seal {
+	position: absolute;
+	top: 58%;
+	left: 50%;
+	transform: translate(-50%, -50%);
+	z-index: 2;
+	width: clamp(40px, 10%, 64px);
+	filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.25));
+	transition: opacity 0.3s ease-in;
+}
+
+.envelope-opening .envelope-seal {
+	opacity: 0;
+}
+
+.envelope-seal-icon {
+	display: block;
+	width: 100%;
+	height: auto;
+}
+
+.envelope-caption {
+	font-family: var(--font-sans);
+	font-size: var(--text-xs);
+	font-weight: var(--font-weight-semibold);
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+	color: var(--color-muted);
+	transition: opacity 0.3s ease;
+}
+
+.envelope-wrapper:hover .envelope-flap,
+.envelope-wrapper:focus-visible .envelope-flap {
+	filter: brightness(1);
+}
+
+.envelope-wrapper:hover .envelope,
+.envelope-wrapper:focus-visible .envelope {
+	transform: translateY(-2px);
+	transition: transform 0.2s ease;
+}
+
+.envelope-opening .envelope-flap {
+	transform: rotateX(180deg);
+	opacity: 0;
+}
+
+.envelope-opening .envelope {
+	animation: envelope-dismiss 0.7s ease-in forwards;
+}
+
+.envelope-opening .envelope-caption {
+	opacity: 0;
+}
+
+@keyframes envelope-dismiss {
+	0% {
+		transform: scale(1);
+		opacity: 1;
+	}
+	40% {
+		transform: scale(1.02);
+		opacity: 1;
+	}
+	100% {
+		transform: scale(0.85) translateY(-10px);
+		opacity: 0;
+	}
+}
+
+.invitation-card-revealed {
+	animation: invitation-reveal 0.5s ease-out;
+}
+
+@keyframes invitation-reveal {
+	from {
+		opacity: 0;
+		transform: translateY(16px) scale(0.98);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0) scale(1);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.envelope-wrapper:hover .envelope {
+		transform: none;
+	}
+
+	.invitation-card-revealed {
+		animation: none;
+	}
 }
 
 

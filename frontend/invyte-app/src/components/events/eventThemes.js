@@ -1,8 +1,12 @@
 export const eventThemes = {
   dinner: {
     label: 'Dinner',
-    accentColor: 'var(--brand-navy)',
-    ornament: '✨'
+    accentColor: '#C9A24B',
+    accentHighlight: '#E6C878',
+    ornament: '✨',
+    variant: 'dinner',
+    hostPosition: 'bottom',
+    showEmoji: false
   },
   conference: {
     label: 'Conference',
