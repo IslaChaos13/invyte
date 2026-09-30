@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate, Link } from 'react-router-dom';
 import ThemeToggle from './Theme';
-import { envelope } from '../assets/assetindex'
+import { envelope, create, home, calendar, admin } from '../assets/assetindex'
 
 const GREETINGS = [
   'Create magic, {name} ✨',
@@ -26,14 +26,24 @@ function getGreetingIndex() {
   }
 }
 
+const sideNav = [
+  { icon: home, label: 'Host HUB', path: '/host/dashboard', role: ['admin', 'host'] },
+  { icon: create, label: 'Create', path: '/events/create-event', role: ['admin', 'host'] },
+  { icon: calendar, label: 'Calendar', path: '/host/dashboard?calendar=open', role: ['admin', 'host'] },
+  { icon: admin, label: 'Admin', path: '/admin/users', role: ['admin'] }
+]
+
 export default function TopNavBar({ role }) {
   const { logout, user } = useAuth()
   const nav = useNavigate();
   const [error, setError] = useState('');
+  const [activeLabel, setActiveLabel] = useState('Create');
   const [greetingIndex] = useState(getGreetingIndex);
   const greeting = user?.first_name
     ? GREETINGS[greetingIndex].replace('{name}', user.first_name)
     : '';
+
+  const visibleNav = sideNav.filter((item) => item.role.includes(role))
 
   const handleLogout = async (e) => {
     e.preventDefault();
@@ -59,14 +69,34 @@ export default function TopNavBar({ role }) {
     <>
      <div className="app-topbar">
 
-      <div className="topbar-hump">
-        <div className="topbar-logo">
-          <img src={envelope} alt='Invyte' />
-        </div>
+      <div className="topbar-hump" />
+      <div className="topbar-logo">
+        <img src={envelope} alt='Invyte' />
       </div>
 
       <div className="topbar-bar">
+        <div className='topbar-nav'>
+          {visibleNav.map((item) => {
+            const isActive = item.label === activeLabel;
+            return (
+              <button
+                key={item.label}
+                type="button"
+                onClick={() => {
+                  setActiveLabel(item.label);
+                  if (item.path) nav(item.path);
+                }}
+                className={`topbar-nav-item ${isActive ? 'topbar-nav-item-active' : ''}`}
+              >
+                <img src={item.icon} alt={item.label} className='topbar-nav-icon' />
+                <span className='topbar-nav-label'>{item.label}</span>
+              </button>
+            )
+          })}
+        </div>
+
         {greeting && <div className="topbar-greeting">{greeting}</div>}
+
         <div className='topbar-actions'>
           <ThemeToggle />
           {visibleItems_right.map(item => (

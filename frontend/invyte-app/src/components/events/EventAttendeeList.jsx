@@ -87,7 +87,7 @@ export default function EventAttendeeList() {
 
  return (
     <>
-      <AppLayout showSidebar={true}>
+      <AppLayout>
         <div className='container mx-auto px-6'>
           <div className='attendee-back'>
             <Link className='back-link' to='/host/dashboard'>

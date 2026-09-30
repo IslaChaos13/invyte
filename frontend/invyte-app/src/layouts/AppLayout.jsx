@@ -1,15 +1,13 @@
 import { useAuth } from '../context/AuthContext';
 import TopNavBar from '../layouts/TopNavBar';
-import SideBar from '../layouts/Sidebar';
 
-export default function AppLayout({ children, showSidebar = false }) {
+export default function AppLayout({ children }) {
   const { user } = useAuth();
 
   return (
     <>
       <TopNavBar role={user?.role} />
-      {showSidebar && <SideBar role={user?.role} />}
-      <div className={showSidebar ? 'app-main' : 'page-content'}>
+      <div className='page-content'>
         {children}
       </div>
     </>
