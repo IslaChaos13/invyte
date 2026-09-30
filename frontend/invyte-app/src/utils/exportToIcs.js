@@ -1,3 +1,5 @@
+import { zonedTimeToUtc } from './dateTimeFormatters';
+
 export function exportToIcs(event, fileName = 'event.ics') {
 
   function formatDateForIcs(dateObject) {
@@ -20,21 +22,24 @@ export function exportToIcs(event, fileName = 'event.ics') {
   }
 
 
-  const datePart = event.event_date.split('T')[0]; 
-  const startTimeText = event.start_time; 
+  const startDatePart = event.event_date.split('T')[0];
+  const endDatePart = (event.end_date || event.event_date).split('T')[0];
+  const startTimeText = event.start_time;
+  const timezone = event.timezone;
 
- 
-  const startDateTimeString = datePart + 'T' + startTimeText;
-  const startDate = new Date(startDateTimeString);
+  const startDate = timezone
+    ? zonedTimeToUtc(startDatePart, startTimeText, timezone)
+    : new Date(startDatePart + 'T' + startTimeText);
 
   if (isNaN(startDate.getTime())) {
-    throw new Error('Could not read the start date/time for this event: ' + startDateTimeString);
+    throw new Error('Could not read the start date/time for this event: ' + startDatePart + 'T' + startTimeText);
   }
 
   let endDate;
   if (event.end_time) {
-    const endDateTimeString = datePart + 'T' + event.end_time;
-    endDate = new Date(endDateTimeString);
+    endDate = timezone
+      ? zonedTimeToUtc(endDatePart, event.end_time, timezone)
+      : new Date(endDatePart + 'T' + event.end_time);
   } else {
     const oneHourInMilliseconds = 60 * 60 * 1000;
     endDate = new Date(startDate.getTime() + oneHourInMilliseconds);

@@ -140,7 +140,7 @@ export function useEventAttendeeList(eventId) {
 
       setInviteResults(data.results || []);
     } catch (err) {
-      setErrorMessage('Could not send invitations. Please try again.');
+      setErrorMessage(err.message || 'Could not send invitations. Please try again.');
     } finally {
       setSendingInvites(false);
     }

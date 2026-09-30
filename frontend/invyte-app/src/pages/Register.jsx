@@ -80,11 +80,11 @@ export default function Register({ onClose, onSuccess, isModal = false }) {
         </div>
       )}
 
-      <div className="create-event-header">
+      <div className="register-header">
         {!isAdmin && (
           <>
             <a
-              className="back-link"
+              className="register-back-link"
               onClick={() => nav(redirectTo ? `/?redirect=${encodeURIComponent(redirectTo)}` : '/')}
             >
               <img src={home} alt="Back" style={{ width: 40, height: 40, verticalAlign: 'middle' }} />

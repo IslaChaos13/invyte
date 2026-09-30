@@ -3,6 +3,7 @@ import  CreateEvent  from '../../pages/CreateEvent'
 import  EventPreview  from '../events/Eventpreview'
 import { eventTypes } from '../../components/events/eventTypes'
 import { useAuth } from '../../context/AuthContext'
+import { getBrowserTimezone } from '../../utils/timezones'
 
 export default function EventFormWithPreview() {
   const { user } = useAuth()
@@ -13,6 +14,8 @@ export default function EventFormWithPreview() {
 		date: "",
 		start_time: "",
 		endTime: "",
+		endDate: "",
+		timezone: getBrowserTimezone(),
 		location: "",
 		hasCapacity: "no",
 		capacity: "",

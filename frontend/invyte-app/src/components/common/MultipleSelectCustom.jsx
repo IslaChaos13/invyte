@@ -33,19 +33,20 @@ export default function MultiSelectWithCustom({
    return (
     <fieldset className="form-field">
         <legend>{label}</legend>
+        <span className="field-hint">Select all that apply.</span>
 
         <div className="checkbox-grid">
             {options.map((option) => (
-                <FormField
-                    key={option}
-                    id={`meal-${option}`}
-                    label={option}
-                    type="checkbox"
-                    value={option}
-                    checked={selected.includes(option)}
-                    onChange={handleToggle}
-                    wrapperClassName="checkbox-option"
-                />
+                <label key={option} htmlFor={`meal-${option}`} className="checkbox-option">
+                    <input
+                        id={`meal-${option}`}
+                        type="checkbox"
+                        value={option}
+                        checked={selected.includes(option)}
+                        onChange={handleToggle}
+                    />
+                    <span>{option}</span>
+                </label>
             ))}
         </div>
 

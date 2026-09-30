@@ -9,7 +9,10 @@ import CohostPicker from "../components/events/CohostPicker";
 import { BASE_URL } from "../api/auth";
 import { validateEmail } from "../utils/validation";
 import { NO_CAPACITY_LIMIT, validateCapacity } from "../utils/capacity";
+import { getSupportedTimezones } from "../utils/timezones";
 import AppLayout from '../layouts/AppLayout'
+
+const timezoneOptions = getSupportedTimezones();
 
 const mealOptions = [
 	"Chicken",
@@ -92,6 +95,8 @@ export default function CreateEvent({ form, onChange }) {
 					event_date: form.date,
 					start_time: form.start_time,
 					end_time: form.endTime,
+					end_date: form.endDate || form.date,
+					timezone: form.timezone,
 					location: form.location,
 					capacity: hasCapacity ? Number(form.capacity) : NO_CAPACITY_LIMIT,
 					type: form.type === "Other" ? form.customType : form.type,
@@ -167,40 +172,42 @@ export default function CreateEvent({ form, onChange }) {
 
 	if (createdEvent) {
 		return (
-			<div className="create-event">
-				<header className="create-event-header">
-					<Link className="back-link" to="/host/dashboard">
-						‹ Back to Dashboard
-					</Link>
-					<h1>Event Created</h1>
-				</header>
+			<AppLayout>
+				<div className="create-event">
+					<header className="create-event-header">
+						<Link className="back-link" to="/host/dashboard">
+							‹ Back to Dashboard
+						</Link>
+						<h1>Event Created</h1>
+					</header>
 
-				<div className="create-event-form">
-					<p className="submit-note">
-						"{createdEvent.name}" was created successfully.
-					</p>
-
-					{cohostError && <p className="submit-note">{cohostError}</p>}
-
-					{inviteResults.map((result) => (
-						<p className="submit-note" key={result.email}>
-							{result.email}:{" "}
-							{result.ok ? "Invitation sent" : "Invitation failed"}
-						</p>
-					))}
-
-					{skippedEmails.length > 0 && (
+					<div className="create-event-form">
 						<p className="submit-note">
-							Skipped invalid email{skippedEmails.length > 1 ? "s" : ""}:{" "}
-							{skippedEmails.join(", ")}
+							"{createdEvent.name}" was created successfully.
 						</p>
-					)}
 
-					<button className="submit-btn" type="button" onClick={copyLink}>
-						{copied ? "Link Copied" : "Copy Link"}
-					</button>
+						{cohostError && <p className="submit-note">{cohostError}</p>}
+
+						{inviteResults.map((result) => (
+							<p className="submit-note" key={result.email}>
+								{result.email}:{" "}
+								{result.ok ? "Invitation sent" : "Invitation failed"}
+							</p>
+						))}
+
+						{skippedEmails.length > 0 && (
+							<p className="submit-note">
+								Skipped invalid email{skippedEmails.length > 1 ? "s" : ""}:{" "}
+								{skippedEmails.join(", ")}
+							</p>
+						)}
+
+						<button className="submit-btn" type="button" onClick={copyLink}>
+							{copied ? "Link Copied" : "Copy Link"}
+						</button>
+					</div>
 				</div>
-			</div>
+			</AppLayout>
 		);
 	}
 
@@ -217,189 +224,274 @@ export default function CreateEvent({ form, onChange }) {
 					</header>
 
 					<form className="create-event-form" onSubmit={handleSubmit} noValidate>
-						<label className="form-field">
-							<span>Event Title</span>
-							<input
-								name="title"
-								type="text"
-								value={form.title}
-								onChange={handleChange}
-							/>
-						</label>
-
-						<label className="form-field">
-							<span>Event Type</span>
-							<select name="type" value={form.type} onChange={handleChange}>
-								{eventTypes.map((type) => (
-									<option key={type} value={type}>
-										{type}
-									</option>
-								))}
-							</select>
-						</label>
-
-						{form.type?.toLowerCase() === "other" && (
-							<FormField
-								id="customType"
-								name="customType"
-								label="Custom Event Type"
-								type="text"
-								hint="e.g. Fundraiser"
-								value={form.customType || ""}
-								onChange={handleChange}
-							/>
-						)}
-
-						<div className="form-row">
-							<label className="form-field">
-								<span>Date</span>
-								<input
-									name="date"
-									type="date"
-									value={form.date}
-									onChange={handleChange}
-								/>
-							</label>
-
-							<label className="form-field">
-								<span>Start Time</span>
-								<TimeSelect
-									name="start_time"
-									value={form.start_time}
-									onChange={handleChange}
-								/>
-							</label>
-
-							<label className="form-field">
-								<span>End Time</span>
-								<TimeSelect
-									name="endTime"
-									value={form.endTime}
-									onChange={handleChange}
-								/>
-							</label>
-						</div>
-
-						<label className="form-field">
-							<span>Location</span>
-							<input
-								name="location"
-								type="text"
-								value={form.location}
-								onChange={handleChange}
-							/>
-						</label>
-
-						<div className="form-field capacity-row">
-							<span id="capacity-question">Does this event have a capacity limit?</span>
-							{hasCapacity && <label htmlFor="capacity-input">Maximum capacity</label>}
-							<div
-								className="capacity-options"
-								role="radiogroup"
-								aria-labelledby="capacity-question"
-							>
-								<label>
-									<input
-										type="radio"
-										name="hasCapacity"
-										value="yes"
-										checked={hasCapacity}
-										onChange={handleHasCapacityChange}
-									/>{" "}
-									Yes
-								</label>
-								<label>
-									<input
-										type="radio"
-										name="hasCapacity"
-										value="no"
-										checked={!hasCapacity}
-										onChange={handleHasCapacityChange}
-									/>{" "}
-									No
-								</label>
+						<section className="form-section">
+							<div className="form-section-heading">
+								<h2>Event Details</h2>
+								<p>What the event is and how it's categorized.</p>
 							</div>
-							{hasCapacity && (
+
+							<label className="form-field">
+								<span>Event Title<span className="required-mark" aria-hidden="true">*</span></span>
 								<input
-									id="capacity-input"
-									name="capacity"
-									type="number"
-									min="1"
-									step="1"
-									value={form.capacity}
-									onChange={handleCapacityChange}
-									aria-invalid={capacityError ? "true" : undefined}
+									name="title"
+									type="text"
+									value={form.title}
+									onChange={handleChange}
+								/>
+							</label>
+
+							<label className="form-field">
+								<span>Event Type</span>
+								<select name="type" value={form.type} onChange={handleChange}>
+									{eventTypes.map((type) => (
+										<option key={type} value={type}>
+											{type}
+										</option>
+									))}
+								</select>
+							</label>
+
+							{form.type?.toLowerCase() === "other" && (
+								<FormField
+									id="customType"
+									name="customType"
+									label="Custom Event Type"
+									type="text"
+									hint="e.g. Fundraiser"
+									value={form.customType || ""}
+									onChange={handleChange}
 								/>
 							)}
+						</section>
+
+						<section className="form-section">
+							<div className="form-section-heading">
+								<h2>Date &amp; Time</h2>
+								<p>When guests should show up, and when it wraps up.</p>
+							</div>
+
+							<div className="form-row">
+								<label className="form-field">
+									<span>Date<span className="required-mark" aria-hidden="true">*</span></span>
+									<input
+										name="date"
+										type="date"
+										value={form.date}
+										onChange={handleChange}
+									/>
+								</label>
+
+								<label className="form-field">
+									<span>Start Time<span className="required-mark" aria-hidden="true">*</span></span>
+									<TimeSelect
+										name="start_time"
+										value={form.start_time}
+										onChange={handleChange}
+									/>
+								</label>
+
+								<label className="form-field">
+									<span>End Time</span>
+									<TimeSelect
+										name="endTime"
+										value={form.endTime}
+										onChange={handleChange}
+									/>
+								</label>
+							</div>
+
+							<div className="form-row">
+								<label className="form-field">
+									<span>End Date</span>
+									<input
+										name="endDate"
+										type="date"
+										min={form.date || undefined}
+										value={form.endDate}
+										onChange={handleChange}
+									/>
+								</label>
+
+								<label className="form-field">
+									<span>Time Zone<span className="required-mark" aria-hidden="true">*</span></span>
+									<select name="timezone" value={form.timezone} onChange={handleChange}>
+										{timezoneOptions.map((tz) => (
+											<option key={tz} value={tz}>
+												{tz}
+											</option>
+										))}
+									</select>
+								</label>
+							</div>
+						</section>
+
+						<section className="form-section">
+							<div className="form-section-heading">
+								<h2>Location</h2>
+								<p>Where the event is happening.</p>
+							</div>
+
+							<label className="form-field">
+								<span>Location<span className="required-mark" aria-hidden="true">*</span></span>
+								<input
+									name="location"
+									type="text"
+									value={form.location}
+									onChange={handleChange}
+								/>
+							</label>
+
+							<div className="form-field capacity-row">
+								<span id="capacity-question">Does this event have a capacity limit?</span>
+								{hasCapacity && <label htmlFor="capacity-input">Maximum capacity</label>}
+								<div
+									className="capacity-options"
+									role="radiogroup"
+									aria-labelledby="capacity-question"
+								>
+									<label>
+										<input
+											type="radio"
+											name="hasCapacity"
+											value="yes"
+											checked={hasCapacity}
+											onChange={handleHasCapacityChange}
+										/>{" "}
+										Yes
+									</label>
+									<label>
+										<input
+											type="radio"
+											name="hasCapacity"
+											value="no"
+											checked={!hasCapacity}
+											onChange={handleHasCapacityChange}
+										/>{" "}
+										No
+									</label>
+								</div>
+								{hasCapacity && (
+									<input
+										id="capacity-input"
+										name="capacity"
+										type="number"
+										min="1"
+										step="1"
+										value={form.capacity}
+										onChange={handleCapacityChange}
+										aria-invalid={capacityError ? "true" : undefined}
+									/>
+								)}
+							</div>
+
+							{capacityError && (
+								<p className="submit-note" role="alert">
+									{capacityError}
+								</p>
+							)}
+						</section>
+
+						<section className="form-section">
+							<div className="form-section-heading">
+								<h2>Meal Options</h2>
+								<p>Let guests know what will be served, if anything.</p>
+							</div>
+
+							<div className="form-field">
+								<span id="meals-question">Will meals be provided?</span>
+								<div
+									className="meal-toggle-group"
+									role="radiogroup"
+									aria-labelledby="meals-question"
+								>
+									<label className="meal-toggle-option">
+										<input
+											type="radio"
+											name="hasMeals"
+											value="yes"
+											checked={form.hasMeals === "yes"}
+											onChange={handleChange}
+										/>
+										<span className="sr-only">Meals will be provided:</span> Yes
+									</label>
+									<label className="meal-toggle-option">
+										<input
+											type="radio"
+											name="hasMeals"
+											value="no"
+											checked={form.hasMeals !== "yes"}
+											onChange={handleChange}
+										/>
+										<span className="sr-only">Meals will be provided:</span> No
+									</label>
+								</div>
+							</div>
+
+							{form.hasMeals === "yes" && (
+								<div className="meal-options-reveal">
+									<MultiSelectWithCustom
+										label="Meal Options"
+										options={mealOptions}
+										selected={form.meals || []}
+										onChange={(updatedMeals) => onChange({ ...form, meals: updatedMeals })}
+									/>
+								</div>
+							)}
+						</section>
+
+						<section className="form-section">
+							<div className="form-section-heading">
+								<h2>Additional Settings</h2>
+								<p>Attire, co-hosts, and who gets invited.</p>
+							</div>
+
+							<label className="form-field">
+								<span>Recommended Attire</span>
+								<input
+									name="attire"
+									type="text"
+									value={form.attire}
+									onChange={handleChange}
+								/>
+							</label>
+
+							<label className="form-field">
+								<span>Co-Hosts</span>
+								<CohostPicker
+									selected={cohosts}
+									onAdd={addCohost}
+									onRemove={removeCohost}
+								/>
+							</label>
+
+							<label className="form-field">
+								<span>Invitee Emails</span>
+								<input
+									type="text"
+									value={invitees}
+									onChange={(e) => setInvitees(e.target.value)}
+									placeholder="email@example.com, another@example.com"
+								/>
+							</label>
+
+							<label className="form-field">
+								<span>Additional Comments / Instructions</span>
+								<textarea
+									name="comments"
+									value={form.comments}
+									onChange={handleChange}
+								></textarea>
+							</label>
+						</section>
+
+						<div className="form-actions">
+							<button className="submit-btn" type="submit" disabled={submitting}>
+								{submitting ? "Creating..." : "Create Event"}
+							</button>
+							<Link className="cancel-link" to="/host/dashboard">
+								Cancel
+							</Link>
 						</div>
-
-						{capacityError && (
-							<p className="submit-note" role="alert">
-								{capacityError}
-							</p>
-						)}
-
-						<FormField
-							label="Are there meal options for this event?"
-							as="select"
-							name="hasMeals"
-							value={form.hasMeals || "no"}
-							onChange={handleChange}
-						>
-							<option value="no">No</option>
-							<option value="yes">Yes</option>
-						</FormField>
-
-						{form.hasMeals === "yes" && (
-							<MultiSelectWithCustom
-								label="Meal Options"
-								options={mealOptions}
-								selected={form.meals || []}
-								onChange={(updatedMeals) => onChange({ ...form, meals: updatedMeals })}
-							/>
-						)}
-
-						<label className="form-field">
-							<span>Recommended Attire</span>
-							<input
-								name="attire"
-								type="text"
-								value={form.attire}
-								onChange={handleChange}
-							/>
-						</label>
-
-						<label className="form-field">
-							<span>Co-Hosts</span>
-							<CohostPicker
-								selected={cohosts}
-								onAdd={addCohost}
-								onRemove={removeCohost}
-							/>
-						</label>
-
-						<label className="form-field">
-							<span>Invitee Emails</span>
-							<input
-								type="text"
-								value={invitees}
-								onChange={(e) => setInvitees(e.target.value)}
-								placeholder="email@example.com, another@example.com"
-							/>
-						</label>
-
-						<label className="form-field">
-							<span>Additional Comments / Instructions</span>
-							<textarea
-								name="comments"
-								value={form.comments}
-								onChange={handleChange}
-							></textarea>
-						</label>
-
-						<button className="submit-btn" type="submit" disabled={submitting}>
-							{submitting ? "Creating..." : "Create Event"}
-						</button>
 
 						{error && <p className="submit-note">{error}</p>}
 					</form>
