@@ -1,5 +1,6 @@
 import { resolveEventTheme } from "./eventThemes";
 import { formatTime, getFormalDateParts } from '../../utils/dateTimeFormatters'
+import '../../css/InvitationTraining.css'
 
 
 export default function EventPreview({ form, host }) {

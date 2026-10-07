@@ -6,6 +6,7 @@ import { getFormalDateParts, formatTime } from "../utils/dateTimeFormatters";
 import { isUnlimitedCapacity } from "../utils/capacity";
 import { resolveEventTheme } from "../components/events/eventThemes";
 import InvitationEnvelope from "../components/events/InvitationEnvelope";
+import "../css/InvitationTraining.css";
 
 // Matches the envelope-opening CSS animation duration in App.css.
 const ENVELOPE_ANIMATION_MS = 700;
