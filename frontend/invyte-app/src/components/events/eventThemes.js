@@ -14,14 +14,13 @@ export const eventThemes = {
     ornament: '🎙'
   },
    training: {
-    label: 'Training',
-    accentColor: 'var(--brand-accent)',
-    ornament: '📖'
-  },
-   professional_development: {
-    label: 'Professional Development',
-    accentColor: 'var(--brand-accent)',
-    ornament: '💡'
+    label: 'Training & Professional Development',
+    accentColor: '#2F6F62',
+    accentHighlight: '#4F8F80',
+    ornament: '📖',
+    variant: 'training',
+    hostPosition: 'bottom',
+    showEmoji: true
   },
    ceremony: {
     label: 'Ceremony',

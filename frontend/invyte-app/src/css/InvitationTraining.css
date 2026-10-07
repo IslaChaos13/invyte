@@ -1,0 +1,109 @@
+/* ------------------- TRAINING THEME — navy-to-slate card, teal accent -------------
+   Applied via .invitation-card--training (see eventThemes.js "training" entry's
+   `variant` field). Only overrides; the base .invitation-card rules in App.css
+   remain the default for every other/unthemed event type. Kept in its own file
+   (same pattern as css/Attendeeheader.css) instead of App.css.
+
+   Text stays on var(--brand-ink) throughout (~5.7:1 against both ends of the
+   gradient below) to hold 4.5:1 contrast. Teal is used only on non-text
+   elements: border, corner marks, divider, button outline, chip tint. */
+
+.invitation-card--training {
+	position: relative;
+	background: linear-gradient(180deg, var(--brand-navy) 0%, var(--brand-steel) 100%);
+	border: 2px solid #2F6F62;
+	outline: 1px solid #2F6F62;
+	outline-offset: -8px;
+	color: var(--brand-ink);
+	font-family: var(--font-serif);
+}
+
+.invitation-card--training::before,
+.invitation-card--training::after {
+	content: '';
+	position: absolute;
+	width: 14px;
+	height: 14px;
+	border: 2px solid #4F8F80;
+	pointer-events: none;
+}
+
+.invitation-card--training::before {
+	top: 16px;
+	left: 16px;
+	border-right: none;
+	border-bottom: none;
+}
+
+.invitation-card--training::after {
+	bottom: 16px;
+	right: 16px;
+	border-left: none;
+	border-top: none;
+}
+
+.invitation-card--training .invitation-eyebrow {
+	font-family: var(--font-sans);
+	color: var(--brand-ink);
+}
+
+.invitation-card--training .invitation-title {
+	font-family: var(--font-serif);
+	font-style: normal;
+	font-weight: var(--font-weight-bold);
+	letter-spacing: 0.02em;
+	color: var(--brand-ink);
+}
+
+.invitation-card--training .invitation-title-placeholder {
+	color: var(--brand-ink);
+	opacity: 0.7;
+}
+
+.invitation-card--training .invitation-date,
+.invitation-card--training .invitation-time-location,
+.invitation-card--training .invitation-notes,
+.invitation-card--training .invitation-comments {
+	color: var(--brand-ink);
+}
+
+.invitation-card--training .invitation-time-location,
+.invitation-card--training .invitation-notes {
+	opacity: 0.9;
+}
+
+.invitation-card--training .invitation-hosted-by {
+	color: var(--brand-ink);
+}
+
+.invitation-card--training .invitation-rsvp {
+	color: var(--brand-ink);
+	font-weight: var(--font-weight-semibold);
+}
+
+.invitation-card--training .invitation-meal-chip {
+	background: rgba(47, 111, 98, 0.22);
+	color: var(--brand-ink);
+}
+
+.invitation-card--training .submit-btn {
+	background: transparent;
+	border: 2px solid #2F6F62;
+	color: var(--brand-ink);
+}
+
+.invitation-card--training .submit-btn:hover {
+	background: rgba(47, 111, 98, 0.18);
+}
+
+@media (max-width: 480px) {
+	.invitation-card--training {
+		padding: var(--space-7) var(--space-5);
+	}
+
+	.invitation-card--training::before,
+	.invitation-card--training::after {
+		width: 10px;
+		height: 10px;
+	}
+}
