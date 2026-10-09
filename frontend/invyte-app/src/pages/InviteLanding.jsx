@@ -119,7 +119,11 @@ export default function InviteLanding() {
 		<div className="invitation-preview">
 			<div
 				className={`invitation-card invitation-card-revealed ${theme.variant ? `invitation-card--${theme.variant}` : ''}`}
-				style={{ borderTopColor: theme.accentColor }}
+				style={{
+					borderTopColor: theme.accentColor,
+					'--invitation-accent': theme.accentColor,
+					'--invitation-highlight': theme.accentHighlight,
+				}}
 			>
 				{theme.showEmoji !== false && (
 					<span className="invitation-ornament" style={{ color: theme.accentColor }}>

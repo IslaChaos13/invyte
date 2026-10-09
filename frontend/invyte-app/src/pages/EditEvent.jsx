@@ -7,7 +7,13 @@ import MultiSelectWithCustom from '../components/common/MultipleSelectCustom'
 import FormField from "../components/common/FormField";
 import TimeSelect from "../components/common/TimeSelect";
 import { eventTypes } from "../components/events/eventTypes";
-import { themeKeyForType } from "../components/events/eventThemes";
+import {
+	eventThemes,
+	themeKeyForType,
+	otherThemeKey,
+	OTHER_COLOR_OPTIONS,
+	DEFAULT_OTHER_COLOR,
+} from "../components/events/eventThemes";
 import {
 	NO_CAPACITY_LIMIT,
 	isUnlimitedCapacity,
@@ -37,6 +43,7 @@ export default function EditEvent() {
 		name: "",
 		type: eventTypes[0],
 		customType: "",
+		otherColor: DEFAULT_OTHER_COLOR,
 		description: "",
 		event_date: "",
 		start_time: "",
@@ -70,10 +77,14 @@ export default function EditEvent() {
 				const data = await res.json();
 				const savedType = data.event.type || "";
 				const isCustomType = savedType && !eventTypes.includes(savedType);
+				const savedColor = data.event.theme?.startsWith("other_")
+					? data.event.theme.slice("other_".length)
+					: "";
 				setForm({
 					name: data.event.name || "",
 					type: isCustomType ? "Other" : savedType || eventTypes[0],
 					customType: isCustomType ? savedType : "",
+					otherColor: OTHER_COLOR_OPTIONS.includes(savedColor) ? savedColor : DEFAULT_OTHER_COLOR,
 					description: data.event.description || "",
 					event_date: String(data.event.event_date).slice(0, 10),
 					start_time: String(data.event.start_time).slice(0, 5),
@@ -193,7 +204,10 @@ export default function EditEvent() {
 					location: form.location,
 					capacity: hasCapacity ? Number(form.capacity) : NO_CAPACITY_LIMIT,
 					type: form.type === "Other" ? form.customType : form.type,
-					theme: themeKeyForType(form.type),
+					theme:
+						form.type === "Other"
+							? otherThemeKey(form.otherColor)
+							: themeKeyForType(form.type),
 					attire: form.attire,
 					has_meals: form.hasMeals === "yes",
 					meals: form.hasMeals === "yes" ? form.meals : [],
@@ -251,15 +265,38 @@ export default function EditEvent() {
 					</label>
 
 					{form.type === "Other" && (
-						<FormField
-							id="customType"
-							name="customType"
-							label="Custom Event Type"
-							type="text"
-							hint="e.g. Fundraiser"
-							value={form.customType}
-							onChange={handleChange}
-						/>
+						<>
+							<FormField
+								id="customType"
+								name="customType"
+								label="Custom Event Type"
+								type="text"
+								hint="e.g. Fundraiser"
+								value={form.customType}
+								onChange={handleChange}
+							/>
+
+							<div className="form-field">
+								<span>Event Color</span>
+								<div className="other-color-swatches">
+									{OTHER_COLOR_OPTIONS.map((color) => (
+										<button
+											key={color}
+											type="button"
+											className={`other-color-swatch ${form.otherColor === color ? "other-color-swatch-selected" : ""}`}
+											aria-pressed={form.otherColor === color}
+											onClick={() => setForm({ ...form, otherColor: color })}
+										>
+											<span
+												className="other-color-swatch-dot"
+												style={{ background: eventThemes[otherThemeKey(color)].accentColor }}
+											/>
+											{color.charAt(0).toUpperCase() + color.slice(1)}
+										</button>
+									))}
+								</div>
+							</div>
+						</>
 					)}
 
 					<label className="form-field">

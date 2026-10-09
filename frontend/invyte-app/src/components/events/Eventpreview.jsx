@@ -1,4 +1,4 @@
-import { resolveEventTheme } from "./eventThemes";
+import { resolveEventTheme, otherThemeKey } from "./eventThemes";
 import { formatTime, getFormalDateParts } from '../../utils/dateTimeFormatters'
 import '../../css/InvitationTraining.css'
 
@@ -6,6 +6,7 @@ import '../../css/InvitationTraining.css'
 export default function EventPreview({ form, host }) {
 
 	const { theme, label: displayLabel } = resolveEventTheme({
+		theme: form.type?.toLowerCase() === "other" ? otherThemeKey(form.otherColor) : undefined,
 		type: form.type,
 		customType: form.customType,
 	});
@@ -32,7 +33,11 @@ export default function EventPreview({ form, host }) {
 		<div className='invitation-preview'>
 			<div
 				className={`invitation-card ${theme.variant ? `invitation-card--${theme.variant}` : ''}`}
-				style={{ borderTopColor: theme.accentColor }}
+				style={{
+					borderTopColor: theme.accentColor,
+					'--invitation-accent': theme.accentColor,
+					'--invitation-highlight': theme.accentHighlight,
+				}}
 			>
 
 				{theme.showEmoji !== false && (
