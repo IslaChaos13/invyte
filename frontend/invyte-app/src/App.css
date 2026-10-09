@@ -1438,6 +1438,44 @@ html, body {
 	to { opacity: 1; transform: translateY(0); }
 }
 
+.other-color-swatches {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-2);
+}
+
+.other-color-swatch {
+	display: flex;
+	align-items: center;
+	gap: var(--space-2);
+	padding: 6px var(--space-3);
+	border: 1px solid var(--color-base-300);
+	border-radius: var(--radius-sm);
+	background: var(--color-base-200);
+	font-size: var(--text-sm);
+	font-weight: var(--font-weight-medium);
+	color: var(--color-base-content);
+	cursor: pointer;
+	transition: border-color var(--transition-fast), background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.other-color-swatch:hover {
+	border-color: var(--color-secondary);
+}
+
+.other-color-swatch-selected {
+	border-color: var(--color-accent);
+	background: color-mix(in srgb, var(--color-accent) 12%, var(--color-base-100));
+	color: var(--color-accent);
+}
+
+.other-color-swatch-dot {
+	width: 14px;
+	height: 14px;
+	border-radius: var(--radius-full);
+	flex-shrink: 0;
+}
+
 .event-form-with-preview .form-actions {
 	display: flex;
 	align-items: center;
@@ -1807,6 +1845,317 @@ html, body {
 
 	.invitation-card--dinner::before,
 	.invitation-card--dinner::after {
+		width: 10px;
+		height: 10px;
+	}
+}
+
+.invitation-card--conference {
+	position: relative;
+	background: linear-gradient(180deg, #0c1a2b 0%, #1b3b5c 100%);
+	border: 2px solid #315F9F;
+	outline: 1px solid #315F9F;
+	outline-offset: -8px;
+	color: var(--brand-ink);
+	font-family: var(--font-sans);
+}
+
+.invitation-card--conference::before,
+.invitation-card--conference::after {
+	content: '';
+	position: absolute;
+	width: 8px;
+	height: 8px;
+	background: #6F9ED6;
+	pointer-events: none;
+}
+
+.invitation-card--conference::before {
+	top: 18px;
+	left: 18px;
+}
+
+.invitation-card--conference::after {
+	bottom: 18px;
+	right: 18px;
+}
+
+.invitation-card--conference .invitation-eyebrow {
+	font-family: var(--font-sans);
+	color: #6F9ED6;
+}
+
+.invitation-card--conference .invitation-title {
+	font-family: var(--font-sans);
+	font-weight: var(--font-weight-bold);
+	letter-spacing: 0.02em;
+	color: var(--brand-ink);
+}
+
+.invitation-card--conference .invitation-title-placeholder {
+	color: #6F9ED6;
+	opacity: 0.7;
+}
+
+.invitation-card--conference .invitation-date,
+.invitation-card--conference .invitation-time-location,
+.invitation-card--conference .invitation-notes,
+.invitation-card--conference .invitation-comments {
+	color: var(--brand-ink);
+}
+
+.invitation-card--conference .invitation-hosted-by {
+	color: #6F9ED6;
+}
+
+.invitation-card--conference .invitation-rsvp {
+	color: #6F9ED6;
+	font-weight: var(--font-weight-semibold);
+}
+
+.invitation-card--conference .invitation-meal-chip {
+	background: rgba(49, 95, 159, 0.2);
+	color: #6F9ED6;
+}
+
+.invitation-card--conference .submit-btn {
+	background: transparent;
+	border: 2px solid #315F9F;
+	color: #6F9ED6;
+}
+
+.invitation-card--conference .submit-btn:hover {
+	background: rgba(49, 95, 159, 0.16);
+}
+
+.invitation-card--ceremony {
+	position: relative;
+	background: linear-gradient(180deg, #1c1316 0%, #3a1620 100%);
+	border: 2px solid #7A3548;
+	outline: 1px solid #7A3548;
+	outline-offset: -8px;
+	color: #f0e6da;
+	font-family: var(--font-serif);
+}
+
+.invitation-card--ceremony::before,
+.invitation-card--ceremony::after {
+	content: '';
+	position: absolute;
+	width: 14px;
+	height: 14px;
+	border: 1px solid #D4B06A;
+	pointer-events: none;
+}
+
+.invitation-card--ceremony::before {
+	top: 16px;
+	left: 16px;
+	border-right: none;
+	border-bottom: none;
+}
+
+.invitation-card--ceremony::after {
+	bottom: 16px;
+	right: 16px;
+	border-left: none;
+	border-top: none;
+}
+
+.invitation-card--ceremony .invitation-eyebrow {
+	font-family: var(--font-serif);
+	color: #D4B06A;
+	opacity: 0.9;
+}
+
+.invitation-card--ceremony .invitation-title {
+	font-style: normal;
+	font-weight: var(--font-weight-bold);
+	letter-spacing: 0.02em;
+	color: #f0e6da;
+}
+
+.invitation-card--ceremony .invitation-title-placeholder {
+	color: #D4B06A;
+	opacity: 0.7;
+}
+
+.invitation-card--ceremony .invitation-date,
+.invitation-card--ceremony .invitation-time-location,
+.invitation-card--ceremony .invitation-notes,
+.invitation-card--ceremony .invitation-comments {
+	color: #f0e6da;
+}
+
+.invitation-card--ceremony .invitation-hosted-by {
+	color: #D4B06A;
+}
+
+.invitation-card--ceremony .invitation-rsvp {
+	color: #D4B06A;
+	font-weight: var(--font-weight-semibold);
+}
+
+.invitation-card--ceremony .invitation-meal-chip {
+	background: rgba(122, 53, 72, 0.22);
+	color: #D4B06A;
+}
+
+.invitation-card--ceremony .submit-btn {
+	background: transparent;
+	border: 2px solid #7A3548;
+	color: #D4B06A;
+}
+
+.invitation-card--ceremony .submit-btn:hover {
+	background: rgba(122, 53, 72, 0.18);
+}
+
+.invitation-card--meeting {
+	background: linear-gradient(180deg, #16263a 0%, #3a4b58 100%);
+	border: 2px solid #536D7C;
+	outline: 1px solid #536D7C;
+	outline-offset: -8px;
+	color: var(--brand-ink);
+}
+
+.invitation-card--meeting .invitation-eyebrow {
+	color: #8299A6;
+}
+
+.invitation-card--meeting .invitation-title {
+	font-weight: var(--font-weight-bold);
+	color: var(--brand-ink);
+}
+
+.invitation-card--meeting .invitation-title-placeholder {
+	color: #8299A6;
+	opacity: 0.7;
+}
+
+.invitation-card--meeting .invitation-date,
+.invitation-card--meeting .invitation-time-location,
+.invitation-card--meeting .invitation-notes,
+.invitation-card--meeting .invitation-comments {
+	color: var(--brand-ink);
+}
+
+.invitation-card--meeting .invitation-hosted-by {
+	color: #8299A6;
+}
+
+.invitation-card--meeting .invitation-rsvp {
+	color: #8299A6;
+	font-weight: var(--font-weight-semibold);
+}
+
+.invitation-card--meeting .invitation-meal-chip {
+	background: rgba(83, 109, 124, 0.2);
+	color: #8299A6;
+}
+
+.invitation-card--meeting .submit-btn {
+	background: transparent;
+	border: 2px solid #536D7C;
+	color: #8299A6;
+}
+
+.invitation-card--meeting .submit-btn:hover {
+	background: rgba(83, 109, 124, 0.16);
+}
+
+.invitation-card--custom {
+	position: relative;
+	background: linear-gradient(180deg, #16202c 0%, #0c1218 100%);
+	border: 2px solid var(--invitation-accent);
+	outline: 1px solid var(--invitation-accent);
+	outline-offset: -8px;
+	color: var(--brand-ink);
+}
+
+.invitation-card--custom::before,
+.invitation-card--custom::after {
+	content: '';
+	position: absolute;
+	width: 14px;
+	height: 14px;
+	border: 2px solid var(--invitation-highlight);
+	pointer-events: none;
+}
+
+.invitation-card--custom::before {
+	top: 16px;
+	left: 16px;
+	border-right: none;
+	border-bottom: none;
+}
+
+.invitation-card--custom::after {
+	bottom: 16px;
+	right: 16px;
+	border-left: none;
+	border-top: none;
+}
+
+.invitation-card--custom .invitation-eyebrow {
+	color: var(--invitation-highlight);
+	opacity: 0.9;
+}
+
+.invitation-card--custom .invitation-title {
+	font-weight: var(--font-weight-bold);
+	letter-spacing: 0.02em;
+	color: var(--brand-ink);
+}
+
+.invitation-card--custom .invitation-title-placeholder {
+	color: var(--invitation-highlight);
+	opacity: 0.7;
+}
+
+.invitation-card--custom .invitation-date,
+.invitation-card--custom .invitation-time-location,
+.invitation-card--custom .invitation-notes,
+.invitation-card--custom .invitation-comments {
+	color: var(--brand-ink);
+}
+
+.invitation-card--custom .invitation-hosted-by {
+	color: var(--invitation-highlight);
+}
+
+.invitation-card--custom .invitation-rsvp {
+	color: var(--invitation-highlight);
+	font-weight: var(--font-weight-semibold);
+}
+
+.invitation-card--custom .invitation-meal-chip {
+	background: color-mix(in srgb, var(--invitation-accent) 20%, transparent);
+	color: var(--invitation-highlight);
+}
+
+.invitation-card--custom .submit-btn {
+	background: transparent;
+	border: 2px solid var(--invitation-accent);
+	color: var(--invitation-highlight);
+}
+
+.invitation-card--custom .submit-btn:hover {
+	background: color-mix(in srgb, var(--invitation-accent) 16%, transparent);
+}
+
+@media (max-width: 480px) {
+	.invitation-card--conference,
+	.invitation-card--ceremony,
+	.invitation-card--meeting,
+	.invitation-card--custom {
+		padding: var(--space-7) var(--space-5);
+	}
+
+	.invitation-card--ceremony::before,
+	.invitation-card--ceremony::after,
+	.invitation-card--custom::before,
+	.invitation-card--custom::after {
 		width: 10px;
 		height: 10px;
 	}

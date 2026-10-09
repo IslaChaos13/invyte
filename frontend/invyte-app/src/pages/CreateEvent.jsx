@@ -1,7 +1,12 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { eventTypes } from "../components/events/eventTypes";
-import { themeKeyForType } from "../components/events/eventThemes";
+import {
+	eventThemes,
+	themeKeyForType,
+	otherThemeKey,
+	OTHER_COLOR_OPTIONS,
+} from "../components/events/eventThemes";
 import FormField from "../components/common/FormField";
 import MultiSelectWithCustom from "../components/common/MultipleSelectCustom";
 import TimeSelect from "../components/common/TimeSelect";
@@ -103,7 +108,10 @@ export default function CreateEvent({ form, onChange }) {
 					attire: form.attire,
 					has_meals: form.hasMeals === "yes",
 					meals: form.hasMeals === "yes" ? form.meals : [],
-					theme: themeKeyForType(form.type),
+					theme:
+						form.type === "Other"
+							? otherThemeKey(form.otherColor)
+							: themeKeyForType(form.type),
 				}),
 			});
 
@@ -252,15 +260,38 @@ export default function CreateEvent({ form, onChange }) {
 							</label>
 
 							{form.type?.toLowerCase() === "other" && (
-								<FormField
-									id="customType"
-									name="customType"
-									label="Custom Event Type"
-									type="text"
-									hint="e.g. Fundraiser"
-									value={form.customType || ""}
-									onChange={handleChange}
-								/>
+								<>
+									<FormField
+										id="customType"
+										name="customType"
+										label="Custom Event Type"
+										type="text"
+										hint="e.g. Fundraiser"
+										value={form.customType || ""}
+										onChange={handleChange}
+									/>
+
+									<div className="form-field">
+										<span>Event Color</span>
+										<div className="other-color-swatches">
+											{OTHER_COLOR_OPTIONS.map((color) => (
+												<button
+													key={color}
+													type="button"
+													className={`other-color-swatch ${form.otherColor === color ? "other-color-swatch-selected" : ""}`}
+													aria-pressed={form.otherColor === color}
+													onClick={() => onChange({ ...form, otherColor: color })}
+												>
+													<span
+														className="other-color-swatch-dot"
+														style={{ background: eventThemes[otherThemeKey(color)].accentColor }}
+													/>
+													{color.charAt(0).toUpperCase() + color.slice(1)}
+												</button>
+											))}
+										</div>
+									</div>
+								</>
 							)}
 						</section>
 
